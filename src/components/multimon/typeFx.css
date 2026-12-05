@@ -1,0 +1,67 @@
+/* Particules des effets de type (typeFx.ts). Couleurs : --a (principale) et --b (secondaire). */
+.fx-feu{--a:#ff6a2b; --b:#ffd23f;}
+.fx-eau{--a:#2bc8ff; --b:#c9f6ff;}
+.fx-plante{--a:#39d353; --b:#ff8fc8;}
+.fx-foudre{--a:#ffe14d; --b:#fff7b0;}
+.fx-glace{--a:#9fe8ff; --b:#ffffff;}
+.fx-cosmos{--a:#a78bfa; --b:#ffd23f;}
+
+.fx-p{
+  position:fixed; z-index:120; pointer-events:none;
+  width:calc(14px * var(--s)); height:calc(14px * var(--s)); margin:calc(-7px * var(--s)) 0 0 calc(-7px * var(--s));
+  animation:fxFly 1.2s cubic-bezier(.15,.7,.3,1) both;
+}
+.fx-p.fx-in{animation-name:fxIn; animation-timing-function:cubic-bezier(.6,0,.9,.4);}
+@keyframes fxFly{
+  0%{transform:translate(0,0) scale(.3) rotate(0); opacity:0;}
+  10%{opacity:1;}
+  100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--rot)); opacity:0;}
+}
+@keyframes fxIn{
+  0%{transform:translate(0,0) scale(1.2); opacity:0;}
+  30%{opacity:1;}
+  100%{transform:translate(var(--dx),var(--dy)) scale(.2) rotate(var(--rot)); opacity:.2;}
+}
+
+/* formes */
+.fx-ember,.fx-dot,.fx-spark{border-radius:50%; background:var(--b); box-shadow:0 0 8px var(--a), 0 0 16px var(--a);}
+.fx-flame{border-radius:50% 0 50% 50%; background:radial-gradient(circle at 60% 60%, var(--b), var(--a)); box-shadow:0 0 12px var(--a); width:calc(18px * var(--s)); height:calc(18px * var(--s));}
+.fx-bubble{border-radius:50%; border:2px solid var(--b); background:radial-gradient(circle at 30% 30%, #fff8, transparent 60%); width:calc(18px * var(--s)); height:calc(18px * var(--s));}
+.fx-drop{border-radius:0 50% 50% 50%; background:var(--a); transform:rotate(45deg); box-shadow:0 0 8px var(--a);}
+.fx-leaf{border-radius:0 100% 0 100%; background:linear-gradient(135deg, var(--a), #1b8a33); width:calc(20px * var(--s)); height:calc(12px * var(--s));}
+.fx-petal{border-radius:50% 0 50% 0; background:var(--b); width:calc(14px * var(--s)); height:calc(10px * var(--s));}
+.fx-bolt{
+  background:var(--a); box-shadow:0 0 10px var(--a); width:calc(16px * var(--s)); height:calc(28px * var(--s));
+  clip-path:polygon(40% 0, 100% 0, 60% 40%, 95% 40%, 20% 100%, 40% 55%, 5% 55%);
+}
+.fx-flake{
+  background:var(--b); width:calc(20px * var(--s)); height:calc(20px * var(--s)); filter:drop-shadow(0 0 4px var(--a));
+  clip-path:polygon(50% 0,56% 38%,93% 25%,62% 50%,93% 75%,56% 62%,50% 100%,44% 62%,7% 75%,38% 50%,7% 25%,44% 38%);
+}
+.fx-shard{background:linear-gradient(var(--b), var(--a)); width:calc(8px * var(--s)); height:calc(22px * var(--s)); clip-path:polygon(50% 0, 100% 30%, 50% 100%, 0 30%);}
+.fx-star{
+  background:var(--b); width:calc(20px * var(--s)); height:calc(20px * var(--s)); filter:drop-shadow(0 0 5px var(--a));
+  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
+}
+
+/* évolution débloquée en partie : bords lumineux et petite étiquette */
+.fx-edge{
+  position:fixed; inset:0; z-index:110; pointer-events:none;
+  box-shadow:inset 0 0 60px 18px var(--a), inset 0 0 140px 40px color-mix(in srgb, var(--b) 40%, transparent);
+  animation:fxEdge 1.4s ease-out forwards;
+}
+@keyframes fxEdge{0%{opacity:0;} 15%{opacity:1;} 100%{opacity:0;}}
+.fx-pill{
+  position:fixed; left:50%; top:calc(env(safe-area-inset-top, 0px) + 10px); z-index:121; pointer-events:none;
+  padding:6px 16px; border-radius:20px; font-weight:900; font-size:14px; letter-spacing:1px; text-transform:uppercase;
+  color:#0d0d24; background:linear-gradient(90deg, var(--a), var(--b)); box-shadow:0 0 18px var(--a);
+  animation:fxPill 1.8s cubic-bezier(.2,1.4,.4,1) forwards;
+}
+@keyframes fxPill{
+  0%{transform:translate(-50%,-40px) scale(.6); opacity:0;}
+  15%{transform:translate(-50%,0) scale(1.1); opacity:1;}
+  25%{transform:translate(-50%,0) scale(1);}
+  80%{opacity:1;}
+  100%{transform:translate(-50%,-20px); opacity:0;}
+}
+@media (prefers-reduced-motion: reduce){ .fx-p{animation-duration:600ms !important;} }
