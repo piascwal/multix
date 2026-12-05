@@ -28,7 +28,8 @@
 }
 @keyframes mmOvIn{from{opacity:0;} to{opacity:1;}}
 .mm-ov-bg{
-  position:absolute; inset:0; z-index:-2;
+  /* déborde un peu : la secousse ne découvre jamais les bords */
+  position:absolute; inset:-24px; z-index:-2;
   background:
     radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--mm-color) calc(25% + 35% * var(--power)), transparent) 0%, transparent 60%),
     #05040e;
@@ -41,7 +42,9 @@
   opacity:calc(.25 + .4 * var(--power)); animation:mmSpin 14s linear infinite;
 }
 .mm-ov.ph-charge .mm-ov-rays{animation-duration:1.4s; opacity:.9;}
-.mm-ov.ph-burst{animation:mmOvShake .5s cubic-bezier(.3,.6,.4,1);}
+/* l'animation d'entrée reste dans la liste : sinon, en quittant la secousse, elle repartirait de zéro et
+   le plein écran redeviendrait transparent un instant (on verrait l'écran de fin derrière) */
+.mm-ov.ph-burst{animation:mmOvIn .35s ease-out, mmOvShake .5s cubic-bezier(.3,.6,.4,1);}
 @keyframes mmOvShake{
   0%,100%{transform:translate(0,0);}
   15%{transform:translate(-10px,6px);} 30%{transform:translate(9px,-7px);}
@@ -95,6 +98,7 @@
 .mm-ov-end p{margin:0; font-size:16px;}
 
 @media (prefers-reduced-motion: reduce){
-  .mm-ov.ph-burst, .mm-ov-avatar.charging .mm-avatar{animation:none;}
+  .mm-ov.ph-burst{animation:mmOvIn .35s ease-out;}
+  .mm-ov-avatar.charging .mm-avatar{animation:none;}
   .mm-ov-rays{animation:none;}
 }
