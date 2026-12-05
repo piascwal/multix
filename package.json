@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@piascwal/lan-kit": "github:piascwal/lan-kit#82a9b1f9911833af1d8dd86acec372eafef9aba8",
+    "@piascwal/lan-kit": "github:piascwal/lan-kit#v0.2.1",
     "preact": "^10.24.3"
   },
   "devDependencies": {
