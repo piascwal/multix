@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'preact/hooks';
-import { playChargeSound, playEvolveSound, playRecordFanfare } from '../../game/audio';
+import { useState } from 'preact/hooks';
 import { pointsToNext } from '../../game/multimon/evolution';
 import type { MultimonInfo } from '../../game/multimon/roster';
 import { MultimonAvatar } from './MultimonAvatar';
+import { RevealOverlay } from './RevealOverlay';
+import './reveal.css';
 
 export interface EvolutionRevealProps {
   multimon: MultimonInfo;
@@ -14,100 +15,50 @@ export interface EvolutionRevealProps {
   onFinalForm?: () => void;
 }
 
-/** Temps de présentation de la forme de départ, puis de chaque évolution (ms). */
-const INTRO_MS = 1100;
-const CHARGE_MS = 650;
-const SHOW_MS = 750;
-
-type Phase = 'show' | 'charge' | 'done';
-
 /**
- * Fin de partie : le multimon repart de sa forme bébé et évolue une forme après l'autre, avec une montée
- * de tension avant chacune, jusqu'à l'évolution atteinte. Le joueur ne sait pas où ça va s'arrêter.
+ * Fin de partie. Si le multimon a évolué, le spectacle plein écran (RevealOverlay) rejoue ses évolutions une
+ * à une ; ensuite, ce bloc résume la forme atteinte et ce qu'il reste pour la suivante.
  */
 export function EvolutionReveal({ multimon, score, reached, previousBest, onFinalForm }: EvolutionRevealProps) {
-  const [stage, setStage] = useState(0);
-  const [phase, setPhase] = useState<Phase>(reached > 0 ? 'show' : 'done');
-  const last = multimon.stages.length - 1;
-
-  useEffect(() => {
-    if (phase === 'done') return;
-    if (phase === 'show') {
-      const timer = setTimeout(
-        () => {
-          if (stage >= reached) return setPhase('done');
-          playChargeSound();
-          setPhase('charge');
-        },
-        stage === 0 ? INTRO_MS : SHOW_MS,
-      );
-      return () => clearTimeout(timer);
-    }
-    // charge : la créature tremble et s'illumine, puis évolue
-    const timer = setTimeout(() => {
-      playEvolveSound(stage + 1);
-      setStage(stage + 1);
-      setPhase('show');
-    }, CHARGE_MS);
-    return () => clearTimeout(timer);
-  }, [phase, stage, reached]);
-
-  useEffect(() => {
-    if (phase !== 'done') return;
-    if (reached >= last) {
-      playRecordFanfare();
-      onFinalForm?.();
-    }
-  }, [phase]);
-
-  function skip(): void {
-    setStage(reached);
-    setPhase('done');
-  }
-
-  const isNew = stage > previousBest && stage > 0;
+  const [playing, setPlaying] = useState(reached > 0);
   const left = pointsToNext(score, multimon.stages.length);
+  const style = { '--mm-color': multimon.color, '--mm-accent': multimon.accent };
 
   return (
-    <div class={`panel mm-reveal phase-${phase}`} style={{ '--mm-color': multimon.color, '--mm-accent': multimon.accent }}>
-      <div class="mm-reveal-stage">
-        <div class="mm-rays" />
-        {phase === 'charge' && <div class="mm-charge-glow" />}
-        <MultimonAvatar key={stage} multimon={multimon} stage={stage} class={phase === 'charge' ? 'mm-shake' : 'mm-pop'} />
-        {stage > 0 && <div key={`f${stage}`} class="mm-flash" />}
-      </div>
-
-      <div key={`n${stage}`} class="mm-reveal-name">
-        {stage === 0 ? `Ton ${multimon.name}…` : `Évolution ${stage + 1} : ${multimon.stages[stage]} !`}
-        {isNew && <span class="mm-new">NOUVEAU</span>}
-      </div>
-
-      <div class="mm-pips" aria-label={`Évolution ${stage + 1} sur ${multimon.stages.length}`}>
-        {multimon.stages.map((name, i) => (
-          <span key={name} class={`mm-pip${i <= stage ? ' on' : ''}${i === stage ? ' current' : ''}${i > previousBest && i <= stage && i > 0 ? ' new' : ''}`} />
-        ))}
-      </div>
-
-      {phase === 'done' ? (
-        <div class="mm-reveal-end">
-          {left === null ? (
-            <b>👑 Forme ultime atteinte ! Tu es une légende !</b>
-          ) : (
-            <div class="mm-next">
-              <MultimonAvatar multimon={multimon} stage={reached + 1} hidden />
-              <span>
-                Prochaine évolution dans <b>{left} pts</b>
-                <br />
-                {reached + 1 > previousBest ? 'Personne ne l’a encore vue…' : `Tu l’as déjà rencontrée : ${multimon.stages[reached + 1]}`}
-              </span>
-            </div>
-          )}
-        </div>
-      ) : (
-        <button type="button" class="mm-skip" onClick={skip}>
-          Passer ⏭
-        </button>
+    <>
+      {playing && (
+        <RevealOverlay
+          multimon={multimon}
+          reached={reached}
+          previousBest={previousBest}
+          left={left}
+          onFinalForm={onFinalForm}
+          onClose={() => setPlaying(false)}
+        />
       )}
-    </div>
+      <div class="panel mm-summary" style={style}>
+        <div class="mm-summary-avatar">
+          <MultimonAvatar multimon={multimon} stage={reached} />
+        </div>
+        <div class="mm-summary-text">
+          <b class="mm-summary-name">{multimon.stages[reached]}</b>
+          <span>
+            Évolution {reached + 1} / {multimon.stages.length}
+            {reached > previousBest && reached > 0 && <span class="mm-new">NOUVEAU</span>}
+          </span>
+          <div class="mm-pips">
+            {multimon.stages.map((name, i) => (
+              <span key={name} class={`mm-pip${i <= reached ? ' on' : ''}${i > previousBest && i <= reached && i > 0 ? ' new' : ''}`} />
+            ))}
+          </div>
+          <small>{left === null ? 'Forme ultime atteinte, tu es une légende !' : `Prochaine évolution dans ${left} pts`}</small>
+        </div>
+        {reached > 0 && (
+          <button type="button" class="mm-replay" onClick={() => setPlaying(true)} aria-label="Revoir les évolutions">
+            ↻
+          </button>
+        )}
+      </div>
+    </>
   );
 }
