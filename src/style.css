@@ -619,3 +619,5 @@ table.lb-table tr.current-entry{
   background:linear-gradient(to top, rgba(7,7,19,.95) 70%, transparent);
 }
 .section-label .icon{color:var(--gold);}
+.results.active{min-height:calc(100dvh - 18px); display:flex; flex-direction:column;}
+.results .result-actions{margin-top:auto;}
