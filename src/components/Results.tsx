@@ -4,6 +4,7 @@ import type { GameResult, LeaderboardEntry } from '../game/types';
 import { BadgesGrid } from './BadgesGrid';
 import { Icon } from './Icon';
 import { LeaderboardTable } from './LeaderboardTable';
+import { ReviewPanel } from './ReviewPanel';
 import { EvolutionReveal } from './multimon/EvolutionReveal';
 import type { MultimonInfo } from '../game/multimon/roster';
 
@@ -22,6 +23,8 @@ interface ResultsProps {
   onSaveName: (name: string) => void;
   onMenu: () => void;
   onReplay: () => void;
+  /** Rejoue sur une seule table, proposée par le bilan. */
+  onTrain: (table: number) => void;
 }
 
 interface Saved {
@@ -30,7 +33,7 @@ interface Saved {
 }
 
 /** Fin de partie : le score est enregistré tout seul sous le pseudo retenu (demandé une seule fois). */
-export function Results({ result, evolution = null, defaultPlayerName, onLaunchConfetti, onSaveName, onMenu, onReplay }: ResultsProps) {
+export function Results({ result, evolution = null, defaultPlayerName, onLaunchConfetti, onSaveName, onMenu, onReplay, onTrain }: ResultsProps) {
   const [nameInput, setNameInput] = useState(defaultPlayerName);
   const [saved, setSaved] = useState<Saved | null>(null);
   const savedFor = useRef<GameResult | null>(null);
@@ -89,6 +92,8 @@ export function Results({ result, evolution = null, defaultPlayerName, onLaunchC
           onFinalForm={onLaunchConfetti}
         />
       )}
+
+      <ReviewPanel answers={result.answers} onTrain={onTrain} />
 
       {result.badges.length > 0 && (
         <div class="panel">

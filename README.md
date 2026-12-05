@@ -34,6 +34,21 @@ npm run build     # build de prod dans dist/
   étincelles, confettis, toasts), en manipulation DOM directe assumée.
 - [public/](public) — favicon, icônes PWA, manifest, copiés tels quels.
 
+## Bilan de fin de partie
+
+Après chaque partie solo (Classique ou Time Attack), le panneau **Ton bilan** analyse chaque réponse
+(`src/game/review.ts`, `reviewText.ts`) :
+
+- **erreurs par table** : une table est à réviser dès 2 erreurs, ou 1 erreur sur 3 questions ou moins ;
+- **hésitations** : une table juste mais lente (au moins 1,5 fois le temps moyen du joueur et 2,5 s),
+  comparée à la table la plus rapide (« 2,8 s de plus que sur la table de 5 que tu connais mieux ») ;
+- **calculs à retenir**, avec les confusions avec un calcul voisin (7 × 8 = 56, pas 48 = 6 × 8) ;
+- **baisse en fin de partie** (précision qui chute d'au moins 25 points entre les deux moitiés) ;
+- **tables qui restent fragiles** d'une partie à l'autre (10 dernières parties gardées sur l'appareil,
+  `reviewHistory.ts`) ;
+- **points forts**, ou « rien à retravailler » quand tout est bon, et le détail par table (temps moyen,
+  réussite). Un bouton lance une partie sur la table à réviser en premier.
+
 ## Multimon
 
 Avant une partie solo, le joueur choisit son **multimon**, une créature compagnon (6 types : feu, eau,
