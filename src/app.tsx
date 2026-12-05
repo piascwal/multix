@@ -1,5 +1,5 @@
 import { codeDuLien } from '@piascwal/lan-kit';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { unlockAudio } from './game/audio';
 import type { DuelResult } from './game/duel';
 import type { AnswerMode, GameMode, GameResult, LeaderboardScope } from './game/types';
@@ -13,6 +13,7 @@ import { DuelGame } from './components/DuelGame';
 import { DuelResults } from './components/DuelResults';
 import { NetDuel } from './components/NetDuel';
 import { useEffectsLayer } from './useEffectsLayer';
+import { demanderPleinEcran } from './fullscreen';
 import { MultimonSelect } from './components/multimon/MultimonSelect';
 import { chooseMultimon, recordStage } from './game/multimon/collection';
 import { stageForScore } from './game/multimon/evolution';
@@ -59,6 +60,15 @@ export function App() {
 
   const effectsLayer = useEffectsLayer();
 
+  // Chaque écran commence en haut : sans ça, un appui en bas d'un menu laisse la partie défilée.
+  useEffect(() => window.scrollTo(0, 0), [screen]);
+
+  /** Lance un écran de partie : passe en plein écran au passage (appui de l'utilisateur). */
+  function play(target: Screen): void {
+    demanderPleinEcran();
+    setScreen(target);
+  }
+
   function toggleTable(table: number): void {
     setTables((prev) => {
       const next = new Set(prev);
@@ -90,7 +100,7 @@ export function App() {
     chooseMultimon(chosen.id);
     setMultimon(chosen);
     unlockAudio();
-    setScreen('game');
+    play('game');
   }
 
   function handleViewLeaderboard(): void {
@@ -111,7 +121,7 @@ export function App() {
     setPlayer1Name(p1);
     setPlayer2Name(p2);
     unlockAudio();
-    setScreen('duel-game');
+    play('duel-game');
   }
 
   function handleDuelEnd(result: DuelResult): void {
@@ -172,7 +182,7 @@ export function App() {
             onLaunchConfetti={effectsLayer.launchConfetti}
             onSaveName={setPlayerName}
             onMenu={() => setScreen('mode-select')}
-            onReplay={() => setScreen('game')}
+            onReplay={() => play('game')}
           />
         )}
 
@@ -183,7 +193,7 @@ export function App() {
             defaultPlayer1Name={player1Name}
             defaultPlayer2Name={player2Name}
             onStart={handleStartDuel}
-            onStartNetwork={() => setScreen('duel-net')}
+            onStartNetwork={() => play('duel-net')}
             onBack={() => setScreen('mode-select')}
           />
         )}
@@ -213,7 +223,7 @@ export function App() {
           <DuelResults
             result={duelResult}
             onMenu={() => setScreen('mode-select')}
-            onReplay={() => setScreen('duel-game')}
+            onReplay={() => play('duel-game')}
           />
         )}
       </div>
