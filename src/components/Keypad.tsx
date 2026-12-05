@@ -1,3 +1,5 @@
+import { Icon } from './Icon';
+
 interface KeypadProps {
   onDigit: (digit: string) => void;
   onClear: () => void;
@@ -13,14 +15,14 @@ export function Keypad({ onDigit, onClear, onValidate }: KeypadProps) {
         if (key === 'clear') {
           return (
             <button key={key} type="button" class="key-btn clear" onClick={onClear}>
-              ⌫
+              <Icon name="backspace" label="Effacer" />
             </button>
           );
         }
         if (key === 'validate') {
           return (
             <button key={key} type="button" class="key-btn validate" onClick={onValidate}>
-              ✓
+              <Icon name="check" label="Valider" />
             </button>
           );
         }

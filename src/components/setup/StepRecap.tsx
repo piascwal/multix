@@ -1,12 +1,14 @@
 import type { SetupStepId } from '../../game/setupSteps';
+import { Icon, type IconName } from '../Icon';
 import type { ChoiceOption } from './StepChoice';
 
 export interface RecapRow {
   step: SetupStepId;
-  icon: string;
+  icon: IconName;
   label: string;
   value: string;
-  hint?: string | undefined;
+  /** Couleur de l'icône (ex. couleur du multimon). */
+  color?: string | undefined;
 }
 
 interface StepRecapProps {
@@ -22,7 +24,7 @@ export function choiceRow<T extends string>(
   value: T
 ): RecapRow {
   const opt = options.find((o) => o.value === value);
-  return { step, label, icon: opt?.icon ?? '❔', value: opt?.label ?? value, hint: opt?.hint };
+  return { step, label, icon: opt?.icon ?? 'star', value: opt ? `${opt.label} · ${opt.hint}` : value };
 }
 
 export function tablesLabel(tables: ReadonlySet<number>): string {
@@ -32,7 +34,7 @@ export function tablesLabel(tables: ReadonlySet<number>): string {
     .join(' · ');
 }
 
-/** Récapitulatif : chaque ligne renvoie à son étape pour la modifier. */
+/** Récapitulatif compact : toucher une ligne renvoie à son étape pour la modifier. */
 export function StepRecap({ rows, onEdit }: StepRecapProps) {
   return (
     <div class="recap-list">
@@ -41,16 +43,15 @@ export function StepRecap({ rows, onEdit }: StepRecapProps) {
           key={row.step}
           type="button"
           class="recap-row"
-          style={{ animationDelay: `${i * 70}ms` }}
+          style={{ animationDelay: `${i * 70}ms`, color: row.color }}
           onClick={() => onEdit(row.step)}
         >
-          <span class="recap-icon">{row.icon}</span>
+          <Icon name={row.icon} class="recap-icon" />
           <span class="recap-text">
             <span class="recap-label">{row.label}</span>
             <span class="recap-value">{row.value}</span>
-            {row.hint && <span class="recap-hint">{row.hint}</span>}
           </span>
-          <span class="recap-edit">Modifier</span>
+          <Icon name="caret-right" class="recap-edit" label="Modifier" />
         </button>
       ))}
     </div>

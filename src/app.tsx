@@ -13,17 +13,16 @@ import { DuelGame } from './components/DuelGame';
 import { DuelResults } from './components/DuelResults';
 import { NetDuel } from './components/NetDuel';
 import { useEffectsLayer } from './useEffectsLayer';
+import { loadPlayerName, savePlayerName } from './game/playerName';
 import { demanderPleinEcran } from './fullscreen';
-import { MultimonSelect } from './components/multimon/MultimonSelect';
-import { chooseMultimon, recordStage } from './game/multimon/collection';
+import { chooseMultimon, loadCollection, recordStage } from './game/multimon/collection';
 import { stageForScore } from './game/multimon/evolution';
-import type { MultimonInfo } from './game/multimon/roster';
+import { MULTIMONS, multimonById, type MultimonInfo } from './game/multimon/roster';
 import type { GameEvolution } from './components/Results';
 
 type Screen =
   | 'mode-select'
   | 'solo-home'
-  | 'multimon'
   | 'leaderboard'
   | 'game'
   | 'results'
@@ -45,12 +44,12 @@ export function App() {
   const [inviteCode] = useState(readInviteCode);
   const [screen, setScreen] = useState<Screen>(inviteCode ? 'duel-net' : 'mode-select');
   const [tables, setTables] = useState<Set<number>>(new Set());
-  const [answerMode, setAnswerMode] = useState<AnswerMode>('qcm');
-  const [gameMode, setGameMode] = useState<GameMode>('classic');
-  const [playerName, setPlayerName] = useState('');
+  const [answerMode, setAnswerMode] = useState<AnswerMode>('keyboard');
+  const [gameMode, setGameMode] = useState<GameMode>('timeattack');
+  const [playerName, setPlayerName] = useState(loadPlayerName);
   const [lastResult, setLastResult] = useState<GameResult | null>(null);
   const [leaderboardScope, setLeaderboardScope] = useState<LeaderboardScope>('general');
-  const [multimon, setMultimon] = useState<MultimonInfo | null>(null);
+  const [multimon, setMultimon] = useState<MultimonInfo>(() => multimonById(loadCollection().chosen) ?? MULTIMONS[0]!);
   const [evolution, setEvolution] = useState<GameEvolution | null>(null);
 
   const [duelTables, setDuelTables] = useState<Set<number>>(new Set());
@@ -92,13 +91,7 @@ export function App() {
   }
 
   function handleStart(): void {
-    // le choix du multimon est une étape à part, entre le réglage de la partie et la partie
-    setScreen('multimon');
-  }
-
-  function handleMultimonChosen(chosen: MultimonInfo): void {
-    chooseMultimon(chosen.id);
-    setMultimon(chosen);
+    chooseMultimon(multimon.id);
     unlockAudio();
     play('game');
   }
@@ -109,10 +102,8 @@ export function App() {
   }
 
   function handleGameEnd(result: GameResult): void {
-    if (multimon) {
-      const reached = stageForScore(result.score, multimon.stages.length);
-      setEvolution({ multimon, reached, previousBest: recordStage(multimon.id, reached) });
-    } else setEvolution(null);
+    const reached = stageForScore(result.score, multimon.stages.length);
+    setEvolution({ multimon, reached, previousBest: recordStage(multimon.id, reached) });
     setLastResult(result);
     setScreen('results');
   }
@@ -150,13 +141,11 @@ export function App() {
             onAnswerModeChange={setAnswerMode}
             gameMode={gameMode}
             onGameModeChange={setGameMode}
+            multimon={multimon}
+            onMultimonChange={setMultimon}
             onStart={handleStart}
             onBack={() => setScreen('mode-select')}
           />
-        )}
-
-        {screen === 'multimon' && (
-          <MultimonSelect onConfirm={handleMultimonChosen} onBack={() => setScreen('solo-home')} />
         )}
 
         {screen === 'leaderboard' && (
@@ -180,7 +169,10 @@ export function App() {
             evolution={evolution}
             defaultPlayerName={playerName}
             onLaunchConfetti={effectsLayer.launchConfetti}
-            onSaveName={setPlayerName}
+            onSaveName={(name) => {
+              setPlayerName(name);
+              savePlayerName(name);
+            }}
             onMenu={() => setScreen('mode-select')}
             onReplay={() => play('game')}
           />

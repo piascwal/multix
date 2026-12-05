@@ -1,6 +1,8 @@
+import { Icon, type IconName } from '../Icon';
+
 export interface ChoiceOption<T extends string> {
   value: T;
-  icon: string;
+  icon: IconName;
   label: string;
   hint: string;
   modeClass: string;
@@ -27,13 +29,13 @@ export function StepChoice<T extends string>({ options, value, onChange }: StepC
             class={`choice-card ${opt.modeClass}${active ? ' active' : ''}`}
             onClick={() => onChange(opt.value)}
           >
-            <span class="choice-card-icon">{opt.icon}</span>
+            <Icon name={opt.icon} class="choice-card-icon" />
             <span class="choice-card-text">
               <span class="choice-card-title">{opt.label}</span>
               <span class="choice-card-hint">{opt.hint}</span>
             </span>
             <span class="choice-card-check" aria-hidden="true">
-              {active ? '✔' : ''}
+              {active && <Icon name="check" />}
             </span>
           </button>
         );

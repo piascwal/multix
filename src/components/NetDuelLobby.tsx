@@ -1,6 +1,7 @@
 import { genereCode, lienInvitation, normaliseCode } from '@piascwal/lan-kit';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { DuelFinder, hostDuel, netName, type NetAd, type NetLink } from '../net/lobby';
+import { Icon } from './Icon';
 
 export type NetRole = 'host' | 'guest';
 
@@ -136,7 +137,7 @@ export function NetDuelLobby({ tables, defaultName, initialCode, error, onConnec
     return (
       <section class="screen active">
         <h1 class="neon-title" style={{ fontSize: 'clamp(22px,6vw,34px)' }}>
-          📡 DUEL EN RÉSEAU
+          <Icon name="broadcast" /> DUEL EN RÉSEAU
         </h1>
         <div class="panel">
           {step.k === 'hosting' && step.code && (
@@ -147,13 +148,21 @@ export function NetDuelLobby({ tables, defaultName, initialCode, error, onConnec
               </div>
               <div class="net-code">{step.code}</div>
               <button type="button" class="btn-secondary" style={{ width: '100%' }} onClick={() => void share(step.code!)}>
-                {copied ? '✅ Lien copié' : '🔗 Envoyer le lien d’invitation'}
+                {copied ? (
+                  <>
+                    <Icon name="check-circle" /> Lien copié
+                  </>
+                ) : (
+                  <>
+                    <Icon name="link" /> Envoyer le lien d’invitation
+                  </>
+                )}
               </button>
             </>
           )}
-          {step.k === 'hosting' && <div class="net-waiting">⏳ En attente d’un adversaire…</div>}
-          {step.k === 'joining' && <div class="net-waiting">🔌 Connexion…</div>}
-          {step.k === 'browsing' && step.code && <div class="net-waiting">🔎 Recherche du salon {step.code}…</div>}
+          {step.k === 'hosting' && <div class="net-waiting"><Icon name="hourglass" /> En attente d’un adversaire…</div>}
+          {step.k === 'joining' && <div class="net-waiting"><Icon name="plug" /> Connexion…</div>}
+          {step.k === 'browsing' && step.code && <div class="net-waiting"><Icon name="magnifying-glass" /> Recherche du salon {step.code}…</div>}
           {step.k === 'browsing' && !step.code && (
             <>
               <div class="section-label">
@@ -161,11 +170,11 @@ export function NetDuelLobby({ tables, defaultName, initialCode, error, onConnec
                 Parties sur ce Wi-Fi
               </div>
               {ads.length === 0 && (
-                <div class="net-waiting">🔎 Recherche… Sur l’autre appareil, choisis « Créer la partie ».</div>
+                <div class="net-waiting"><Icon name="magnifying-glass" /> Recherche… Sur l’autre appareil, choisis « Créer la partie ».</div>
               )}
               {ads.map((ad) => (
                 <button key={ad.id} type="button" class="mode-card net-ad" onClick={() => void join(ad)}>
-                  <span class="mode-card-title">⚔️ {ad.name}</span>
+                  <span class="mode-card-title"><Icon name="sword" /> {ad.name}</span>
                   <span class="mode-card-desc">Tables {ad.tables.join(', ')}</span>
                 </button>
               ))}
@@ -173,7 +182,7 @@ export function NetDuelLobby({ tables, defaultName, initialCode, error, onConnec
           )}
         </div>
         <button type="button" class="btn-secondary" style={{ width: '100%', marginTop: '12px' }} onClick={stop}>
-          ✖ Annuler
+          <Icon name="x" /> Annuler
         </button>
       </section>
     );
@@ -182,7 +191,7 @@ export function NetDuelLobby({ tables, defaultName, initialCode, error, onConnec
   return (
     <section class="screen active">
       <h1 class="neon-title" style={{ fontSize: 'clamp(22px,6vw,34px)' }}>
-        📡 DUEL EN RÉSEAU
+        <Icon name="broadcast" /> DUEL EN RÉSEAU
       </h1>
 
       <div class="panel">
@@ -203,7 +212,7 @@ export function NetDuelLobby({ tables, defaultName, initialCode, error, onConnec
       <div class="panel">
         <div class="section-label">
           <span class="dot" />
-          📶 Sur le même Wi-Fi
+          <Icon name="wifi-high" /> Sur le même Wi-Fi
         </div>
         <div class="net-actions">
           <button type="button" class="btn-primary" onClick={() => void host(false)}>
@@ -218,7 +227,7 @@ export function NetDuelLobby({ tables, defaultName, initialCode, error, onConnec
       <div class="panel">
         <div class="section-label">
           <span class="dot" />
-          🌍 Par Internet, avec un code
+          <Icon name="globe" /> Par Internet, avec un code
         </div>
         <button type="button" class="btn-primary" style={{ width: '100%', marginBottom: '10px' }} onClick={() => void host(true)}>
           Créer un salon
@@ -243,7 +252,7 @@ export function NetDuelLobby({ tables, defaultName, initialCode, error, onConnec
         Celui qui crée la partie choisit les tables ({tables.length ? tables.join(', ') : 'aucune pour l’instant'}).
       </div>
       <button type="button" class="btn-secondary" style={{ width: '100%', marginTop: '12px' }} onClick={onBack}>
-        ⬅ Retour
+        <Icon name="caret-left" /> Retour
       </button>
     </section>
   );

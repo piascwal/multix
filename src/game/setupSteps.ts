@@ -1,20 +1,21 @@
+import type { IconName } from '../components/Icon';
 import type { AnswerMode, GameMode } from './types';
 
 /**
  * Étapes du menu de départ Solo, affichées une par page (pensé mobile).
  *
- * Pour ajouter une étape (ex. « Choisis ton multimon ») :
+ * Pour ajouter une étape :
  *  1. ajouter son identifiant à `SetupStepId` et une entrée dans `SETUP_STEPS`
  *     à la position voulue (avant 'recap') ;
  *  2. si l'étape exige un choix, compléter `SetupSelection` et `stepError` ;
  *  3. ajouter son rendu dans `SoloSetup.tsx` (fonction `renderStep`).
  * La navigation (suivant, retour, barre de progression) s'adapte seule.
  */
-export type SetupStepId = 'tables' | 'answer' | 'mode' | 'recap';
+export type SetupStepId = 'tables' | 'answer' | 'mode' | 'multimon' | 'recap';
 
 export interface SetupStep {
   id: SetupStepId;
-  icon: string;
+  icon: IconName;
   /** Libellé court pour la barre de progression. */
   short: string;
   /** Titre affiché en haut de la page de l'étape. */
@@ -22,16 +23,18 @@ export interface SetupStep {
 }
 
 export const SETUP_STEPS: readonly SetupStep[] = [
-  { id: 'tables', icon: '🔢', short: 'Tables', title: 'Choisis tes tables' },
-  { id: 'answer', icon: '🎯', short: 'Réponse', title: 'Comment veux-tu répondre ?' },
-  { id: 'mode', icon: '⏱️', short: 'Mode', title: 'Choisis ton défi' },
-  { id: 'recap', icon: '🚀', short: 'Go !', title: 'Prêt ?' },
+  { id: 'tables', icon: 'squares-four', short: 'Tables', title: 'Choisis tes tables' },
+  { id: 'answer', icon: 'keyboard', short: 'Réponse', title: 'Comment veux-tu répondre ?' },
+  { id: 'mode', icon: 'timer', short: 'Défi', title: 'Choisis ton défi' },
+  { id: 'multimon', icon: 'paw-print', short: 'Multimon', title: 'Choisis ton multimon' },
+  { id: 'recap', icon: 'rocket-launch', short: 'Go', title: 'Prêt ?' },
 ];
 
 export interface SetupSelection {
   tables: ReadonlySet<number>;
   answerMode: AnswerMode;
   gameMode: GameMode;
+  multimonId: string;
 }
 
 export function stepIndex(id: SetupStepId, steps: readonly SetupStep[] = SETUP_STEPS): number {

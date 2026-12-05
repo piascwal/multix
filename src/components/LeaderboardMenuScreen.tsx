@@ -3,6 +3,7 @@ import { tableDifficultyInfo } from '../game/difficulty';
 import { getLeaderboardKey, loadLeaderboard } from '../game/leaderboard';
 import type { GameMode, LeaderboardScope } from '../game/types';
 import { LeaderboardTable } from './LeaderboardTable';
+import { Icon } from './Icon';
 
 interface LeaderboardMenuScreenProps {
   initialScope: LeaderboardScope;
@@ -18,7 +19,7 @@ export function LeaderboardMenuScreen({ initialScope, onBack }: LeaderboardMenuS
   return (
     <section class="screen active">
       <h1 class="neon-title" style={{ fontSize: 'clamp(24px,6vw,38px)' }}>
-        🏆 CLASSEMENT
+        <Icon name="trophy" /> CLASSEMENT
       </h1>
       <div class="panel">
         <div class="section-label">
@@ -33,7 +34,7 @@ export function LeaderboardMenuScreen({ initialScope, onBack }: LeaderboardMenuS
             setScope(v === 'general' ? 'general' : parseInt(v, 10));
           }}
         >
-          <option value="general">🌈 Général (toutes tables mélangées)</option>
+          <option value="general">Général (toutes tables mélangées)</option>
           {Array.from({ length: 11 }, (_, i) => i + 2).map((t) => {
             const diff = tableDifficultyInfo(t);
             return (
@@ -47,20 +48,20 @@ export function LeaderboardMenuScreen({ initialScope, onBack }: LeaderboardMenuS
       <div class="panel">
         <div class="lb-tabs">
           <button type="button" class={`lb-tab${mode === 'classic' ? ' active' : ''}`} onClick={() => setMode('classic')}>
-            ⏱️ Classique
+            <Icon name="timer" /> Classique
           </button>
           <button
             type="button"
             class={`lb-tab${mode === 'timeattack' ? ' active' : ''}`}
             onClick={() => setMode('timeattack')}
           >
-            🔥 Time Attack
+            <Icon name="fire" /> Time Attack
           </button>
         </div>
         <LeaderboardTable entries={entries} />
       </div>
       <button type="button" class="btn-secondary" style={{ width: '100%' }} onClick={onBack}>
-        ⬅ Retour au menu
+        <Icon name="caret-left" /> Retour au menu
       </button>
     </section>
   );

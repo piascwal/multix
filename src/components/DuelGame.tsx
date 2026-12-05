@@ -6,6 +6,7 @@ import { generateDistractors, QuestionSupplier } from '../game/questions';
 import { shuffle } from '../game/random';
 import type { DifficultyTier } from '../game/types';
 import { DuelQcmPanel } from './DuelQcmPanel';
+import { Icon } from './Icon';
 
 interface DuelEngine {
   supplier: QuestionSupplier;
@@ -107,7 +108,7 @@ export function DuelGame({ tables, player1Name, player2Name, effects, onDuelEnd 
   return (
     <section class="screen active play-screen">
       <h1 class="neon-title play-title">
-        ⚔️ DUEL
+        <Icon name="sword" /> DUEL
       </h1>
 
       <div class="duel-arena">
