@@ -4,3 +4,5 @@ dev-dist/
 .DS_Store
 Thumbs.db
 *.log
+# images des multimon, copiées depuis la banque de sprites (npm run sprites)
+src/assets/multimons/

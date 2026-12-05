@@ -13,10 +13,16 @@ import { DuelGame } from './components/DuelGame';
 import { DuelResults } from './components/DuelResults';
 import { NetDuel } from './components/NetDuel';
 import { useEffectsLayer } from './useEffectsLayer';
+import { MultimonSelect } from './components/multimon/MultimonSelect';
+import { chooseMultimon, recordStage } from './game/multimon/collection';
+import { stageForScore } from './game/multimon/evolution';
+import type { MultimonInfo } from './game/multimon/roster';
+import type { GameEvolution } from './components/Results';
 
 type Screen =
   | 'mode-select'
   | 'solo-home'
+  | 'multimon'
   | 'leaderboard'
   | 'game'
   | 'results'
@@ -43,6 +49,8 @@ export function App() {
   const [playerName, setPlayerName] = useState('');
   const [lastResult, setLastResult] = useState<GameResult | null>(null);
   const [leaderboardScope, setLeaderboardScope] = useState<LeaderboardScope>('general');
+  const [multimon, setMultimon] = useState<MultimonInfo | null>(null);
+  const [evolution, setEvolution] = useState<GameEvolution | null>(null);
 
   const [duelTables, setDuelTables] = useState<Set<number>>(new Set());
   const [player1Name, setPlayer1Name] = useState('');
@@ -74,6 +82,13 @@ export function App() {
   }
 
   function handleStart(): void {
+    // le choix du multimon est une étape à part, entre le réglage de la partie et la partie
+    setScreen('multimon');
+  }
+
+  function handleMultimonChosen(chosen: MultimonInfo): void {
+    chooseMultimon(chosen.id);
+    setMultimon(chosen);
     unlockAudio();
     setScreen('game');
   }
@@ -84,6 +99,10 @@ export function App() {
   }
 
   function handleGameEnd(result: GameResult): void {
+    if (multimon) {
+      const reached = stageForScore(result.score, multimon.stages.length);
+      setEvolution({ multimon, reached, previousBest: recordStage(multimon.id, reached) });
+    } else setEvolution(null);
     setLastResult(result);
     setScreen('results');
   }
@@ -126,6 +145,10 @@ export function App() {
           />
         )}
 
+        {screen === 'multimon' && (
+          <MultimonSelect onConfirm={handleMultimonChosen} onBack={() => setScreen('solo-home')} />
+        )}
+
         {screen === 'leaderboard' && (
           <LeaderboardMenuScreen initialScope={leaderboardScope} onBack={() => setScreen('mode-select')} />
         )}
@@ -135,6 +158,7 @@ export function App() {
             tables={tables}
             answerMode={answerMode}
             gameMode={gameMode}
+            multimon={multimon}
             effects={effectsLayer}
             onGameEnd={handleGameEnd}
           />
@@ -143,6 +167,7 @@ export function App() {
         {screen === 'results' && lastResult && (
           <Results
             result={lastResult}
+            evolution={evolution}
             defaultPlayerName={playerName}
             onLaunchConfetti={effectsLayer.launchConfetti}
             onSaveName={setPlayerName}

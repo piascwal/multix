@@ -9,6 +9,8 @@ import { comboMultiplier, computeAnswerPoints, timeAttackBonusMs } from '../game
 import type { AnswerMode, DifficultyTier, GameMode, GameResult, LeaderboardScope, PerTableStats } from '../game/types';
 import { Keypad } from './Keypad';
 import { QcmAnswers } from './QcmAnswers';
+import { MultimonLive } from './multimon/MultimonLive';
+import type { MultimonInfo } from '../game/multimon/roster';
 
 const ENCOURAGEMENTS = ['Incroyable !', 'En Feu !', 'Génie !', 'Fantastique !', 'Imbattable !', 'Trop fort !', 'Éclair !', 'Machine de guerre !'];
 
@@ -69,11 +71,13 @@ interface GameProps {
   tables: ReadonlySet<number>;
   answerMode: AnswerMode;
   gameMode: GameMode;
+  /** Compagnon de la partie (affiché en direct sur tablette). */
+  multimon?: MultimonInfo | null;
   effects: GameEffects;
   onGameEnd: (result: GameResult) => void;
 }
 
-export function Game({ tables, answerMode, gameMode, effects, onGameEnd }: GameProps) {
+export function Game({ tables, answerMode, gameMode, multimon = null, effects, onGameEnd }: GameProps) {
   const timerValueRef = useRef<HTMLDivElement>(null);
   const timerBarFillRef = useRef<HTMLDivElement>(null);
 
@@ -333,6 +337,7 @@ export function Game({ tables, answerMode, gameMode, effects, onGameEnd }: GameP
   const classes = ['screen', 'active'];
   if (onFire) classes.push('on-fire');
   if (hyperspace) classes.push('hyperspace');
+  if (multimon) classes.push('has-multimon');
 
   return (
     <section id="screen-game" class={classes.join(' ')}>
@@ -387,6 +392,7 @@ export function Game({ tables, answerMode, gameMode, effects, onGameEnd }: GameP
           </div>
         </div>
       )}
+      {multimon && <MultimonLive multimon={multimon} score={score} />}
     </section>
   );
 }
