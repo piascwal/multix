@@ -8,10 +8,11 @@ interface DuelSetupProps {
   defaultPlayer1Name: string;
   defaultPlayer2Name: string;
   onStart: (player1Name: string, player2Name: string) => void;
+  onStartNetwork: () => void;
   onBack: () => void;
 }
 
-export function DuelSetup({ tables, onToggleTable, defaultPlayer1Name, defaultPlayer2Name, onStart, onBack }: DuelSetupProps) {
+export function DuelSetup({ tables, onToggleTable, defaultPlayer1Name, defaultPlayer2Name, onStart, onStartNetwork, onBack }: DuelSetupProps) {
   const [player1Name, setPlayer1Name] = useState(defaultPlayer1Name);
   const [player2Name, setPlayer2Name] = useState(defaultPlayer2Name);
   const [error, setError] = useState('');
@@ -85,6 +86,9 @@ export function DuelSetup({ tables, onToggleTable, defaultPlayer1Name, defaultPl
         Premier à {DUEL_TARGET_SCORE} points gagne · QCM uniquement · posez le téléphone à plat,
         un joueur à chaque extrémité — l'écran du haut est retourné pour rester lisible face à face
       </div>
+      <button type="button" class="btn-secondary" style={{ width: '100%', marginTop: '12px' }} onClick={onStartNetwork}>
+        📡 Jouer sur deux appareils (Wi-Fi ou code)
+      </button>
       <button type="button" class="btn-secondary" style={{ width: '100%', marginTop: '12px' }} onClick={onBack}>
         ⬅ Retour au menu
       </button>

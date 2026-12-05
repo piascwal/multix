@@ -1,0 +1,44 @@
+/* ============================================================
+   DUEL EN RESEAU — deux appareils, chacun voit l'adversaire en
+   haut (score, ping) et ses propres reponses en bas.
+   ============================================================ */
+.duel-panel.net-opponent{
+  flex:0 0 auto;
+  gap:6px;
+}
+.net-ping{
+  font-size:12px;
+  opacity:.7;
+}
+.net-round-note{
+  font-weight:800;
+  color:var(--orange);
+}
+.net-waiting{
+  text-align:center;
+  padding:14px 6px;
+  opacity:.85;
+}
+.net-code{
+  text-align:center;
+  font-size:clamp(28px,9vw,44px);
+  font-weight:900;
+  letter-spacing:.12em;
+  color:var(--cyan);
+  text-shadow:0 0 18px rgba(0,240,255,.5);
+  margin:6px 0 12px;
+  user-select:all;
+}
+.net-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.net-actions .text-input{
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+.mode-card.net-ad{
+  width:100%;
+  margin-bottom:10px;
+}
