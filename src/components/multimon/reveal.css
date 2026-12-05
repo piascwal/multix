@@ -1,0 +1,100 @@
+/* ============================================================
+   MULTIMON : révélation des évolutions (plein écran) et résumé de fin de partie
+   ============================================================ */
+
+/* ---------- Résumé dans l'écran de fin ---------- */
+.mm-summary{display:flex; align-items:center; gap:14px; position:relative; border-color:color-mix(in srgb, var(--mm-color) 50%, transparent);}
+.mm-summary-avatar{flex:none; width:96px; height:96px; filter:drop-shadow(0 0 10px var(--mm-color));}
+.mm-summary-text{display:flex; flex-direction:column; gap:3px; min-width:0; font-size:13px;}
+.mm-summary-name{font-size:20px; color:var(--mm-accent); text-shadow:0 0 10px var(--mm-color);}
+.mm-summary .mm-pips{justify-content:flex-start; margin:4px 0;}
+.mm-replay{position:absolute; top:8px; right:10px; background:none; color:var(--text); opacity:.6; font-size:20px;}
+.mm-new{
+  display:inline-block; margin-left:8px; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:900;
+  background:var(--pink); color:#fff; text-shadow:none; vertical-align:middle; animation:mmPulse .9s infinite;
+}
+.mm-pips{display:flex; justify-content:center; gap:5px; flex-wrap:wrap;}
+.mm-pip{width:12px; height:12px; border-radius:50%; background:rgba(255,255,255,.12); transition:background .3s, transform .3s;}
+.mm-pip.on{background:var(--mm-color); box-shadow:0 0 8px var(--mm-color);}
+.mm-pip.new{background:var(--pink); box-shadow:0 0 8px var(--pink);}
+.mm-pip.current{transform:scale(1.45);}
+
+/* ---------- Plein écran ---------- */
+.mm-ov{
+  position:fixed; inset:0; z-index:100; overflow:hidden;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+  padding:max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+  color:var(--text); text-align:center; animation:mmOvIn .35s ease-out;
+}
+@keyframes mmOvIn{from{opacity:0;} to{opacity:1;}}
+.mm-ov-bg{
+  position:absolute; inset:0; z-index:-2;
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--mm-color) calc(25% + 35% * var(--power)), transparent) 0%, transparent 60%),
+    #05040e;
+  transition:background 1s;
+}
+.mm-ov-rays{
+  position:absolute; left:50%; top:45%; width:180vmax; height:180vmax; margin:-90vmax 0 0 -90vmax; z-index:-1;
+  background:repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--mm-accent) 55%, transparent) 0deg 6deg, transparent 6deg 20deg);
+  -webkit-mask:radial-gradient(circle, #000 5%, transparent 45%); mask:radial-gradient(circle, #000 5%, transparent 45%);
+  opacity:calc(.25 + .4 * var(--power)); animation:mmSpin 14s linear infinite;
+}
+.mm-ov.ph-charge .mm-ov-rays{animation-duration:1.4s; opacity:.9;}
+.mm-ov.ph-burst{animation:mmOvShake .5s cubic-bezier(.3,.6,.4,1);}
+@keyframes mmOvShake{
+  0%,100%{transform:translate(0,0);}
+  15%{transform:translate(-10px,6px);} 30%{transform:translate(9px,-7px);}
+  45%{transform:translate(-6px,-4px);} 60%{transform:translate(5px,4px);} 80%{transform:translate(-2px,1px);}
+}
+
+.mm-ov-counter{font-size:14px; letter-spacing:3px; text-transform:uppercase; opacity:.85;}
+.mm-ov-counter b{font-size:26px; color:var(--mm-accent); text-shadow:0 0 12px var(--mm-color);}
+
+.mm-ov-stage{position:relative; width:min(78vw, 46vh, 380px); aspect-ratio:1;}
+.mm-ov-avatar{position:absolute; inset:0; filter:drop-shadow(0 0 calc(8px + 30px * var(--power)) var(--mm-color));}
+.mm-ov-avatar .mm-avatar{animation:mmFloat 2s ease-in-out infinite;}
+.mm-ov-avatar.born{animation:mmBorn .8s cubic-bezier(.2,1.5,.35,1);}
+@keyframes mmBorn{
+  0%{transform:scale(.2); filter:brightness(6) saturate(0) drop-shadow(0 0 40px #fff);}
+  40%{transform:scale(1.25); filter:brightness(2.2) drop-shadow(0 0 40px var(--mm-accent));}
+  100%{transform:scale(1);}
+}
+.mm-ov-avatar.charging{animation:mmCharging 1s ease-in forwards;}
+.mm-ov-avatar.charging .mm-avatar{animation:mmShake .08s linear infinite;}
+@keyframes mmCharging{
+  0%{filter:brightness(1);}
+  70%{filter:brightness(2.5) saturate(.4) drop-shadow(0 0 30px #fff);}
+  100%{filter:brightness(8) saturate(0) drop-shadow(0 0 60px #fff); transform:scale(.85);}
+}
+@keyframes mmShake{0%,100%{transform:translate(0,0);} 25%{transform:translate(-4px,3px);} 75%{transform:translate(4px,-3px);}}
+.mm-ov-charge{
+  position:absolute; inset:-15%; border-radius:50%;
+  background:radial-gradient(circle, #fff 0%, var(--mm-accent) 20%, color-mix(in srgb, var(--mm-color) 60%, transparent) 45%, transparent 70%);
+  animation:mmChargeGlow 1s ease-in forwards;
+}
+@keyframes mmChargeGlow{from{transform:scale(1.6); opacity:0;} to{transform:scale(.7); opacity:1;}}
+
+.mm-ov-boom{position:absolute; inset:0; pointer-events:none; z-index:5;}
+.mm-ov-flash{position:absolute; inset:0; background:#fff; animation:mmOvFlash .6s ease-out forwards;}
+@keyframes mmOvFlash{from{opacity:1;} to{opacity:0;}}
+.mm-ov-ring{
+  position:absolute; left:50%; top:45%; width:40vmin; height:40vmin; margin:-20vmin 0 0 -20vmin; border-radius:50%;
+  border:10px solid var(--mm-accent); box-shadow:0 0 40px var(--mm-color), inset 0 0 40px var(--mm-color);
+  animation:mmRing .9s ease-out forwards;
+}
+.mm-ov-ring.r2{border-color:var(--mm-color); animation-delay:.15s;}
+@keyframes mmRing{from{transform:scale(.1); opacity:1;} to{transform:scale(3.2); opacity:0; border-width:1px;}}
+
+.mm-ov-name{font-size:clamp(26px, 8vw, 44px); font-weight:900; color:var(--mm-accent); text-shadow:0 0 18px var(--mm-color), 0 3px 0 #000;}
+.mm-ov-name.slam{animation:mmSlam .6s cubic-bezier(.2,1.6,.4,1);}
+@keyframes mmSlam{from{transform:scale(3); opacity:0; letter-spacing:12px;} to{transform:scale(1); opacity:1;}}
+.mm-ov-pips .mm-pip{width:14px; height:14px;}
+.mm-ov-skip{position:absolute; top:max(12px, env(safe-area-inset-top)); right:14px; background:rgba(255,255,255,.1); color:var(--text); border-radius:14px; padding:6px 14px; font-size:13px;}
+.mm-ov-end{display:flex; flex-direction:column; align-items:center; gap:10px; width:min(100%, 420px); animation:fadeIn .4s ease;}
+.mm-ov-end p{margin:0; font-size:16px;}
+
+@media (prefers-reduced-motion: reduce){
+  .mm-ov.ph-burst, .mm-ov-avatar.charging .mm-avatar{animation:none;}
+  .mm-ov-rays{animation:none;}
+}

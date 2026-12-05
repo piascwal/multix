@@ -3,14 +3,16 @@ import { playEvolveSound } from '../../game/audio';
 import { pointsToNext, progressToNext, stageForScore } from '../../game/multimon/evolution';
 import type { MultimonInfo } from '../../game/multimon/roster';
 import { MultimonAvatar } from './MultimonAvatar';
+import { fxKindOf, unlockFx } from './typeFx';
 import { useWideScreen } from './useWideScreen';
 
 /** Durée de l'animation d'évolution en direct : le jeu, lui, ne s'arrête pas. */
 const EVOLVE_MS = 1400;
 
 /**
- * Le multimon à côté des questions, sur tablette : il évolue en direct, sans pause. Sur téléphone, rien
- * n'est montré (ni son) : les évolutions se découvrent à la fin de la partie.
+ * Le multimon à côté des questions, sur tablette : il évolue en direct, sans pause. Sur téléphone, la
+ * créature reste cachée (elle se découvre à la fin de la partie), mais chaque évolution débloquée se sent :
+ * effet aux couleurs de son type sur les bords de l'écran, étiquette et son.
  */
 export function MultimonLive({ multimon, score }: { multimon: MultimonInfo; score: number }) {
   const wide = useWideScreen();
@@ -22,12 +24,13 @@ export function MultimonLive({ multimon, score }: { multimon: MultimonInfo; scor
   useEffect(() => {
     if (stage <= previous.current) return;
     previous.current = stage;
-    if (!wide) return;
     playEvolveSound(stage);
+    unlockFx(fxKindOf(multimon.id), 'Évolution débloquée !');
+    if (!wide) return;
     setEvolving((k) => k + 1);
     const timer = setTimeout(() => setEvolving(0), EVOLVE_MS);
     return () => clearTimeout(timer);
-  }, [stage, wide]);
+  }, [stage, wide, multimon.id]);
 
   if (!wide) return null;
   const left = pointsToNext(score, count);
