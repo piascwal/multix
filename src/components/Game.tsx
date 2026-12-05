@@ -334,7 +334,7 @@ export function Game({ tables, answerMode, gameMode, multimon = null, effects, o
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [answerMode, typedAnswer]);
 
-  const classes = ['screen', 'active'];
+  const classes = ['screen', 'active', 'play-screen'];
   if (onFire) classes.push('on-fire');
   if (hyperspace) classes.push('hyperspace');
   if (multimon) classes.push('has-multimon');

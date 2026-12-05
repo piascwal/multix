@@ -31,8 +31,8 @@ export function NetDuelBoard({ state, me, latencyMs, onAnswer }: NetDuelBoardPro
   const revealed = state.roundWinner !== null ? q.table * q.multiplier : null;
 
   return (
-    <section class="screen active">
-      <h1 class="neon-title" style={{ fontSize: 'clamp(16px,4vw,22px)', marginBottom: '10px' }}>
+    <section class="screen active play-screen">
+      <h1 class="neon-title play-title">
         📡 DUEL EN RÉSEAU
       </h1>
 

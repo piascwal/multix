@@ -105,8 +105,8 @@ export function DuelGame({ tables, player1Name, player2Name, effects, onDuelEnd 
   const revealedCorrectValue = roundWinner !== null ? getEngine().currentAnswer : null;
 
   return (
-    <section class="screen active">
-      <h1 class="neon-title" style={{ fontSize: 'clamp(16px,4vw,22px)', marginBottom: '10px' }}>
+    <section class="screen active play-screen">
+      <h1 class="neon-title play-title">
         ⚔️ DUEL
       </h1>
 

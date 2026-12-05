@@ -17,7 +17,9 @@ export default defineConfig({
         description: 'Entraîne-toi aux tables de multiplication en mode arcade neon.',
         start_url: '.',
         scope: '.',
-        display: 'standalone',
+        // Plein écran une fois installée ; repli en « standalone » là où le plein écran n'existe pas (iOS).
+        display: 'fullscreen',
+        display_override: ['fullscreen', 'standalone'],
         orientation: 'portrait',
         background_color: '#070713',
         theme_color: '#0d0d24',
