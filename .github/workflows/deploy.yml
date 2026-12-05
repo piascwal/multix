@@ -31,6 +31,8 @@ jobs:
         run: npm run lint
       - name: Test
         run: npm test
+      - name: Images des multimon (banque de sprites)
+        run: npm run sprites
       - name: Build
         run: npm run build
       - name: Configure Pages

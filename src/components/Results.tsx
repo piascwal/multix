@@ -3,9 +3,19 @@ import { commitScoreToLeaderboard, getLeaderboardKey, loadLeaderboard } from '..
 import type { GameMode, GameResult } from '../game/types';
 import { BadgesGrid } from './BadgesGrid';
 import { LeaderboardTable } from './LeaderboardTable';
+import { EvolutionReveal } from './multimon/EvolutionReveal';
+import type { MultimonInfo } from '../game/multimon/roster';
+
+/** Évolution du multimon pendant la partie, révélée en fin de partie. */
+export interface GameEvolution {
+  multimon: MultimonInfo;
+  reached: number;
+  previousBest: number;
+}
 
 interface ResultsProps {
   result: GameResult;
+  evolution?: GameEvolution | null;
   defaultPlayerName: string;
   onLaunchConfetti: () => void;
   onSaveName: (name: string) => void;
@@ -13,7 +23,7 @@ interface ResultsProps {
   onReplay: () => void;
 }
 
-export function Results({ result, defaultPlayerName, onLaunchConfetti, onSaveName, onMenu, onReplay }: ResultsProps) {
+export function Results({ result, evolution = null, defaultPlayerName, onLaunchConfetti, onSaveName, onMenu, onReplay }: ResultsProps) {
   const [nameInput, setNameInput] = useState(defaultPlayerName);
   const [saved, setSaved] = useState<{ entryId: string; activeTab: GameMode } | null>(null);
 
@@ -61,6 +71,16 @@ export function Results({ result, defaultPlayerName, onLaunchConfetti, onSaveNam
           </div>
         </div>
       </div>
+
+      {evolution && (
+        <EvolutionReveal
+          multimon={evolution.multimon}
+          score={result.score}
+          reached={evolution.reached}
+          previousBest={evolution.previousBest}
+          onFinalForm={onLaunchConfetti}
+        />
+      )}
 
       <div class="panel">
         <div class="section-label">
