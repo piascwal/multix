@@ -4,6 +4,8 @@ import arrowClockwise from '@phosphor-icons/core/assets/duotone/arrow-clockwise-
 import arrowLeft from '@phosphor-icons/core/assets/duotone/arrow-left-duotone.svg?raw';
 import arrowRight from '@phosphor-icons/core/assets/duotone/arrow-right-duotone.svg?raw';
 import backspace from '@phosphor-icons/core/assets/duotone/backspace-duotone.svg?raw';
+import barbell from '@phosphor-icons/core/assets/duotone/barbell-duotone.svg?raw';
+import brain from '@phosphor-icons/core/assets/duotone/brain-duotone.svg?raw';
 import broadcast from '@phosphor-icons/core/assets/duotone/broadcast-duotone.svg?raw';
 import caretLeft from '@phosphor-icons/core/assets/duotone/caret-left-duotone.svg?raw';
 import caretRight from '@phosphor-icons/core/assets/duotone/caret-right-duotone.svg?raw';
@@ -50,6 +52,8 @@ const ICONS = {
   'arrow-left': arrowLeft,
   'arrow-right': arrowRight,
   'backspace': backspace,
+  'barbell': barbell,
+  'brain': brain,
   'broadcast': broadcast,
   'caret-left': caretLeft,
   'caret-right': caretRight,

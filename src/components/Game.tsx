@@ -7,6 +7,7 @@ import { generateDistractors, QuestionSupplier } from '../game/questions';
 import { pick, shuffle } from '../game/random';
 import { comboMultiplier, computeAnswerPoints, timeAttackBonusMs } from '../game/scoring';
 import type { AnswerMode, DifficultyTier, GameMode, GameResult, LeaderboardScope, PerTableStats } from '../game/types';
+import type { AnswerRecord } from '../game/review';
 import { Keypad } from './Keypad';
 import { QcmAnswers } from './QcmAnswers';
 import { MultimonLive } from './multimon/MultimonLive';
@@ -30,6 +31,7 @@ interface Engine {
   questionsCorrect: number;
   errors: number;
   responseTimes: number[];
+  answers: AnswerRecord[];
   timeLeftMs: number;
   totalTimeMs: number;
   rafId: number | null;
@@ -111,6 +113,7 @@ export function Game({ tables, answerMode, gameMode, multimon = null, effects, o
       questionsCorrect: 0,
       errors: 0,
       responseTimes: [],
+      answers: [],
       timeLeftMs: gameMode === 'classic' ? 60000 : 30000,
       totalTimeMs: gameMode === 'classic' ? 60000 : 30000,
       rafId: null,
@@ -199,6 +202,7 @@ export function Game({ tables, answerMode, gameMode, multimon = null, effects, o
       isNewRecord,
       gameMode,
       boardScope: engine.boardScope,
+      answers: engine.answers,
     });
   }
 
@@ -226,6 +230,13 @@ export function Game({ tables, answerMode, gameMode, multimon = null, effects, o
     const responseTime = performance.now() - engine.questionStartTs;
     engine.questionsTotal++;
     recordTableStat(engine.perTableStats, engine.currentTable, isCorrect);
+    engine.answers.push({
+      table: engine.currentTable,
+      multiplier: engine.currentMultiplier,
+      correct: isCorrect,
+      timeMs: responseTime,
+      given: isCorrect ? null : wrongValue,
+    });
 
     if (answerMode === 'qcm') {
       setQcmFeedback({ correctValue: engine.currentAnswer, wrongValue: isCorrect ? null : wrongValue });
@@ -293,7 +304,7 @@ export function Game({ tables, answerMode, gameMode, multimon = null, effects, o
   function submitTypedAnswer(current: string): void {
     if (current === '') return;
     const val = parseInt(current, 10);
-    handleAnswer(val === getEngine().currentAnswer, null);
+    handleAnswer(val === getEngine().currentAnswer, val);
   }
 
   // Démarrage de la partie au montage de l'écran.

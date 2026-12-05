@@ -1,3 +1,5 @@
+import type { AnswerRecord } from './review';
+
 import type { IconName } from '../components/Icon';
 
 export type DifficultyTier = 'easy' | 'medium' | 'hard';
@@ -49,4 +51,6 @@ export interface GameResult {
   isNewRecord: boolean;
   gameMode: GameMode;
   boardScope: LeaderboardScope;
+  /** Chaque réponse de la partie, dans l'ordre (pour le bilan). */
+  answers: AnswerRecord[];
 }

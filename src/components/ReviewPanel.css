@@ -1,0 +1,27 @@
+/* Bilan de fin de partie */
+.review .section-label{margin-bottom:8px;}
+.review-lines{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px;}
+.review-line{display:flex; gap:8px; align-items:flex-start; font-size:14px; line-height:1.35;}
+.review-line .icon{flex:none; margin-top:1px;}
+.tone-focus .icon{color:var(--red);}
+.tone-slow .icon{color:var(--orange);}
+.tone-lasting .icon{color:var(--pink);}
+.tone-fatigue .icon{color:var(--gold);}
+.tone-strength .icon{color:var(--green);}
+.tone-good .icon{color:var(--green);}
+.review-facts{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;}
+.review-fact{
+  display:inline-flex; flex-direction:column; padding:5px 10px; border-radius:12px;
+  background:rgba(255,59,92,.12); border:1px solid rgba(255,59,92,.4); font-size:14px;
+}
+.review-fact small{font-size:11px; opacity:.75;}
+.review-details{margin-top:10px; font-size:13px;}
+.review-details summary{cursor:pointer; opacity:.8;}
+.review-grid{display:grid; gap:4px; margin-top:8px;}
+.review-row{display:grid; grid-template-columns:28px 1fr 48px 40px; gap:8px; align-items:center;}
+.review-table{font-weight:800; text-align:right;}
+.review-bar{height:8px; border-radius:4px; background:rgba(255,255,255,.08); overflow:hidden;}
+.review-bar span{display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,var(--green),var(--cyan));}
+.review-row.has-errors .review-score{color:var(--red); font-weight:700;}
+.review-time,.review-score{text-align:right; font-variant-numeric:tabular-nums;}
+.review-train{width:100%; margin-top:12px;}

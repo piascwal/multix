@@ -175,6 +175,10 @@ export function App() {
             }}
             onMenu={() => setScreen('mode-select')}
             onReplay={() => play('game')}
+            onTrain={(table) => {
+              setTables(new Set([table]));
+              play('game');
+            }}
           />
         )}
 
