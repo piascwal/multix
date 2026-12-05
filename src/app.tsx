@@ -1,3 +1,4 @@
+import { codeDuLien } from '@piascwal/lan-kit';
 import { useState } from 'preact/hooks';
 import { unlockAudio } from './game/audio';
 import type { DuelResult } from './game/duel';
@@ -10,6 +11,7 @@ import { Results } from './components/Results';
 import { DuelSetup } from './components/DuelSetup';
 import { DuelGame } from './components/DuelGame';
 import { DuelResults } from './components/DuelResults';
+import { NetDuel } from './components/NetDuel';
 import { useEffectsLayer } from './useEffectsLayer';
 import { MultimonSelect } from './components/multimon/MultimonSelect';
 import { chooseMultimon, recordStage } from './game/multimon/collection';
@@ -26,12 +28,21 @@ type Screen =
   | 'results'
   | 'duel-setup'
   | 'duel-game'
-  | 'duel-results';
+  | 'duel-results'
+  | 'duel-net';
 
 const ALL_TABLES = new Set(Array.from({ length: 11 }, (_, i) => i + 2));
 
+/** Un lien d'invitation (`#salon=CODE`) ouvre directement le duel en réseau sur ce salon. */
+function readInviteCode(): string | null {
+  const code = codeDuLien(location.hash);
+  if (code) history.replaceState(null, '', location.pathname + location.search);
+  return code;
+}
+
 export function App() {
-  const [screen, setScreen] = useState<Screen>('mode-select');
+  const [inviteCode] = useState(readInviteCode);
+  const [screen, setScreen] = useState<Screen>(inviteCode ? 'duel-net' : 'mode-select');
   const [tables, setTables] = useState<Set<number>>(new Set());
   const [answerMode, setAnswerMode] = useState<AnswerMode>('qcm');
   const [gameMode, setGameMode] = useState<GameMode>('classic');
@@ -172,7 +183,19 @@ export function App() {
             defaultPlayer1Name={player1Name}
             defaultPlayer2Name={player2Name}
             onStart={handleStartDuel}
+            onStartNetwork={() => setScreen('duel-net')}
             onBack={() => setScreen('mode-select')}
+          />
+        )}
+
+        {screen === 'duel-net' && (
+          <NetDuel
+            tables={duelTables}
+            defaultName={player1Name}
+            initialCode={inviteCode}
+            effects={effectsLayer}
+            onNameChange={setPlayer1Name}
+            onExit={() => setScreen('duel-setup')}
           />
         )}
 

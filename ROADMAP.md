@@ -106,6 +106,34 @@ Implémentation :
   éviter un bug de fermeture obsolète (closure stale) si les deux
   joueurs cliquent à quelques millisecondes d'écart.
 
+## 6. Duel en réseau ✅ fait
+
+Deux appareils, chacun le sien, via [lan-kit](https://github.com/piascwal/lan-kit)
+(le socle réseau de Face-Off et Bandeja) : **sur le même Wi-Fi** (découverte
+automatique, sans adresse IP à saisir) ou **par Internet** avec un code de
+salon (`NYXK-4K7P`) ou un lien d'invitation (`#salon=…`). Aucun serveur à
+déployer : serveurs MQTT publics pour la mise en relation (tout est chiffré),
+puis WebRTC pair à pair.
+
+- **L'hôte fait autorité** (joueur 1) : il choisit les tables, tire les
+  questions et arbitre. L'invité (joueur 2) n'envoie que ses bonnes réponses.
+- **Arbitrage équitable** (`game/netDuel.ts` → `RoundReferee`) : chacun
+  mesure son temps de réaction depuis l'affichage de la question, le plus
+  rapide marque. Sans ça, l'hôte gagnerait toutes les égalités (ses clics sont
+  locaux, ceux de l'invité arrivent avec la latence). L'hôte attend un
+  aller-retour (`graceMs`) avant de s'accorder le point.
+- Chaque message reçu est validé et borné (`parseHostMessage`,
+  `parseGuestMessage`, `validateAd`), même chiffré.
+- `net/lobby.ts` enveloppe lan-kit (salon d'attente, liaison, ping) ;
+  `net/useNetDuel.ts` déroule la partie côté hôte et côté invité.
+- Revanche relancée par l'hôte ; déconnexion détectée par ping/pong (6 s
+  sur le Wi-Fi, 12 s par Internet), retour au salon d'attente.
+- Limites connues (celles de lan-kit) : un Wi-Fi « invités » qui isole les
+  appareils empêche le mode Wi-Fi (passer par un code) ; 15 à 20 % des
+  réseaux bloquent le pair à pair et demanderaient un relais TURN.
+- Version du protocole : `NET_DUEL_APP.version` dans `net/lobby.ts`, à
+  incrémenter à chaque changement incompatible des messages.
+
 ## 7. Mode 2048 — tenté puis retiré
 
 Une variante 2048 pour réviser une table (tuiles en expression `4×3`
@@ -127,6 +155,7 @@ concept de fond, pas juste les détails d'implémentation.
 4. ✅ Tests Vitest sur la logique pure + CI qui les fait tourner (fait)
 5. ✅ Service worker / PWA installable (fait)
 6. ✅ Mode Duel (§5) (fait)
+6 bis. ✅ Duel en réseau via lan-kit (§6) (fait)
 7. ❌ Mode 2048 (§7) — tenté, retiré
 8. Capacitor + publication stores
 9. (optionnel) backend classement en ligne

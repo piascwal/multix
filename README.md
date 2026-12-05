@@ -28,6 +28,8 @@ npm run build     # build de prod dans dist/
 - [src/game/](src/game) — logique pure et testée (questions, scoring,
   difficulté, badges, classement), indépendante de l'UI.
 - [src/components/](src/components) — écrans et composants Preact.
+- [src/net/](src/net) — duel sur deux appareils (Wi-Fi ou code de
+  salon) via [lan-kit](https://github.com/piascwal/lan-kit).
 - [src/effects.ts](src/effects.ts) — effets visuels éphémères (flash,
   étincelles, confettis, toasts), en manipulation DOM directe assumée.
 - [public/](public) — favicon, icônes PWA, manifest, copiés tels quels.
