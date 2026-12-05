@@ -3,7 +3,8 @@ import type { DuelResult } from '../game/duel';
 interface DuelResultsProps {
   result: DuelResult;
   onMenu: () => void;
-  onReplay: () => void;
+  /** Absent chez l'invité d'un duel en réseau : c'est l'hôte qui relance. */
+  onReplay?: () => void;
 }
 
 export function DuelResults({ result, onMenu, onReplay }: DuelResultsProps) {
@@ -30,9 +31,13 @@ export function DuelResults({ result, onMenu, onReplay }: DuelResultsProps) {
         <button type="button" class="btn-secondary" onClick={onMenu}>
           🏠 Menu
         </button>
-        <button type="button" class="btn-primary" onClick={onReplay}>
-          🔁 Revanche
-        </button>
+        {onReplay ? (
+          <button type="button" class="btn-primary" onClick={onReplay}>
+            🔁 Revanche
+          </button>
+        ) : (
+          <div class="net-waiting">⏳ {result.player1Name} peut relancer une revanche…</div>
+        )}
       </div>
     </section>
   );
