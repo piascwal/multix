@@ -3,7 +3,7 @@ import { unlockAudio } from './game/audio';
 import type { DuelResult } from './game/duel';
 import type { AnswerMode, GameMode, GameResult, LeaderboardScope } from './game/types';
 import { ModeSelect } from './components/ModeSelect';
-import { Home } from './components/Home';
+import { SoloSetup } from './components/setup/SoloSetup';
 import { LeaderboardMenuScreen } from './components/LeaderboardMenuScreen';
 import { Game } from './components/Game';
 import { Results } from './components/Results';
@@ -102,7 +102,7 @@ export function App() {
         )}
 
         {screen === 'solo-home' && (
-          <Home
+          <SoloSetup
             tables={tables}
             onToggleTable={toggleTable}
             onSelectAll={selectAll}
