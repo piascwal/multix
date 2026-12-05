@@ -1,4 +1,5 @@
 import type { SetupStep, SetupStepId } from '../../game/setupSteps';
+import { Icon } from '../Icon';
 
 interface SetupProgressProps {
   steps: readonly SetupStep[];
@@ -20,7 +21,9 @@ export function SetupProgress({ steps, current, onJump }: SetupProgressProps) {
               aria-current={i === current ? 'step' : undefined}
               onClick={() => onJump(step.id)}
             >
-              <span class="setup-progress-dot">{state === 'done' ? '✔' : step.icon}</span>
+              <span class="setup-progress-dot">
+                <Icon name={state === 'done' ? 'check' : step.icon} />
+              </span>
               <span class="setup-progress-label">{step.short}</span>
             </button>
           </li>

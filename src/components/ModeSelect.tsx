@@ -1,3 +1,5 @@
+import { Icon } from './Icon';
+
 interface ModeSelectProps {
   onSelectSolo: () => void;
   onSelectDuel: () => void;
@@ -7,22 +9,20 @@ interface ModeSelectProps {
 export function ModeSelect({ onSelectSolo, onSelectDuel, onViewLeaderboard }: ModeSelectProps) {
   return (
     <section class="screen active">
-      <h1 class="neon-title">⚡ MULTI FUSION ⚡</h1>
+      <h1 class="neon-title">MULTI FUSION</h1>
 
       <button type="button" class="mode-card mode-card--solo" onClick={onSelectSolo}>
-        <span class="mode-card-icon">🎮</span>
+        <Icon name="game-controller" class="mode-card-icon" />
         <span class="mode-card-title">Solo</span>
-        <span class="mode-card-desc">Choisis tes tables, QCM ou clavier, contre le chrono</span>
       </button>
 
       <button type="button" class="mode-card mode-card--duel" onClick={onSelectDuel}>
-        <span class="mode-card-icon">⚔️</span>
+        <Icon name="sword" class="mode-card-icon" />
         <span class="mode-card-title">Duel</span>
-        <span class="mode-card-desc">2 joueurs, même écran, premier qui répond marque le point</span>
       </button>
 
-      <button type="button" class="btn-secondary" style={{ width: '100%', marginTop: '4px' }} onClick={onViewLeaderboard}>
-        🏆 Voir le classement
+      <button type="button" class="btn-secondary btn-icon-text" style={{ width: '100%', marginTop: '4px' }} onClick={onViewLeaderboard}>
+        <Icon name="trophy" /> Classement
       </button>
     </section>
   );

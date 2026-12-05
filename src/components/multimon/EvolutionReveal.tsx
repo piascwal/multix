@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { pointsToNext } from '../../game/multimon/evolution';
 import type { MultimonInfo } from '../../game/multimon/roster';
+import { Icon } from '../Icon';
 import { MultimonAvatar } from './MultimonAvatar';
 import { RevealOverlay } from './RevealOverlay';
 import './reveal.css';
@@ -55,7 +56,7 @@ export function EvolutionReveal({ multimon, score, reached, previousBest, onFina
         </div>
         {reached > 0 && (
           <button type="button" class="mm-replay" onClick={() => setPlaying(true)} aria-label="Revoir les évolutions">
-            ↻
+            <Icon name="arrow-clockwise" />
           </button>
         )}
       </div>

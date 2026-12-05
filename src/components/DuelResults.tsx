@@ -1,4 +1,5 @@
 import type { DuelResult } from '../game/duel';
+import { Icon } from './Icon';
 
 interface DuelResultsProps {
   result: DuelResult;
@@ -13,8 +14,8 @@ export function DuelResults({ result, onMenu, onReplay }: DuelResultsProps) {
   return (
     <section class="screen active">
       <div class="result-header">
-        <h2>⚔️ Duel terminé !</h2>
-        <div class="final-score">🏆 {winnerName}</div>
+        <h2><Icon name="sword" /> Duel terminé !</h2>
+        <div class="final-score"><Icon name="trophy" /> {winnerName}</div>
         <div class="result-stats">
           <div class="result-stat">
             <div class="num">{result.scoreP1}</div>
@@ -29,14 +30,14 @@ export function DuelResults({ result, onMenu, onReplay }: DuelResultsProps) {
 
       <div class="result-actions">
         <button type="button" class="btn-secondary" onClick={onMenu}>
-          🏠 Menu
+          <Icon name="house" /> Menu
         </button>
         {onReplay ? (
           <button type="button" class="btn-primary" onClick={onReplay}>
-            🔁 Revanche
+            <Icon name="arrow-clockwise" /> Revanche
           </button>
         ) : (
-          <div class="net-waiting">⏳ {result.player1Name} peut relancer une revanche…</div>
+          <div class="net-waiting"><Icon name="hourglass" /> {result.player1Name} peut relancer une revanche…</div>
         )}
       </div>
     </section>

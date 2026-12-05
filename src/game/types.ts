@@ -1,3 +1,5 @@
+import type { IconName } from '../components/Icon';
+
 export type DifficultyTier = 'easy' | 'medium' | 'hard';
 
 export interface DifficultyInfo {
@@ -22,7 +24,7 @@ export interface TableStat {
 export type PerTableStats = Record<number, TableStat>;
 
 export interface Badge {
-  icon: string;
+  icon: IconName;
   name: string;
   desc: string;
 }

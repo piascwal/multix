@@ -8,21 +8,23 @@ import {
   stepIndex,
   type SetupStepId,
 } from '../../game/setupSteps';
+import type { MultimonInfo } from '../../game/multimon/roster';
 import type { AnswerMode, GameMode } from '../../game/types';
-
+import { Icon } from '../Icon';
+import { MultimonSelect } from '../multimon/MultimonSelect';
 import { SetupProgress } from './SetupProgress';
 import { StepChoice, type ChoiceOption } from './StepChoice';
 import { StepRecap, choiceRow, tablesLabel } from './StepRecap';
 import { StepTables } from './StepTables';
 
 const ANSWER_MODE_OPTIONS: readonly ChoiceOption<AnswerMode>[] = [
-  { value: 'qcm', icon: '🎯', label: 'QCM', hint: '4 choix rapides', modeClass: 'mode-qcm' },
-  { value: 'keyboard', icon: '⌨️', label: 'Clavier', hint: 'Tape le résultat', modeClass: 'mode-keyboard' },
+  { value: 'keyboard', icon: 'keyboard', label: 'Clavier', hint: 'Tape le résultat', modeClass: 'mode-keyboard' },
+  { value: 'qcm', icon: 'list-checks', label: 'QCM', hint: '4 choix rapides', modeClass: 'mode-qcm' },
 ];
 
 const GAME_MODE_OPTIONS: readonly ChoiceOption<GameMode>[] = [
-  { value: 'classic', icon: '⏱️', label: 'Classique', hint: '60 sec chrono', modeClass: 'mode-classic' },
-  { value: 'timeattack', icon: '🔥', label: 'Time Attack', hint: 'Survie : 30 s, +/- selon tes réponses', modeClass: 'mode-timeattack' },
+  { value: 'timeattack', icon: 'fire', label: 'Time Attack', hint: 'Survie : 30 s, +/- selon tes réponses', modeClass: 'mode-timeattack' },
+  { value: 'classic', icon: 'timer', label: 'Classique', hint: '60 s chrono', modeClass: 'mode-classic' },
 ];
 
 interface SoloSetupProps {
@@ -33,6 +35,8 @@ interface SoloSetupProps {
   onAnswerModeChange: (mode: AnswerMode) => void;
   gameMode: GameMode;
   onGameModeChange: (mode: GameMode) => void;
+  multimon: MultimonInfo;
+  onMultimonChange: (multimon: MultimonInfo) => void;
   onStart: () => void;
   onBack: () => void;
 }
@@ -41,12 +45,12 @@ type Direction = 'forward' | 'back';
 
 /** Menu de départ Solo, une étape par page. Voir `game/setupSteps.ts` pour ajouter une étape. */
 export function SoloSetup(props: SoloSetupProps) {
-  const { tables, answerMode, gameMode } = props;
+  const { tables, answerMode, gameMode, multimon } = props;
   const [step, setStep] = useState<SetupStepId>(SETUP_STEPS[0]!.id);
   const [direction, setDirection] = useState<Direction>('forward');
   const [error, setError] = useState('');
   const [shake, setShake] = useState(false);
-  const selection = { tables, answerMode, gameMode };
+  const selection = { tables, answerMode, gameMode, multimonId: multimon.id };
   const index = stepIndex(step);
   const current = SETUP_STEPS[index]!;
   const isLast = nextStep(step) === null;
@@ -99,14 +103,17 @@ export function SoloSetup(props: SoloSetupProps) {
         return <StepChoice options={ANSWER_MODE_OPTIONS} value={answerMode} onChange={props.onAnswerModeChange} />;
       case 'mode':
         return <StepChoice options={GAME_MODE_OPTIONS} value={gameMode} onChange={props.onGameModeChange} />;
+      case 'multimon':
+        return <MultimonSelect selected={multimon} onChange={props.onMultimonChange} />;
       case 'recap':
         return (
           <StepRecap
             onEdit={(target) => goTo(target, 'back')}
             rows={[
-              { step: 'tables', icon: '🔢', label: 'Tables', value: tablesLabel(tables) },
+              { step: 'tables', icon: 'squares-four', label: 'Tables', value: tablesLabel(tables) },
               choiceRow('answer', 'Réponse', ANSWER_MODE_OPTIONS, answerMode),
               choiceRow('mode', 'Défi', GAME_MODE_OPTIONS, gameMode),
+              { step: 'multimon', icon: multimon.icon, label: 'Multimon', value: multimon.name, color: multimon.color },
             ]}
           />
         );
@@ -115,26 +122,33 @@ export function SoloSetup(props: SoloSetupProps) {
 
   return (
     <section class="screen active setup">
-      <header class="setup-header">
-        <button type="button" class="setup-back" aria-label="Retour" onClick={handleBack}>
-          ◀
-        </button>
-        <SetupProgress steps={SETUP_STEPS} current={index} onJump={(target) => goTo(target, 'back')} />
-      </header>
+      <SetupProgress steps={SETUP_STEPS} current={index} onJump={(target) => goTo(target, 'back')} />
 
       <div key={step} class={`setup-page slide-${direction}${shake ? ' error-shake' : ''}`}>
-        <p class="setup-count">
-          Étape {index + 1} / {SETUP_STEPS.length}
-        </p>
         <h2 class="setup-title">{current.title}</h2>
         {renderStep()}
       </div>
 
       <footer class="setup-footer">
-        <div class="hint-error">{error}</div>
-        <button type="button" class={isLast ? 'btn-start' : 'btn-next'} onClick={handleValidate}>
-          {isLast ? '🚀 LANCER LA PARTIE' : 'Valider ➜'}
-        </button>
+        <div class="hint-error" role="alert">
+          {error}
+        </div>
+        <div class="setup-actions">
+          <button type="button" class="btn-prev" onClick={handleBack}>
+            <Icon name="caret-left" /> {index === 0 ? 'Menu' : 'Précédent'}
+          </button>
+          <button type="button" class={isLast ? 'btn-start' : 'btn-next'} onClick={handleValidate}>
+            {isLast ? (
+              <>
+                <Icon name="rocket-launch" /> C'est parti !
+              </>
+            ) : (
+              <>
+                Valider <Icon name="arrow-right" />
+              </>
+            )}
+          </button>
+        </div>
       </footer>
     </section>
   );

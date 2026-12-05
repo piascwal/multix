@@ -1,5 +1,5 @@
 /**
- * Plein écran au lancement d'une partie, dans le navigateur d'un téléphone ou d'une tablette.
+ * Plein écran dès le premier appui (main.tsx) et à chaque lancement de partie, dans le navigateur d'un téléphone ou d'une tablette.
  * Une fois l'app installée (écran d'accueil), le manifeste l'ouvre déjà en plein écran : rien à faire.
  * À appeler pendant un geste de l'utilisateur (un appui), sinon le navigateur refuse.
  * Safari sur iPhone n'a pas de plein écran pour une page : l'installer sur l'écran d'accueil reste la voie.

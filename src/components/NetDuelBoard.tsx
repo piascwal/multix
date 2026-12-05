@@ -3,6 +3,7 @@ import { tableDifficultyInfo } from '../game/difficulty';
 import { DUEL_TARGET_SCORE, type DuelPlayer } from '../game/duel';
 import type { NetDuelState } from '../net/useNetDuel';
 import { DuelQcmPanel } from './DuelQcmPanel';
+import { Icon } from './Icon';
 
 interface NetDuelBoardProps {
   state: NetDuelState;
@@ -22,7 +23,7 @@ export function NetDuelBoard({ state, me, latencyMs, onAnswer }: NetDuelBoardPro
   if (!q) {
     return (
       <section class="screen active">
-        <div class="net-waiting">⏳ En attente de {name(1)}…</div>
+        <div class="net-waiting"><Icon name="hourglass" /> En attente de {name(1)}…</div>
       </section>
     );
   }
@@ -33,7 +34,7 @@ export function NetDuelBoard({ state, me, latencyMs, onAnswer }: NetDuelBoardPro
   return (
     <section class="screen active play-screen">
       <h1 class="neon-title play-title">
-        📡 DUEL EN RÉSEAU
+        <Icon name="broadcast" /> DUEL EN RÉSEAU
       </h1>
 
       <div class="duel-arena">
@@ -44,7 +45,7 @@ export function NetDuelBoard({ state, me, latencyMs, onAnswer }: NetDuelBoardPro
               {score(other)} / {DUEL_TARGET_SCORE}
             </span>
           </div>
-          <div class="net-ping">📶 {texteLatence(latencyMs)}</div>
+          <div class="net-ping"><Icon name="wifi-high" /> {texteLatence(latencyMs)}</div>
           {state.roundWinner === other && <div class="net-round-note">{name(other)} a été plus rapide !</div>}
         </div>
 
