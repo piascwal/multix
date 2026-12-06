@@ -1,4 +1,5 @@
-import { DUEL_TARGET_SCORE } from './duel';
+import { LENGTH_CHOICES, DEFAULT_SETTINGS, parseSettings, type DuelSettings } from './arena/settings';
+import { parseArenaHost, parseArenaGuest, type ArenaGuestMessage, type ArenaHostMessage, type MonPick, parseMons } from './arena/netArena';
 
 /**
  * Partie multi en réseau (deux joueurs ou plus) : protocole et arbitrage,
@@ -30,34 +31,31 @@ export interface NetDuelAd {
 }
 
 /**
- * Règles de la partie, choisies par l'hôte et envoyées au lancement : un objet
- * à part pour pouvoir y ajouter des réglages (mode, durée...) sans toucher au
- * reste du protocole.
+ * Règles de la partie, choisies par l'hôte : le mode (course, Time Attack,
+ * combat) et sa longueur. En course, `length` est le score à atteindre.
  */
-export interface NetRules {
-  /** Points pour gagner. */
-  target: number;
-}
+export type NetRules = DuelSettings;
 
-export const DEFAULT_RULES: NetRules = { target: DUEL_TARGET_SCORE };
-const MAX_TARGET = 100;
+export const DEFAULT_RULES: NetRules = DEFAULT_SETTINGS;
+const MAX_TARGET = Math.max(...LENGTH_CHOICES.race);
 
-export function parseRules(v: unknown): NetRules | null {
-  if (!v || typeof v !== 'object') return null;
-  const r = v as Record<string, unknown>;
-  return isInt(r.target, 1, MAX_TARGET) ? { target: r.target } : null;
-}
+export const parseRules = parseSettings;
 
 export type HostMessage =
   /** Qui est dans le salon (avant et pendant la partie) ; `gone` : parti en cours de route. */
-  | { t: 'players'; names: string[]; gone: boolean[]; handicaps: number[] }
+  | { t: 'players'; names: string[]; gone: boolean[]; handicaps: number[]; mons: (MonPick | null)[]; rules: NetRules }
   /** Début de partie (ou revanche) : `you` est la place de ce joueur dans `names`. */
-  | { t: 'start'; you: number; rules: NetRules }
+  | { t: 'start'; you: number; rules: NetRules; tables: number[] }
   | { t: 'question'; n: number; table: number; multiplier: number; options: number[] }
-  | { t: 'round'; n: number; winner: number; scores: number[] };
+  | { t: 'round'; n: number; winner: number; scores: number[] }
+  | ArenaHostMessage;
 
-/** L'invité n'envoie que ses bonnes réponses : il vérifie lui-même les mauvaises. */
-export type GuestMessage = { t: 'answer'; n: number; value: number; reactionMs: number };
+/**
+ * En course, l'invité n'envoie que ses bonnes réponses : il vérifie lui-même les
+ * mauvaises. En Time Attack et en combat, il annonce chaque réponse (`paced`), et
+ * dans le salon, le multimon qu'il a choisi (`mon`).
+ */
+export type GuestMessage = { t: 'answer'; n: number; value: number; reactionMs: number } | ArenaGuestMessage;
 
 const isInt = (v: unknown, min: number, max: number): v is number =>
   typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;
@@ -99,7 +97,7 @@ export function uniqueName(name: string, taken: readonly string[]): string {
 }
 
 const isScores = (v: unknown): v is number[] =>
-  Array.isArray(v) && v.length >= 2 && v.length <= MAX_PLAYERS && v.every((x) => isInt(x, 0, DUEL_TARGET_SCORE));
+  Array.isArray(v) && v.length >= 2 && v.length <= MAX_PLAYERS && v.every((x) => isInt(x, 0, MAX_TARGET));
 
 export function parseHostMessage(o: unknown): HostMessage | null {
   if (!o || typeof o !== 'object') return null;
@@ -110,11 +108,15 @@ export function parseHostMessage(o: unknown): HostMessage | null {
     if (!Array.isArray(gone) || gone.length !== names.length || !gone.every((g) => typeof g === 'boolean')) return null;
     const h = m.handicaps;
     if (!Array.isArray(h) || h.length !== names.length || !h.every((x) => isInt(x, 0, MAX_HANDICAP_MS))) return null;
-    return { t: 'players', names: names as string[], gone: gone as boolean[], handicaps: h as number[] };
+    const mons = parseMons(m.mons, names.length);
+    const rules = parseRules(m.rules);
+    if (!mons || !rules) return null;
+    return { t: 'players', names: names as string[], gone: gone as boolean[], handicaps: h as number[], mons, rules };
   }
   if (m.t === 'start') {
     const rules = parseRules(m.rules);
-    return isInt(m.you, 1, MAX_PLAYERS - 1) && rules ? { t: 'start', you: m.you, rules } : null;
+    const tables = validateTables(m.tables);
+    return isInt(m.you, 1, MAX_PLAYERS - 1) && rules && tables ? { t: 'start', you: m.you, rules, tables } : null;
   }
   if (m.t === 'question') {
     if (!isInt(m.n, 0, MAX_ROUND) || !isInt(m.table, MIN_TABLE, MAX_TABLE)) return null;
@@ -130,13 +132,14 @@ export function parseHostMessage(o: unknown): HostMessage | null {
     if (!isInt(m.n, 0, MAX_ROUND) || !isScores(m.scores) || !isInt(m.winner, 0, m.scores.length - 1)) return null;
     return { t: 'round', n: m.n, winner: m.winner, scores: m.scores };
   }
-  return null;
+  return parseArenaHost(m);
 }
 
 export function parseGuestMessage(o: unknown): GuestMessage | null {
   if (!o || typeof o !== 'object') return null;
   const m = o as Record<string, unknown>;
-  if (m.t !== 'answer' || !isInt(m.n, 0, MAX_ROUND) || !isInt(m.value, 0, 1000)) return null;
+  if (m.t !== 'answer') return parseArenaGuest(m);
+  if (!isInt(m.n, 0, MAX_ROUND) || !isInt(m.value, 0, 1000)) return null;
   if (typeof m.reactionMs !== 'number' || !Number.isFinite(m.reactionMs)) return null;
   const reactionMs = Math.min(MAX_REACTION_MS, Math.max(0, m.reactionMs));
   return { t: 'answer', n: m.n, value: m.value, reactionMs };

@@ -84,3 +84,14 @@
 .mm-pick.selected{border-color:var(--mm-color); box-shadow:0 0 12px var(--mm-color); background:rgba(255,255,255,.1);}
 .mm-pick-label{font-size:12px; font-weight:700; margin:2px 0 4px; display:flex; gap:6px; align-items:center;}
 .duel-mm-picks{display:flex; flex-direction:column; gap:8px; margin-top:10px;}
+
+/* salon : règles de la partie et multimon de chacun */
+.net-rules{display:flex; flex-direction:column; gap:10px;}
+.net-rules-title{font-weight:900; text-align:center; color:var(--cyan);}
+.net-mon{display:inline-block; width:28px; height:28px; vertical-align:middle; margin-right:4px;}
+.net-mon--none{border-radius:50%; border:1px dashed var(--panel-border);}
+.arena-rival.hit{animation:arenaShake .35s ease-out;}
+@keyframes arenaShake{25%{transform:translateX(-5px);} 50%{transform:translateX(5px);} 75%{transform:translateX(-3px);}}
+.arena-rival .gauge-value{font-size:13px;}
+.arena-rivals .net-ping{align-self:flex-end; font-size:11px;}
+.arena-rank-name{text-align:left;}

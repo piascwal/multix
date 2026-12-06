@@ -77,7 +77,8 @@ retenues (validées avec l'utilisateur) :
 - **QCM uniquement** — pas de mode clavier en duel, pour éviter d'avoir
   à partager le clavier physique entre deux joueurs (question ouverte
   du §5 initial, tranchée en faveur de la simplicité).
-- **Premier à 10 points gagne** (`game/duel.ts` → `DUEL_TARGET_SCORE`).
+- **Premier à 10 points gagne** (`game/duel.ts` → `DUEL_TARGET_SCORE`) ; depuis, 10, 20, 30 ou 50 au
+  choix, et deux autres modes : Time Attack et Combat de multimon (voir le README).
 - **Panneau du haut retourné à 180°** (`transform: rotate(180deg)` sur
   tout le panneau du joueur 2, et sur sa copie de la question) pour
   rester lisible à l'endroit depuis sa position, face au joueur 1 —

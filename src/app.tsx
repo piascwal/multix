@@ -229,6 +229,11 @@ export function App() {
               savePlayerName(name);
             }}
             onExit={() => setScreen('mode-select')}
+            multimon={multimon}
+            onMultimonChange={(m) => {
+              setMultimon(m);
+              chooseMultimon(m.id);
+            }}
           />
         )}
 
