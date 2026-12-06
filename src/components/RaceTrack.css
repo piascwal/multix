@@ -1,0 +1,34 @@
+/* Piste de la course : un couloir par joueur, hauteur partagée pour ne jamais défiler */
+.race-track{
+  --lane-h:clamp(18px, calc(26dvh / var(--lanes)), 38px);
+  position:relative; flex:none; display:flex; flex-direction:column; gap:3px;
+  padding:6px 8px; margin-bottom:8px; border-radius:14px;
+  background:var(--panel); border:1px solid var(--panel-border);
+}
+.race-lane{display:grid; grid-template-columns:minmax(0, 5.5em) 1fr; align-items:center; gap:6px; height:var(--lane-h);}
+.race-lane-name{font-weight:800; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.race-lane--me .race-lane-name{color:var(--cyan);}
+.race-lane--gone{opacity:.35;}
+.race-lane-road{
+  position:relative; height:100%; border-radius:99px;
+  background:linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.08));
+  /* ligne d'arrivée en damier, à droite */
+  box-shadow:inset -10px 0 0 -2px rgba(255,255,255,.0);
+}
+.race-lane-road::after{
+  content:''; position:absolute; right:0; top:0; bottom:0; width:8px; border-radius:0 99px 99px 0;
+  background:repeating-conic-gradient(#fff 0 25%, #111 0 50%) 0 0 / 8px 8px; opacity:.8;
+}
+.race-lane--me .race-lane-road{background:linear-gradient(90deg, rgba(0,240,255,.06), rgba(0,240,255,.16));}
+.race-runner{
+  --size:calc(var(--lane-h) * 1.5);
+  position:absolute; top:50%; left:calc(var(--p) * (100% - var(--size) - 8px));
+  width:var(--size); height:var(--size); transform:translateY(-50%);
+  transition:left .6s cubic-bezier(.3, 1.4, .5, 1); z-index:1;
+  filter:drop-shadow(0 0 4px var(--mm-color));
+}
+.race-lane--win .race-runner{animation:raceHop .5s ease-out;}
+@keyframes raceHop{40%{transform:translateY(-85%);}}
+.race-lane-score{position:absolute; right:12px; top:50%; transform:translateY(-50%); font-weight:900; font-size:12px; color:var(--cyan); opacity:.8;}
+.race-finish-label{position:absolute; top:-2px; right:8px; font-size:10px; font-weight:800; opacity:.6;}
+.race-ping{align-self:flex-end; font-size:10px;}

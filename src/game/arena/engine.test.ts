@@ -9,9 +9,9 @@ describe('moteur Time Attack / Combat', () => {
   it('ajoute le handicap au temps de réponse avant de calculer les dégâts', () => {
     const e = new ArenaEngine({ mode: 'combat', length: 100 }, entrants([0, 10_000]));
     e.answer(0, true, 500);
-    expect(e.fighters[1]!.hp).toBe(80);
+    expect(e.fighters[1]!.hp).toBe(90);
     e.answer(1, true, 500);
-    expect(e.fighters[0]!.hp).toBe(94);
+    expect(e.fighters[0]!.hp).toBe(96);
   });
 
   it('fait fondre les compteurs et s’arrête quand il ne reste qu’un joueur', () => {

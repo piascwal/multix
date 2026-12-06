@@ -3,6 +3,7 @@ import { tableDifficultyInfo } from '../game/difficulty';
 import type { NetGameState } from '../net/useNetDuel';
 import { DuelQcmPanel } from './DuelQcmPanel';
 import { Icon } from './Icon';
+import { RaceTrack } from './RaceTrack';
 import { HandicapBar, outcomeClass, RoundBadge, useHandicapGate } from './RoundFeedback';
 
 interface NetDuelBoardProps {
@@ -34,25 +35,21 @@ export function NetDuelBoard({ state, latencyMs, onAnswer }: NetDuelBoardProps) 
 
   return (
     <section class="screen active play-screen">
-      <div class="net-scoreboard">
-        {names.map((name, i) => (
-          <div
-            key={`${i}-${roundWinner === i ? q.n : 0}`}
-            class={`net-score${i === me ? ' net-score--me' : ''}${roundWinner === i ? ' net-score--win' : ''}${gone[i] ? ' net-score--gone' : ''}`}
-          >
-            <span class="net-score-name">{i === me ? 'Toi' : name}</span>
-            <span class="net-score-points">{scores[i] ?? 0}</span>
-          </div>
-        ))}
-        <span class="net-score-target">
-          <Icon name="flag-checkered" /> {state.rules.length}
-        </span>
+      <RaceTrack
+        names={names}
+        scores={scores}
+        target={state.rules.length}
+        mons={state.mons}
+        me={me}
+        roundWinner={roundWinner}
+        gone={gone}
+      >
         {latencyMs !== null && (
-          <span class="net-ping">
+          <span class="net-ping race-ping">
             <Icon name="wifi-high" /> {texteLatence(latencyMs)}
           </span>
         )}
-      </div>
+      </RaceTrack>
 
       <div class="duel-arena">
         <div class="duel-question-bar">

@@ -6,13 +6,13 @@
  */
 
 /** Dégâts d'une réponse très rapide, et d'une réponse lente. */
-export const MAX_DAMAGE = 20;
-export const MIN_DAMAGE = 6;
+export const MAX_DAMAGE = 10;
+export const MIN_DAMAGE = 4;
 /** En dessous : dégâts maximaux. Au-delà de SLOW_MS : dégâts minimaux. Entre les deux : linéaire. */
 export const FAST_MS = 1500;
 export const SLOW_MS = 8000;
 /** Vie perdue par une erreur. */
-export const MISS_DAMAGE = 4;
+export const MISS_DAMAGE = 3;
 /** Bonus « super efficace » quand le type de l'attaquant domine celui de la cible. */
 export const TYPE_BONUS = 1.25;
 /** Bonus par évolution atteinte (forme 0 : aucun ; forme 11 : +22 %). */

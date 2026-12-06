@@ -34,7 +34,8 @@ const MODE_NAMES = { race: 'Course', timeattack: 'Time Attack', combat: 'Combat'
 /** Salon d'attente : les joueurs arrivent, l'hôte règle les handicaps puis lance. */
 export function NetRoom(props: NetRoomProps) {
   const { names, handicaps, me, code, onSetHandicap, onStart, onLeave, rules, mons } = props;
-  const combat = rules.mode === 'combat';
+  /** Multimon visible en course (sur la piste) et en combat. */
+  const withMon = rules.mode !== 'timeattack';
   const [copied, setCopied] = useState(false);
   const isHost = onStart !== undefined;
 
@@ -66,7 +67,7 @@ export function NetRoom(props: NetRoomProps) {
         {names.map((name, i) => (
           <li key={i} class={i === me ? 'net-player--me' : ''}>
             <span class="net-player-name">
-              {combat && <MonBadge pick={mons[i] ?? null} />}
+              {withMon && <MonBadge pick={mons[i] ?? null} />}
               {i === 0 && <Icon name="crown" />} {name}
             </span>
             {onSetHandicap ? (
@@ -103,7 +104,7 @@ export function NetRoom(props: NetRoomProps) {
             <p class="rules-hint">{modeRule(rules)}</p>
           </>
         )}
-        {combat && <MultimonPickRow label="Ton multimon" selected={props.myMultimon} onChange={props.onMyMultimonChange} />}
+        {withMon && <MultimonPickRow label="Ton multimon" selected={props.myMultimon} onChange={props.onMyMultimonChange} />}
       </div>
 
       <div class="net-footer">
