@@ -65,9 +65,16 @@ describe('parseHostMessage', () => {
   });
 
   it('accepte la liste des joueurs, le début de partie et le résultat de manche à plusieurs', () => {
-    const players = { t: 'players', names: ['LEA', 'TOM', 'ZOE'], gone: [false, false, true], handicaps: [2000, 0, 0] };
+    const players = {
+      t: 'players',
+      names: ['LEA', 'TOM', 'ZOE'],
+      gone: [false, false, true],
+      handicaps: [2000, 0, 0],
+      mons: [{ id: 'braizou', stage: 3 }, null, { id: 'plouffy', stage: 0 }],
+      rules: { mode: 'combat', length: 100 },
+    };
     expect(parseHostMessage(players)).toEqual(players);
-    const start = { t: 'start', you: 2, rules: { target: 10 } };
+    const start = { t: 'start', you: 2, rules: { mode: 'race', length: 10 }, tables: [3, 7] };
     expect(parseHostMessage(start)).toEqual(start);
     const round = { t: 'round', n: 1, winner: 2, scores: [0, 3, 1] };
     expect(parseHostMessage(round)).toEqual(round);
@@ -76,12 +83,16 @@ describe('parseHostMessage', () => {
   it('refuse un gagnant hors de la liste, un score impossible ou un message inconnu', () => {
     expect(parseHostMessage({ t: 'round', n: 1, winner: 3, scores: [0, 1, 0] })).toBeNull();
     expect(parseHostMessage({ t: 'round', n: 1, winner: 0, scores: [999, 1] })).toBeNull();
-    expect(parseHostMessage({ t: 'players', names: ['LEA', 'tom'], gone: [false, false], handicaps: [0, 0] })).toBeNull();
-    expect(parseHostMessage({ t: 'players', names: ['LEA'], gone: [], handicaps: [0] })).toBeNull();
-    expect(parseHostMessage({ t: 'players', names: ['LEA'], gone: [false], handicaps: [20_000] })).toBeNull();
-    expect(parseHostMessage({ t: 'start', you: 0, rules: { target: 10 } })).toBeNull();
+    const ok = { mons: [null], rules: { mode: 'race', length: 10 } };
+    expect(parseHostMessage({ t: 'players', names: ['LEA', 'tom'], gone: [false, false], handicaps: [0, 0], ...ok })).toBeNull();
+    expect(parseHostMessage({ t: 'players', names: ['LEA'], gone: [], handicaps: [0], ...ok })).toBeNull();
+    expect(parseHostMessage({ t: 'players', names: ['LEA'], gone: [false], handicaps: [20_000], ...ok })).toBeNull();
+    expect(parseHostMessage({ t: 'players', names: ['LEA'], gone: [false], handicaps: [0], ...ok, mons: [{ id: 'pikachu', stage: 0 }] })).toBeNull();
+    expect(parseHostMessage({ t: 'players', names: ['LEA'], gone: [false], handicaps: [0], ...ok, rules: { mode: 'combat', length: 7 } })).toBeNull();
+    expect(parseHostMessage({ t: 'start', you: 0, rules: { mode: 'race', length: 10 }, tables: [3] })).toBeNull();
+    expect(parseHostMessage({ t: 'start', you: 1, rules: { mode: 'race', length: 10 }, tables: [] })).toBeNull();
     expect(parseHostMessage({ t: 'start', you: 1 })).toBeNull();
-    expect(parseHostMessage({ t: 'start', you: 1, rules: { target: 0 } })).toBeNull();
+    expect(parseHostMessage({ t: 'start', you: 1, rules: { mode: 'race', length: 0 } })).toBeNull();
     expect(parseHostMessage({ t: 'ping', k: 1 })).toBeNull();
     expect(parseHostMessage(null)).toBeNull();
   });
@@ -95,7 +106,7 @@ describe('parseGuestMessage', () => {
       value: 12,
       reactionMs: 0,
     });
-    expect(parseGuestMessage({ t: 'answer', n: 2, value: 12, reactionMs: 1e9 })?.reactionMs).toBe(120_000);
+    expect(parseGuestMessage({ t: 'answer', n: 2, value: 12, reactionMs: 1e9 })).toMatchObject({ reactionMs: 120_000 });
   });
 
   it('refuse une réponse mal formée', () => {

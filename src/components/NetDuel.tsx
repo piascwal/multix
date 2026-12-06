@@ -10,6 +10,13 @@ import { explainNetError, NetDuelLobby } from './NetDuelLobby';
 import { NetResults } from './NetResults';
 import { NetRoom } from './NetRoom';
 import { StepTables } from './setup/StepTables';
+import { ArenaResults } from './arena/ArenaResults';
+import { fightingStage } from './arena/MultimonPickRow';
+import { NetArenaBoard } from './arena/NetArenaBoard';
+import { rankingOf } from '../game/arena/engine';
+import { loadDuelSettings, saveDuelSettings } from '../game/arena/settingsStore';
+import type { MultimonInfo } from '../game/multimon/roster';
+import type { NetGameState } from '../net/useNetDuel';
 
 interface Effects {
   flashScreen: (color: 'green' | 'red') => void;
@@ -21,6 +28,23 @@ interface NetDuelProps {
   effects: Effects;
   onNameChange: (name: string) => void;
   onExit: () => void;
+  /** Notre multimon pour le combat (celui du solo, qu'on peut changer dans le salon). */
+  multimon: MultimonInfo;
+  onMultimonChange: (multimon: MultimonInfo) => void;
+}
+
+interface MonProps {
+  multimon: MultimonInfo;
+  onMultimonChange: (multimon: MultimonInfo) => void;
+}
+
+const monPick = (m: MultimonInfo) => ({ id: m.id, stage: fightingStage(m.id) });
+
+/** Fin d'un Time Attack ou d'un combat en réseau : classement à partir des dernières jauges. */
+function arenaResult(state: NetGameState) {
+  const v = state.arena!;
+  const ranking = rankingOf(v.combat, v.fighters, v.clocks).map((r) => ({ name: state.names[r.player] ?? '', detail: r.detail }));
+  return { mode: state.rules.mode, ranking };
 }
 
 type Session =
@@ -78,16 +102,17 @@ function HostTables({ onOpen, onBack }: { onOpen: (tables: number[]) => void; on
   );
 }
 
-interface HostSessionProps {
+interface HostSessionProps extends MonProps {
   session: Extract<Session, { k: 'host' }>;
   effects: Effects;
   onExit: () => void;
   onAlone: () => void;
 }
 
-function HostSession({ session, effects, onExit, onAlone }: HostSessionProps) {
+function HostSession({ session, effects, onExit, onAlone, multimon, onMultimonChange }: HostSessionProps) {
   const { room } = session;
-  const { state, answer, start } = useNetGameHost(room, session.tables, effects);
+  const { state, answer, start, arenaAnswer } = useNetGameHost(room, session.tables, effects);
+  useEffect(() => room.setMon(0, monPick(multimon)), [multimon]);
   const alone = state.phase !== 'room' && state.gone.slice(1).every(Boolean);
   useEffect(() => {
     if (alone) onAlone();
@@ -102,22 +127,76 @@ function HostSession({ session, effects, onExit, onAlone }: HostSessionProps) {
         onSetHandicap={(i, ms) => room.setHandicap(i, ms)}
         onStart={() => start()}
         onLeave={onExit}
+        rules={state.rules}
+        onRulesChange={(rules) => {
+          saveDuelSettings(rules);
+          room.setRules(rules);
+        }}
+        mons={state.mons}
+        myMultimon={multimon}
+        onMyMultimonChange={onMultimonChange}
       />
     );
+  if (state.phase === 'results' && state.arena) return <ArenaResults result={arenaResult(state)} onMenu={onExit} onReplay={() => start()} />;
   if (state.phase === 'results') return <NetResults state={state} onMenu={onExit} onReplay={() => start()} />;
+  if (state.arena)
+    return (
+      <NetArenaBoard
+        key={`arena-${state.rules.mode}`}
+        view={state.arena}
+        names={state.names}
+        gone={state.gone}
+        handicaps={state.handicaps}
+        me={0}
+        tables={session.tables}
+        latencyMs={null}
+        onAnswer={arenaAnswer}
+        effects={effects}
+      />
+    );
   return <NetDuelBoard state={state} latencyMs={null} onAnswer={answer} />;
 }
 
-function GuestSession({ link, effects, onExit }: { link: NetLink; effects: Effects; onExit: () => void }) {
-  const { state, answer } = useNetGameGuest(link, effects);
+function GuestSession({ link, effects, onExit, multimon, onMultimonChange }: { link: NetLink; effects: Effects; onExit: () => void } & MonProps) {
+  const { state, answer, arenaAnswer } = useNetGameGuest(link, effects);
   const latency = useLatency(link);
-  if (state.phase === 'room') return <NetRoom names={state.names} handicaps={state.handicaps} me={state.me} code={null} onLeave={onExit} />;
+  useEffect(() => link.send({ t: 'mon', ...monPick(multimon) }), [multimon]);
+  if (state.phase === 'room')
+    return (
+      <NetRoom
+        names={state.names}
+        handicaps={state.handicaps}
+        me={state.me}
+        code={null}
+        onLeave={onExit}
+        rules={state.rules}
+        mons={state.mons}
+        myMultimon={multimon}
+        onMyMultimonChange={onMultimonChange}
+      />
+    );
+  if (state.phase === 'results' && state.arena) return <ArenaResults result={arenaResult(state)} onMenu={onExit} hostName={state.names[0] ?? ''} />;
   if (state.phase === 'results') return <NetResults state={state} onMenu={onExit} />;
+  if (state.arena)
+    return (
+      <NetArenaBoard
+        key={`arena-${state.rules.mode}`}
+        view={state.arena}
+        names={state.names}
+        gone={state.gone}
+        handicaps={state.handicaps}
+        me={state.me}
+        tables={state.tables}
+        latencyMs={latency}
+        onAnswer={arenaAnswer}
+        effects={effects}
+      />
+    );
   return <NetDuelBoard state={state} latencyMs={latency} onAnswer={answer} />;
 }
 
 /** Partie multi sur plusieurs appareils : entrée, choix des tables, salon, partie, tant que les liaisons tiennent. */
-export function NetDuel({ defaultName, initialCode, effects, onNameChange, onExit }: NetDuelProps) {
+export function NetDuel({ defaultName, initialCode, effects, onNameChange, onExit, multimon, onMultimonChange }: NetDuelProps) {
   const [session, setSession] = useState<Session>({ k: 'lobby' });
   const [error, setError] = useState('');
   // le lien d'invitation ne sert qu'une fois : après une déconnexion, on revient à l'entrée vierge
@@ -153,6 +232,7 @@ export function NetDuel({ defaultName, initialCode, effects, onNameChange, onExi
         return;
       }
       const r = new HostRoom(myName, handle, tables);
+      r.setRules(loadDuelSettings());
       room = r;
       early.forEach((l) => r.add(l));
       setError('');
@@ -211,7 +291,9 @@ export function NetDuel({ defaultName, initialCode, effects, onNameChange, onExi
         effects={effects}
         onExit={onExit}
         onAlone={() => backToLobby('Tous les autres joueurs sont partis.')}
+        multimon={multimon}
+        onMultimonChange={onMultimonChange}
       />
     );
-  return <GuestSession key="guest" link={session.link} effects={effects} onExit={onExit} />;
+  return <GuestSession key="guest" link={session.link} effects={effects} onExit={onExit} multimon={multimon} onMultimonChange={onMultimonChange} />;
 }

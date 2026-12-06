@@ -3,8 +3,11 @@ import { playCorrectSound, playWrongSound } from '../game/audio';
 import { DEFAULT_RULES, graceMs, netWinner, parseHostMessage, RoundReferee, type NetRules } from '../game/netDuel';
 import { generateDistractors, QuestionSupplier } from '../game/questions';
 import { shuffle } from '../game/random';
+import type { MonPick } from '../game/arena/netArena';
+import type { ArenaView } from '../game/arena/view';
 import type { HostRoom } from './hostRoom';
 import type { NetLink } from './lobby';
+import { useArenaGuest, useArenaHost } from './useNetArena';
 
 /**
  * Déroulé d'une partie multi en réseau, vu d'un appareil. L'hôte est toujours
@@ -36,6 +39,12 @@ export interface NetGameState {
   scores: number[];
   winner: number | null;
   rules: NetRules;
+  /** Multimon de chaque joueur, pour le combat. */
+  mons: (MonPick | null)[];
+  /** Tables de la partie (chacun tire ses propres questions en Time Attack et en combat). */
+  tables: number[];
+  /** Jauges du Time Attack ou du combat (null en course). */
+  arena: ArenaView | null;
 }
 
 interface Effects {
@@ -44,7 +53,7 @@ interface Effects {
 
 const ROUND_PAUSE_MS = 900;
 
-const roomState = (names: string[], gone: boolean[], handicaps: number[], me: number): NetGameState => ({
+const roomState = (names: string[], gone: boolean[], handicaps: number[], me: number, mons: (MonPick | null)[] = [], rules: NetRules = DEFAULT_RULES): NetGameState => ({
   phase: 'room',
   names,
   gone,
@@ -56,7 +65,10 @@ const roomState = (names: string[], gone: boolean[], handicaps: number[], me: nu
   roundWinner: null,
   scores: names.map(() => 0),
   winner: null,
-  rules: DEFAULT_RULES,
+  rules,
+  mons,
+  tables: [],
+  arena: null,
 });
 
 /** Joue la fin de manche localement : son et flash si c'est nous qui marquons. */
@@ -67,7 +79,8 @@ function celebrate(winner: number, me: number, effects: Effects): void {
 }
 
 export function useNetGameHost(room: HostRoom, tables: readonly number[], effects: Effects) {
-  const [state, setState] = useState<NetGameState>(() => roomState(room.names, room.gone, room.handicaps, 0));
+  const [state, setState] = useState<NetGameState>(() => roomState(room.names, room.gone, room.handicaps, 0, room.mons, room.rules));
+  const arena = useArenaHost(room, () => setTimeout(() => setState((s) => ({ ...s, phase: 'results' })), ROUND_PAUSE_MS));
   const engine = useRef({
     supplier: new QuestionSupplier(tables),
     n: 0,
@@ -85,7 +98,7 @@ export function useNetGameHost(room: HostRoom, tables: readonly number[], effect
     room.broadcast({ t: 'round', n: engine.n, winner, scores });
     celebrate(winner, 0, effects);
     setState((s) => ({ ...s, roundWinner: winner, scores }));
-    const champion = netWinner(scores, engine.rules.target);
+    const champion = netWinner(scores, engine.rules.length);
     engine.timer = setTimeout(() => {
       if (champion !== null) setState((s) => ({ ...s, phase: 'results', winner: champion }));
       else nextQuestion();
@@ -105,13 +118,17 @@ export function useNetGameHost(room: HostRoom, tables: readonly number[], effect
     setState((s) => ({ ...s, question, wrong: new Set(), answered: false, roundWinner: null }));
   }
 
-  function start(rules: NetRules = DEFAULT_RULES): void {
+  function start(rules: NetRules = room.rules): void {
     clearTimeout(engine.timer);
+    engine.referee?.dispose();
+    engine.referee = null;
+    arena.stop();
     engine.rules = rules;
     room.start(rules);
     engine.scores = room.names.map(() => 0);
-    setState({ ...roomState(room.names, room.gone, room.handicaps, 0), phase: 'playing', rules });
-    nextQuestion();
+    setState({ ...roomState(room.names, room.gone, room.handicaps, 0, room.mons, rules), phase: 'playing', tables: [...tables] });
+    if (rules.mode === 'race') nextQuestion();
+    else arena.start(rules);
   }
 
   function answer(value: number): void {
@@ -130,25 +147,31 @@ export function useNetGameHost(room: HostRoom, tables: readonly number[], effect
     room.onAnswer = (seat, g) => {
       if (g.n === engine.n && g.value === engine.correct) engine.referee?.correct(seat, g.reactionMs);
     };
-    room.onChange = () => setState((s) => ({ ...s, names: room.names, gone: room.gone, handicaps: room.handicaps }));
+    room.onChange = () => {
+      room.gone.forEach((g, i) => g && arena.leave(i));
+      setState((s) => ({ ...s, names: room.names, gone: room.gone, handicaps: room.handicaps, mons: room.mons, rules: room.rules }));
+    };
     return () => {
       clearTimeout(engine.timer);
       engine.referee?.dispose();
+      arena.stop();
     };
   }, []);
 
-  return { state, answer, start };
+  return { state: { ...state, arena: arena.view }, answer, start, arenaAnswer: arena.answer };
 }
 
 export function useNetGameGuest(link: NetLink, effects: Effects) {
   const [state, setState] = useState<NetGameState>(() => roomState([link.peerName], [false], [0], -1));
+  const arena = useArenaGuest(link);
   const engine = useRef({
     me: -1,
     n: -1,
     correct: 0,
     shownAt: 0,
     answered: false,
-    target: DEFAULT_RULES.target,
+    target: DEFAULT_RULES.length,
+    mons: [] as (MonPick | null)[],
     timer: undefined as ReturnType<typeof setTimeout> | undefined,
   }).current;
 
@@ -157,13 +180,19 @@ export function useNetGameGuest(link: NetLink, effects: Effects) {
       const msg = parseHostMessage(m);
       if (!msg) return;
       if (msg.t === 'players') {
-        setState((s) => ({ ...s, names: msg.names, gone: msg.gone, handicaps: msg.handicaps }));
+        engine.mons = msg.mons;
+        setState((s) => ({ ...s, names: msg.names, gone: msg.gone, handicaps: msg.handicaps, mons: msg.mons, rules: s.phase === 'room' ? msg.rules : s.rules }));
       } else if (msg.t === 'start') {
         clearTimeout(engine.timer);
         engine.me = msg.you;
         engine.n = -1;
-        engine.target = msg.rules.target;
-        setState((s) => ({ ...roomState(s.names, s.gone, s.handicaps, msg.you), phase: 'playing', rules: msg.rules }));
+        engine.target = msg.rules.length;
+        arena.begin(msg.rules, engine.mons, msg.you);
+        setState((s) => ({ ...roomState(s.names, s.gone, s.handicaps, msg.you, s.mons, msg.rules), phase: 'playing', tables: msg.tables }));
+      } else if (msg.t === 'fight' || msg.t === 'clocks') {
+        arena.apply(msg);
+      } else if (msg.t === 'over') {
+        engine.timer = setTimeout(() => setState((s) => ({ ...s, phase: 'results' })), ROUND_PAUSE_MS);
       } else if (msg.t === 'question') {
         clearTimeout(engine.timer);
         engine.n = msg.n;
@@ -205,5 +234,5 @@ export function useNetGameGuest(link: NetLink, effects: Effects) {
     setState((s) => ({ ...s, answered: true }));
   }
 
-  return { state, answer };
+  return { state: { ...state, arena: arena.view }, answer, arenaAnswer: arena.answer };
 }

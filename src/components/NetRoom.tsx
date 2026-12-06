@@ -1,7 +1,14 @@
+import './arena/arena.css';
 import { lienInvitation } from '@piascwal/lan-kit';
 import { useState } from 'preact/hooks';
+import type { MonPick } from '../game/arena/netArena';
+import { lengthLabel, type DuelSettings } from '../game/arena/settings';
+import { multimonById, type MultimonInfo } from '../game/multimon/roster';
 import { handicapLabel, stepHandicap } from '../game/netDuel';
+import { DuelRulesPicker, modeRule } from './arena/DuelRulesPicker';
+import { MultimonPickRow } from './arena/MultimonPickRow';
 import { Icon } from './Icon';
+import { MultimonAvatar } from './multimon/MultimonAvatar';
 
 interface NetRoomProps {
   names: string[];
@@ -13,10 +20,21 @@ interface NetRoomProps {
   onSetHandicap?: (player: number, ms: number) => void;
   onStart?: () => void;
   onLeave: () => void;
+  /** Mode et longueur : réglés par l'hôte (`onRulesChange`), affichés chez les invités. */
+  rules: DuelSettings;
+  onRulesChange?: (rules: DuelSettings) => void;
+  /** Multimon de chaque joueur, et le nôtre à choisir pour le combat. */
+  mons: (MonPick | null)[];
+  myMultimon: MultimonInfo;
+  onMyMultimonChange: (multimon: MultimonInfo) => void;
 }
 
+const MODE_NAMES = { race: 'Course', timeattack: 'Time Attack', combat: 'Combat' } as const;
+
 /** Salon d'attente : les joueurs arrivent, l'hôte règle les handicaps puis lance. */
-export function NetRoom({ names, handicaps, me, code, onSetHandicap, onStart, onLeave }: NetRoomProps) {
+export function NetRoom(props: NetRoomProps) {
+  const { names, handicaps, me, code, onSetHandicap, onStart, onLeave, rules, mons } = props;
+  const combat = rules.mode === 'combat';
   const [copied, setCopied] = useState(false);
   const isHost = onStart !== undefined;
 
@@ -48,6 +66,7 @@ export function NetRoom({ names, handicaps, me, code, onSetHandicap, onStart, on
         {names.map((name, i) => (
           <li key={i} class={i === me ? 'net-player--me' : ''}>
             <span class="net-player-name">
+              {combat && <MonBadge pick={mons[i] ?? null} />}
               {i === 0 && <Icon name="crown" />} {name}
             </span>
             {onSetHandicap ? (
@@ -73,6 +92,20 @@ export function NetRoom({ names, handicaps, me, code, onSetHandicap, onStart, on
       </ul>
       {isHost && names.length >= 2 && <div class="net-hint">Handicap : temps ajouté à chaque réponse du joueur.</div>}
 
+      <div class="panel net-rules">
+        {props.onRulesChange ? (
+          <DuelRulesPicker settings={rules} onChange={props.onRulesChange} />
+        ) : (
+          <>
+            <div class="net-rules-title">
+              {MODE_NAMES[rules.mode]} · {lengthLabel(rules.mode, rules.length)}
+            </div>
+            <p class="rules-hint">{modeRule(rules)}</p>
+          </>
+        )}
+        {combat && <MultimonPickRow label="Ton multimon" selected={props.myMultimon} onChange={props.onMyMultimonChange} />}
+      </div>
+
       <div class="net-footer">
         <button type="button" class="btn-secondary" onClick={onLeave}>
           <Icon name="x" /> Quitter
@@ -88,5 +121,16 @@ export function NetRoom({ names, handicaps, me, code, onSetHandicap, onStart, on
         )}
       </div>
     </section>
+  );
+}
+
+/** Petit avatar du multimon d'un joueur dans la liste du salon. */
+function MonBadge({ pick }: { pick: MonPick | null }) {
+  const m = pick ? multimonById(pick.id) : undefined;
+  if (!m || !pick) return <span class="net-mon net-mon--none" />;
+  return (
+    <span class="net-mon" style={{ '--mm-color': m.color }}>
+      <MultimonAvatar multimon={m} stage={pick.stage} />
+    </span>
   );
 }

@@ -66,7 +66,7 @@ export function NetDuelBoard({ state, latencyMs, onAnswer }: NetDuelBoardProps) 
               {myHandicap > 0 && <span class="net-handicap"> +{handicapLabel(myHandicap)}</span>}
             </span>
             <span class="duel-player-score">
-              {scores[me] ?? 0} / {state.rules.target}
+              {scores[me] ?? 0} / {state.rules.length}
             </span>
           </div>
           <DuelQcmPanel
