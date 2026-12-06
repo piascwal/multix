@@ -143,13 +143,17 @@ export function useNetGameHost(room: HostRoom, tables: readonly number[], effect
     const referee = engine.referee;
     if (!referee || referee.isDecided) return;
     if (engine.rules.mode === 'combat' && !arena.inPlay(0)) return;
+    if (performance.now() - engine.shownAt < (room.handicaps[0] ?? 0)) return; // encore bloqué par le handicap
     if (value !== engine.correct) {
       playWrongSound();
       setState((s) => ({ ...s, wrong: new Set(s.wrong).add(value) }));
       if (engine.rules.mode === 'combat') arena.answer(false, 0);
       return;
     }
-    referee.correct(0, performance.now() - engine.shownAt);
+    // le handicap bloque les réponses au début de la question : on compte le temps à partir du déblocage
+    const reaction = performance.now() - engine.shownAt - (room.handicaps[0] ?? 0);
+    if (reaction < 0) return;
+    referee.correct(0, reaction);
     setState((s) => ({ ...s, answered: true }));
   }
 
@@ -238,6 +242,7 @@ export function useNetGameGuest(link: NetLink, effects: Effects) {
 
   function answer(value: number): void {
     if (engine.answered || state.roundWinner !== null || engine.n < 0) return;
+    if (performance.now() - engine.shownAt < (state.handicaps[engine.me] ?? 0)) return; // encore bloqué par le handicap
     if (engine.combat && !arena.inPlay()) return;
     if (value !== engine.correct) {
       playWrongSound();
@@ -246,7 +251,9 @@ export function useNetGameGuest(link: NetLink, effects: Effects) {
       return;
     }
     engine.answered = true;
-    link.send({ t: 'answer', n: engine.n, value, reactionMs: performance.now() - engine.shownAt });
+    // temps compté à partir du déblocage (fin du handicap), l'hôte ajoute le handicap
+    const reactionMs = Math.max(0, performance.now() - engine.shownAt - (state.handicaps[engine.me] ?? 0));
+    link.send({ t: 'answer', n: engine.n, value, reactionMs });
     setState((s) => ({ ...s, answered: true }));
   }
 
