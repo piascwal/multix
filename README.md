@@ -28,11 +28,28 @@ npm run build     # build de prod dans dist/
 - [src/game/](src/game) — logique pure et testée (questions, scoring,
   difficulté, badges, classement), indépendante de l'UI.
 - [src/components/](src/components) — écrans et composants Preact.
-- [src/net/](src/net) — duel sur deux appareils (Wi-Fi ou code de
-  salon) via [lan-kit](https://github.com/piascwal/lan-kit).
+- [src/net/](src/net) — multi sur plusieurs appareils (Wi-Fi ou code
+  de salon) via [lan-kit](https://github.com/piascwal/lan-kit).
 - [src/effects.ts](src/effects.ts) — effets visuels éphémères (flash,
   étincelles, confettis, toasts), en manipulation DOM directe assumée.
 - [public/](public) — favicon, icônes PWA, manifest, copiés tels quels.
+
+## Modes du duel et du multi
+
+En duel sur un téléphone comme en multi Wi-Fi, on choisit un mode et sa longueur (`src/game/arena/`) :
+
+- **Course** : même question pour tous, le plus rapide marque ; premier à 10, 20, 30 ou 50 points.
+- **Time Attack** : chacun ses questions, à son rythme, avec son propre compteur (30 s, 1 min ou 2 min) ;
+  +2 s ou +1 s par bonne réponse, -3 s par erreur, et le compteur fond 15 % plus vite toutes les 20 s.
+  On voit fondre celui des autres ; le dernier à qui il reste du temps gagne.
+- **Combat** : chacun entre avec son multimon (60, 100 ou 160 PV). Une bonne réponse attaque
+  l'adversaire le plus en forme : 20 dégâts en moins de 1,5 s, 6 au-delà de 8 s, linéaire entre les deux,
+  +2 % par évolution atteinte et ×1,25 contre le type dominé (feu > plante > eau > feu,
+  foudre > cosmos > glace > foudre). Une erreur coûte 4 PV. Le dernier multimon debout gagne.
+
+En multi, l'hôte choisit le mode dans le salon, chaque joueur choisit son multimon, et le handicap
+s'ajoute au temps de chaque réponse (dégâts et bonus de temps compris). L'hôte fait tourner la partie
+(`ArenaEngine`) et diffuse les jauges de tous.
 
 ## Bilan de fin de partie
 

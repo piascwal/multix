@@ -20,11 +20,13 @@ interface DuelGameProps {
   tables: ReadonlySet<number>;
   player1Name: string;
   player2Name: string;
+  /** Bonnes réponses pour gagner. */
+  target: number;
   effects: { flashScreen: (color: 'green' | 'red') => void };
   onDuelEnd: (result: DuelResult) => void;
 }
 
-export function DuelGame({ tables, player1Name, player2Name, effects, onDuelEnd }: DuelGameProps) {
+export function DuelGame({ tables, player1Name, player2Name, target, effects, onDuelEnd }: DuelGameProps) {
   const engineRef = useRef<DuelEngine | null>(null);
   function getEngine(): DuelEngine {
     if (!engineRef.current) {
@@ -89,7 +91,7 @@ export function DuelGame({ tables, player1Name, player2Name, effects, onDuelEnd 
     setScoreP1(engine.scoreP1);
     setScoreP2(engine.scoreP2);
 
-    const winner = checkDuelWinner({ player1: engine.scoreP1, player2: engine.scoreP2 });
+    const winner = checkDuelWinner({ player1: engine.scoreP1, player2: engine.scoreP2 }, target);
     setTimeout(() => {
       if (winner) {
         onDuelEnd({ winner, scoreP1: engine.scoreP1, scoreP2: engine.scoreP2, player1Name, player2Name });
@@ -117,7 +119,7 @@ export function DuelGame({ tables, player1Name, player2Name, effects, onDuelEnd 
         <div class={`duel-panel duel-panel--rotated${roundWinner === 2 ? ' duel-winner' : ''}`}>
           <div class="duel-panel-header">
             <span class="duel-player-name">{player2Name}</span>
-            <span class="duel-player-score">{scoreP2} / 10</span>
+            <span class="duel-player-score">{scoreP2} / {target}</span>
           </div>
           <DuelQcmPanel
             options={options}
@@ -148,7 +150,7 @@ export function DuelGame({ tables, player1Name, player2Name, effects, onDuelEnd 
         <div class={`duel-panel${roundWinner === 1 ? ' duel-winner' : ''}`}>
           <div class="duel-panel-header">
             <span class="duel-player-name">{player1Name}</span>
-            <span class="duel-player-score">{scoreP1} / 10</span>
+            <span class="duel-player-score">{scoreP1} / {target}</span>
           </div>
           <DuelQcmPanel
             options={options}

@@ -46,6 +46,10 @@ import timer from '@phosphor-icons/core/assets/duotone/timer-duotone.svg?raw';
 import trendUp from '@phosphor-icons/core/assets/duotone/trend-up-duotone.svg?raw';
 import trophy from '@phosphor-icons/core/assets/duotone/trophy-duotone.svg?raw';
 import wifiHigh from '@phosphor-icons/core/assets/duotone/wifi-high-duotone.svg?raw';
+import minus from '@phosphor-icons/core/assets/duotone/minus-duotone.svg?raw';
+import plus from '@phosphor-icons/core/assets/duotone/plus-duotone.svg?raw';
+import play from '@phosphor-icons/core/assets/duotone/play-duotone.svg?raw';
+import usersThree from '@phosphor-icons/core/assets/duotone/users-three-duotone.svg?raw';
 import x from '@phosphor-icons/core/assets/duotone/x-duotone.svg?raw';
 
 const ICONS = {
@@ -95,6 +99,10 @@ const ICONS = {
   'trend-up': trendUp,
   'trophy': trophy,
   'wifi-high': wifiHigh,
+  'minus': minus,
+  'plus': plus,
+  'play': play,
+  'users-three': usersThree,
   'x': x,
 } as const;
 

@@ -9,9 +9,9 @@ export interface DuelScores {
 }
 
 /** Retourne le joueur gagnant si le score cible est atteint, sinon null. */
-export function checkDuelWinner(scores: DuelScores): DuelPlayer | null {
-  if (scores.player1 >= DUEL_TARGET_SCORE) return 1;
-  if (scores.player2 >= DUEL_TARGET_SCORE) return 2;
+export function checkDuelWinner(scores: DuelScores, target: number = DUEL_TARGET_SCORE): DuelPlayer | null {
+  if (scores.player1 >= target) return 1;
+  if (scores.player2 >= target) return 2;
   return null;
 }
 
