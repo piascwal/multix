@@ -42,9 +42,10 @@ En duel sur un téléphone comme en multi Wi-Fi, on choisit un mode et sa longue
 - **Time Attack** : chacun ses questions, à son rythme, avec son propre compteur (30 s, 1 min ou 2 min) ;
   +2 s ou +1 s par bonne réponse, -3 s par erreur, et le compteur fond 15 % plus vite toutes les 20 s.
   On voit fondre celui des autres ; le dernier à qui il reste du temps gagne.
-- **Combat** : chacun entre avec son multimon (60, 100 ou 160 PV). Une bonne réponse attaque
-  l'adversaire le plus en forme : 20 dégâts en moins de 1,5 s, 6 au-delà de 8 s, linéaire entre les deux,
-  +2 % par évolution atteinte et ×1,25 contre le type dominé (feu > plante > eau > feu,
+- **Combat** : chacun entre avec son multimon (60, 100 ou 160 PV). Même question pour tous, au même
+  moment, comme en course : le premier qui répond juste attaque l'adversaire le plus en forme, la
+  question se ferme pour les autres et on passe à la suivante. Dégâts : 20 en moins de 1,5 s, 6 au-delà
+  de 8 s, linéaire entre les deux, +2 % par évolution atteinte et ×1,25 contre le type dominé (feu > plante > eau > feu,
   foudre > cosmos > glace > foudre). Une erreur coûte 4 PV. Le dernier multimon debout gagne.
 
 En multi, l'hôte choisit le mode dans le salon, chaque joueur choisit son multimon, et le handicap

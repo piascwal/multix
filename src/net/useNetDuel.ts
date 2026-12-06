@@ -98,6 +98,12 @@ export function useNetGameHost(room: HostRoom, tables: readonly number[], effect
     room.broadcast({ t: 'round', n: engine.n, winner, scores });
     celebrate(winner, 0, effects);
     setState((s) => ({ ...s, roundWinner: winner, scores }));
+    if (engine.rules.mode === 'combat') {
+      // le plus rapide attaque ; si c'était le dernier coup, l'arène annonce la fin
+      if (arena.hit(winner, engine.referee?.bestReactionMs ?? 0)) return;
+      engine.timer = setTimeout(nextQuestion, ROUND_PAUSE_MS);
+      return;
+    }
     const champion = netWinner(scores, engine.rules.length);
     engine.timer = setTimeout(() => {
       if (champion !== null) setState((s) => ({ ...s, phase: 'results', winner: champion }));
@@ -111,7 +117,9 @@ export function useNetGameHost(room: HostRoom, tables: readonly number[], effect
     engine.n++;
     engine.correct = table * multiplier;
     const options = shuffle([engine.correct, ...generateDistractors(table, multiplier, engine.correct)]);
-    engine.referee = new RoundReferee(graceMs(room.maxLatencyMs), room.roundHandicaps, () => performance.now() - engine.shownAt, decide);
+    // en combat, un multimon K.O. ne répondra plus : il ne doit faire attendre personne
+    const handicaps = room.roundHandicaps.map((h, i) => (arena.inPlay(i) || engine.rules.mode !== 'combat' ? h : Infinity));
+    engine.referee = new RoundReferee(graceMs(room.maxLatencyMs), handicaps, () => performance.now() - engine.shownAt, decide);
     engine.shownAt = performance.now();
     const question = { n: engine.n, table, multiplier, options };
     room.broadcast({ t: 'question', ...question });
@@ -127,16 +135,18 @@ export function useNetGameHost(room: HostRoom, tables: readonly number[], effect
     room.start(rules);
     engine.scores = room.names.map(() => 0);
     setState({ ...roomState(room.names, room.gone, room.handicaps, 0, room.mons, rules), phase: 'playing', tables: [...tables] });
-    if (rules.mode === 'race') nextQuestion();
-    else arena.start(rules);
+    if (rules.mode !== 'race') arena.start(rules);
+    if (rules.mode !== 'timeattack') nextQuestion();
   }
 
   function answer(value: number): void {
     const referee = engine.referee;
     if (!referee || referee.isDecided) return;
+    if (engine.rules.mode === 'combat' && !arena.inPlay(0)) return;
     if (value !== engine.correct) {
       playWrongSound();
       setState((s) => ({ ...s, wrong: new Set(s.wrong).add(value) }));
+      if (engine.rules.mode === 'combat') arena.answer(false, 0);
       return;
     }
     referee.correct(0, performance.now() - engine.shownAt);
@@ -158,6 +168,7 @@ export function useNetGameHost(room: HostRoom, tables: readonly number[], effect
     };
   }, []);
 
+
   return { state: { ...state, arena: arena.view }, answer, start, arenaAnswer: arena.answer };
 }
 
@@ -171,6 +182,7 @@ export function useNetGameGuest(link: NetLink, effects: Effects) {
     shownAt: 0,
     answered: false,
     target: DEFAULT_RULES.length,
+    combat: false,
     mons: [] as (MonPick | null)[],
     timer: undefined as ReturnType<typeof setTimeout> | undefined,
   }).current;
@@ -187,6 +199,7 @@ export function useNetGameGuest(link: NetLink, effects: Effects) {
         engine.me = msg.you;
         engine.n = -1;
         engine.target = msg.rules.length;
+        engine.combat = msg.rules.mode === 'combat';
         arena.begin(msg.rules, engine.mons, msg.you);
         setState((s) => ({ ...roomState(s.names, s.gone, s.handicaps, msg.you, s.mons, msg.rules), phase: 'playing', tables: msg.tables }));
       } else if (msg.t === 'fight' || msg.t === 'clocks') {
@@ -211,7 +224,8 @@ export function useNetGameGuest(link: NetLink, effects: Effects) {
         const { winner, scores } = msg;
         celebrate(winner, engine.me, effects);
         setState((s) => ({ ...s, roundWinner: winner, scores }));
-        const champion = netWinner(scores, engine.target);
+        // en combat, la fin vient du K.O. (message `over`), pas d'un score
+        const champion = engine.combat ? null : netWinner(scores, engine.target);
         if (champion !== null)
           engine.timer = setTimeout(
             () => setState((s) => ({ ...s, phase: 'results', winner: champion })),
@@ -224,9 +238,11 @@ export function useNetGameGuest(link: NetLink, effects: Effects) {
 
   function answer(value: number): void {
     if (engine.answered || state.roundWinner !== null || engine.n < 0) return;
+    if (engine.combat && !arena.inPlay()) return;
     if (value !== engine.correct) {
       playWrongSound();
       setState((s) => ({ ...s, wrong: new Set(s.wrong).add(value) }));
+      if (engine.combat) arena.answer(false, 0);
       return;
     }
     engine.answered = true;

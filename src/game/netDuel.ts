@@ -1,4 +1,4 @@
-import { LENGTH_CHOICES, DEFAULT_SETTINGS, parseSettings, type DuelSettings } from './arena/settings';
+import { DEFAULT_SETTINGS, parseSettings, type DuelSettings } from './arena/settings';
 import { parseArenaHost, parseArenaGuest, type ArenaGuestMessage, type ArenaHostMessage, type MonPick, parseMons } from './arena/netArena';
 
 /**
@@ -37,7 +37,8 @@ export interface NetDuelAd {
 export type NetRules = DuelSettings;
 
 export const DEFAULT_RULES: NetRules = DEFAULT_SETTINGS;
-const MAX_TARGET = Math.max(...LENGTH_CHOICES.race);
+/** En combat, les scores comptent les attaques réussies : bien plus que l'objectif d'une course. */
+const MAX_SCORE = 10_000;
 
 export const parseRules = parseSettings;
 
@@ -97,7 +98,7 @@ export function uniqueName(name: string, taken: readonly string[]): string {
 }
 
 const isScores = (v: unknown): v is number[] =>
-  Array.isArray(v) && v.length >= 2 && v.length <= MAX_PLAYERS && v.every((x) => isInt(x, 0, MAX_TARGET));
+  Array.isArray(v) && v.length >= 2 && v.length <= MAX_PLAYERS && v.every((x) => isInt(x, 0, MAX_SCORE));
 
 export function parseHostMessage(o: unknown): HostMessage | null {
   if (!o || typeof o !== 'object') return null;
@@ -196,7 +197,7 @@ export const handicapLabel = (ms: number): string =>
  * Sans handicap, cela revient à attendre `grace` après la première réponse.
  */
 export class RoundReferee {
-  private best: { player: number; total: number } | null = null;
+  private best: { player: number; total: number; reactionMs: number } | null = null;
   private timer: unknown = null;
   private decided = false;
 
@@ -215,12 +216,17 @@ export class RoundReferee {
     return this.decided;
   }
 
+  /** Temps de réaction (sans handicap) de la meilleure réponse : en combat, il fixe les dégâts. */
+  get bestReactionMs(): number | null {
+    return this.best?.reactionMs ?? null;
+  }
+
   /** Une bonne réponse (déjà vérifiée) du joueur `player`, `reactionMs` après l'affichage de sa question. */
   correct(player: number, reactionMs: number): void {
     if (this.decided) return;
     const total = reactionMs + (this.handicaps[player] ?? 0);
     if (this.best && total >= this.best.total) return;
-    this.best = { player, total };
+    this.best = { player, total, reactionMs };
     const others = this.handicaps.filter((_, i) => i !== player);
     const minOther = others.length ? Math.min(...others) : Infinity;
     if (this.timer !== null) this.cancel(this.timer);

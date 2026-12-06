@@ -51,6 +51,8 @@ export function useArenaHost(room: HostRoom, onOver: () => void) {
     room.gone.forEach((g, i) => g && e.eliminate(i));
     setView(initialView(rules, room.mons));
     room.onPaced = (seat, ok, ms) => {
+      // en combat, seules les erreurs passent par ici : les attaques sont arbitrées comme en course
+      if (e.combat && ok) return;
       if (r.engine?.answer(seat, ok, ms)) publish(true);
     };
     if (!e.combat) {
@@ -75,6 +77,20 @@ export function useArenaHost(room: HostRoom, onOver: () => void) {
     return still;
   }
 
+  /** Combat : le joueur le plus rapide de la manche attaque. Renvoie vrai si le combat est fini. */
+  function hit(winner: number, reactionMs: number): boolean {
+    const e = r.engine;
+    if (!e) return true;
+    e.answer(winner, true, reactionMs);
+    publish(true);
+    return r.engine === null;
+  }
+
+  /** Ce joueur peut-il encore jouer (pas K.O., pas à court de temps) ? */
+  function inPlay(seat: number): boolean {
+    return r.engine?.inPlay(seat) ?? false;
+  }
+
   /** Un joueur est parti : éliminé sur-le-champ. */
   function leave(seat: number): void {
     if (!r.engine) return;
@@ -88,7 +104,7 @@ export function useArenaHost(room: HostRoom, onOver: () => void) {
     setView(null);
   }
 
-  return { view, start, answer, leave, stop };
+  return { view, start, answer, hit, inPlay, leave, stop };
 }
 
 /** Time Attack et combat en réseau, côté invité : il annonce ses réponses et affiche ce que l'hôte diffuse. */
@@ -122,5 +138,5 @@ export function useArenaGuest(link: NetLink) {
     return true;
   }
 
-  return { view, begin, apply, answer };
+  return { view, begin, apply, answer, inPlay };
 }

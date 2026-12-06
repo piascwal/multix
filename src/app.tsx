@@ -237,7 +237,7 @@ export function App() {
           />
         )}
 
-        {screen === 'duel-game' && duelSettings.mode === 'race' && (
+        {screen === 'duel-game' && duelSettings.mode !== 'timeattack' && (
           <DuelGame
             tables={duelTables}
             player1Name={player1Name}
@@ -245,10 +245,22 @@ export function App() {
             target={duelSettings.length}
             effects={effectsLayer}
             onDuelEnd={handleDuelEnd}
+            combat={
+              duelSettings.mode === 'combat'
+                ? {
+                    fighters: [
+                      { name: player1Name, multimon: duelMultimons[0], stage: fightingStage(duelMultimons[0].id) },
+                      { name: player2Name, multimon: duelMultimons[1], stage: fightingStage(duelMultimons[1].id) },
+                    ],
+                    hp: duelSettings.length,
+                    onEnd: handleArenaEnd,
+                  }
+                : undefined
+            }
           />
         )}
 
-        {screen === 'duel-game' && duelSettings.mode !== 'race' && (
+        {screen === 'duel-game' && duelSettings.mode === 'timeattack' && (
           <ArenaLocal
             tables={duelTables}
             settings={duelSettings}
