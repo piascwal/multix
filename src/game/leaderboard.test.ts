@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { commitScoreToLeaderboard, getLeaderboardKey, loadLeaderboard, peekPreviousBest } from './leaderboard';
+import { commitScoreToLeaderboard, getLeaderboardKey, loadLeaderboard, peekPreviousBest, renameLeaderboardEntry } from './leaderboard';
 
 beforeEach(() => {
   localStorage.clear();
@@ -56,5 +56,16 @@ describe('peekPreviousBest', () => {
     const key = getLeaderboardKey('classic', 'general');
     commitScoreToLeaderboard(key, { name: 'Alice', score: 120, combo: 8 });
     expect(peekPreviousBest(key)).toBe(120);
+  });
+});
+
+describe('renameLeaderboardEntry', () => {
+  it('renomme seulement le score visé, sans changer l\'ordre', () => {
+    const key = getLeaderboardKey('timeattack', 'general');
+    commitScoreToLeaderboard(key, { name: 'Alice', score: 120, combo: 8 });
+    const added = commitScoreToLeaderboard(key, { name: 'Joueur', score: 80, combo: 4 });
+    const board = renameLeaderboardEntry(key, added.id, 'Léo');
+    expect(board.map((e) => e.name)).toEqual(['Alice', 'Léo']);
+    expect(loadLeaderboard(key).map((e) => e.name)).toEqual(['Alice', 'Léo']);
   });
 });

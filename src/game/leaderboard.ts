@@ -47,3 +47,10 @@ export function commitScoreToLeaderboard(key: string, newScore: NewScore): Leade
   saveLeaderboard(key, board.slice(0, 100));
   return entry;
 }
+
+/** Renomme un score déjà enregistré (nom par défaut corrigé en fin de partie) et renvoie le classement. */
+export function renameLeaderboardEntry(key: string, id: string, name: string): LeaderboardEntry[] {
+  const board = loadLeaderboard(key).map((entry) => (entry.id === id ? { ...entry, name } : entry));
+  saveLeaderboard(key, board);
+  return board;
+}

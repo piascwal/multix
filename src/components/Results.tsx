@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { commitScoreToLeaderboard, getLeaderboardKey, loadLeaderboard } from '../game/leaderboard';
+import { commitScoreToLeaderboard, getLeaderboardKey, loadLeaderboard, renameLeaderboardEntry } from '../game/leaderboard';
 import type { GameResult, LeaderboardEntry } from '../game/types';
 import { BadgesGrid } from './BadgesGrid';
 import { Icon } from './Icon';
@@ -28,31 +28,38 @@ interface ResultsProps {
 }
 
 interface Saved {
+  key: string;
   entryId: string;
   entries: LeaderboardEntry[];
 }
 
-/** Fin de partie : le score est enregistré tout seul sous le pseudo retenu (demandé une seule fois). */
+/** Nom donné au score quand aucun pseudo n'a encore été saisi. */
+const DEFAULT_NAME = 'Joueur';
+
+/**
+ * Fin de partie : le score est ajouté tout de suite au classement sous le dernier pseudo (ou « Joueur »).
+ * Sa ligne clignote et porte un crayon pour mettre le nom de celui qui vient de jouer.
+ */
 export function Results({ result, evolution = null, defaultPlayerName, onLaunchConfetti, onSaveName, onMenu, onReplay, onTrain }: ResultsProps) {
-  const [nameInput, setNameInput] = useState(defaultPlayerName);
   const [saved, setSaved] = useState<Saved | null>(null);
   const savedFor = useRef<GameResult | null>(null);
 
-  function save(rawName: string): void {
-    if (savedFor.current === result) return;
-    savedFor.current = result;
-    const name = rawName.trim() || 'Joueur';
-    onSaveName(name);
-    const key = getLeaderboardKey(result.gameMode, result.boardScope);
-    const entry = commitScoreToLeaderboard(key, { name, score: result.score, combo: result.maxCombo });
-    setSaved({ entryId: entry.id, entries: loadLeaderboard(key) });
-  }
-
   useEffect(() => {
     if (result.isNewRecord) onLaunchConfetti();
-    if (defaultPlayerName.trim()) save(defaultPlayerName);
+    if (savedFor.current === result) return;
+    savedFor.current = result;
+    const key = getLeaderboardKey(result.gameMode, result.boardScope);
+    const name = defaultPlayerName.trim() || DEFAULT_NAME;
+    const entry = commitScoreToLeaderboard(key, { name, score: result.score, combo: result.maxCombo });
+    setSaved({ key, entryId: entry.id, entries: loadLeaderboard(key) });
     // ne se relance qu'à l'arrivée sur un nouveau résultat
   }, [result]);
+
+  function rename(name: string): void {
+    if (!saved) return;
+    onSaveName(name);
+    setSaved({ ...saved, entries: renameLeaderboardEntry(saved.key, saved.entryId, name) });
+  }
 
   const precision = result.questionsTotal > 0 ? Math.round((result.questionsCorrect / result.questionsTotal) * 100) : 0;
   const modeLabel = result.gameMode === 'timeattack' ? 'Time Attack' : 'Classique';
@@ -101,34 +108,13 @@ export function Results({ result, evolution = null, defaultPlayerName, onLaunchC
         </div>
       )}
 
-      {saved ? (
+      {saved && (
         <div class="panel">
           <div class="section-label">
             <Icon name="trophy" /> Classement <span style={{ color: 'var(--gold)', marginLeft: '6px' }}>{scopeLabel}</span>
           </div>
-          <LeaderboardTable entries={saved.entries} highlightId={saved.entryId} />
+          <LeaderboardTable entries={saved.entries} highlightId={saved.entryId} onRename={rename} />
         </div>
-      ) : (
-        <form
-          class="panel name-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            save(nameInput);
-          }}
-        >
-          <input
-            type="text"
-            class="text-input"
-            maxLength={15}
-            placeholder="Ton pseudo"
-            aria-label="Ton pseudo pour le classement"
-            value={nameInput}
-            onInput={(e) => setNameInput((e.target as HTMLInputElement).value)}
-          />
-          <button type="submit" class="btn-primary btn-icon-text" aria-label="Enregistrer mon score">
-            <Icon name="floppy-disk" /> OK
-          </button>
-        </form>
       )}
 
       <div class="result-actions">

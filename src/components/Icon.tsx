@@ -30,6 +30,7 @@ import link from '@phosphor-icons/core/assets/duotone/link-duotone.svg?raw';
 import listChecks from '@phosphor-icons/core/assets/duotone/list-checks-duotone.svg?raw';
 import listNumbers from '@phosphor-icons/core/assets/duotone/list-numbers-duotone.svg?raw';
 import magnifyingGlass from '@phosphor-icons/core/assets/duotone/magnifying-glass-duotone.svg?raw';
+import pencilSimple from '@phosphor-icons/core/assets/duotone/pencil-simple-duotone.svg?raw';
 import pawPrint from '@phosphor-icons/core/assets/duotone/paw-print-duotone.svg?raw';
 import plug from '@phosphor-icons/core/assets/duotone/plug-duotone.svg?raw';
 import rocketLaunch from '@phosphor-icons/core/assets/duotone/rocket-launch-duotone.svg?raw';
@@ -83,6 +84,7 @@ const ICONS = {
   'list-numbers': listNumbers,
   'magnifying-glass': magnifyingGlass,
   'paw-print': pawPrint,
+  'pencil-simple': pencilSimple,
   'plug': plug,
   'rocket-launch': rocketLaunch,
   'shield': shield,
