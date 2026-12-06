@@ -10,17 +10,17 @@ import {
   type Salon,
   type Signal,
 } from '@piascwal/lan-kit';
-import { validateAd, type NetDuelAd } from '../game/netDuel';
+import { MAX_PLAYERS, validateAd, type NetDuelAd } from '../game/netDuel';
 
 /**
- * Mise en relation de deux appareils pour le duel, via lan-kit : sur le même
+ * Mise en relation des appareils pour la partie multi, via lan-kit : sur le même
  * Wi-Fi (découverte automatique) ou par Internet (code de salon). Rien à
  * tester unitairement ici : c'est du WebRTC et du MQTT, la logique de jeu
  * vit dans `game/netDuel.ts`.
  */
 
 /** Change `version` à chaque modification incompatible des messages de `game/netDuel.ts`. */
-export const NET_DUEL_APP: AppLan = { id: 'multix-duel', version: 1 };
+export const NET_DUEL_APP: AppLan = { id: 'multix-duel', version: 2 };
 
 /** Sur Internet la latence varie davantage : on tolère un silence plus long. */
 const SILENCE_ONLINE_MS = 12_000;
@@ -36,6 +36,7 @@ export class NetLink {
   private handler: ((m: unknown) => void) | null = null;
   /** Messages arrivés avant que l'écran de jeu n'écoute (le premier `start` de l'hôte, par exemple). */
   private pending: unknown[] = [];
+  private readonly closeListeners: (() => void)[] = [];
 
   constructor(
     private readonly liaison: Liaison,
@@ -52,6 +53,7 @@ export class NetLink {
     };
     liaison.onFerme = () => {
       this.veille.arrete();
+      this.closeListeners.forEach((f) => f());
       this.onClose();
     };
     early.forEach((m) => liaison.onCtrl(m));
@@ -63,6 +65,11 @@ export class NetLink {
     const waiting = this.pending;
     this.pending = [];
     waiting.forEach(handler);
+  }
+
+  /** En plus de `onClose`, que l'écran remplace : pour la comptabilité du salon. */
+  whenClosed(f: () => void): void {
+    this.closeListeners.push(f);
   }
 
   send(m: object): void {
@@ -104,27 +111,34 @@ function newLiaison(n: Network): { liaison: Liaison; early: unknown[] } {
   return { liaison, early };
 }
 
+/** Ce que l'hôte garde en main pendant que les joueurs arrivent. */
+export interface HostHandle {
+  /** Met à jour l'annonce (nombre de joueurs, tables). */
+  update: (ad: NetDuelAd) => void;
+  /** Ferme les inscriptions : la partie commence, les retardataires reçoivent un refus « complet ». */
+  lock: () => void;
+  close: () => void;
+}
+
 /**
- * L'hôte annonce sa partie et attend un adversaire. Le premier qui se
- * connecte est retenu, les suivants reçoivent un refus « complet ».
+ * L'hôte annonce sa partie et accueille autant d'invités qu'il en arrive
+ * (jusqu'à `MAX_PLAYERS`), chacun par sa propre liaison, jusqu'à `lock()`.
  */
-export async function hostDuel(
-  code: string | null,
-  ad: NetDuelAd,
-  onLink: (link: NetLink) => void,
-): Promise<{ close: () => void }> {
+export async function hostGame(code: string | null, ad: NetDuelAd, onLink: (link: NetLink) => void): Promise<HostHandle> {
   const net = await network(code);
   const annuaire = new Annuaire<NetDuelAd>({ app: NET_DUEL_APP, salons: net.salons, valideContenu: validateAd, testament: true });
   await annuaire.ouvre();
-  let busy = false;
+  let open = true;
+  /** Invités connectés ou en cours de connexion, hôte non compris. */
+  let seats = 0;
 
   annuaire.onSignal = (from: string, salon: number, s: Signal) => {
     if (s.type !== 'offre') return;
-    if (busy) {
+    if (!open || seats + 1 >= MAX_PLAYERS) {
       void annuaire.signale(from, salon, { type: 'refus', raison: 'complet' });
       return;
     }
-    busy = true;
+    seats++;
     const { liaison, early } = newLiaison(net);
     void (async () => {
       try {
@@ -133,15 +147,25 @@ export async function hostDuel(
         await liaison.ouverte();
       } catch {
         liaison.ferme();
-        busy = false;
+        seats--;
         return;
       }
-      annuaire.ferme();
-      onLink(new NetLink(liaison, s.nom, net.online, early));
+      const link = new NetLink(liaison, s.nom, net.online, early);
+      link.whenClosed(() => seats--);
+      onLink(link);
     })();
   };
   annuaire.annonce(ad);
-  return { close: () => annuaire.ferme() };
+  return {
+    update: (a) => {
+      if (open) annuaire.annonce(a);
+    },
+    lock: () => {
+      open = false;
+      annuaire.ferme();
+    },
+    close: () => annuaire.ferme(),
+  };
 }
 
 /** Le pseudo tel qu'il circule sur le réseau : majuscules sans accent, 14 caractères (voir lan-kit). */
@@ -175,7 +199,7 @@ export class DuelFinder {
     return finder;
   }
 
-  /** Rejoint une partie ; rejette avec `complet` si quelqu'un est déjà arrivé. */
+  /** Rejoint une partie ; rejette avec `complet` si la partie a commencé ou est pleine. */
   async join(ad: NetAd, name: string): Promise<NetLink> {
     const { liaison, early } = newLiaison(this.net);
     try {
