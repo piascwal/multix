@@ -12,6 +12,12 @@ import { DuelSetup } from './components/DuelSetup';
 import { DuelGame } from './components/DuelGame';
 import { DuelResults } from './components/DuelResults';
 import { NetDuel } from './components/NetDuel';
+import { ArenaLocal } from './components/arena/ArenaLocal';
+import { ArenaResults } from './components/arena/ArenaResults';
+import type { ArenaResult } from './components/arena/arenaResult';
+import { fightingStage } from './components/arena/MultimonPickRow';
+import type { DuelSettings } from './game/arena/settings';
+import { loadDuelSettings, saveDuelSettings } from './game/arena/settingsStore';
 import { useEffectsLayer } from './useEffectsLayer';
 import { loadPlayerName, savePlayerName } from './game/playerName';
 import { demanderPleinEcran } from './fullscreen';
@@ -56,6 +62,9 @@ export function App() {
   const [player1Name, setPlayer1Name] = useState('');
   const [player2Name, setPlayer2Name] = useState('');
   const [duelResult, setDuelResult] = useState<DuelResult | null>(null);
+  const [arenaResult, setArenaResult] = useState<ArenaResult | null>(null);
+  const [duelSettings, setDuelSettings] = useState<DuelSettings>(loadDuelSettings);
+  const [duelMultimons, setDuelMultimons] = useState<[MultimonInfo, MultimonInfo]>(() => [multimon, MULTIMONS[1]!]);
 
   const effectsLayer = useEffectsLayer();
 
@@ -117,7 +126,19 @@ export function App() {
 
   function handleDuelEnd(result: DuelResult): void {
     setDuelResult(result);
+    setArenaResult(null);
     setScreen('duel-results');
+  }
+
+  function handleArenaEnd(result: ArenaResult): void {
+    setArenaResult(result);
+    setDuelResult(null);
+    setScreen('duel-results');
+  }
+
+  function changeDuelSettings(settings: DuelSettings): void {
+    setDuelSettings(settings);
+    saveDuelSettings(settings);
   }
 
   return (
@@ -189,6 +210,10 @@ export function App() {
             onToggleTable={toggleDuelTable}
             defaultPlayer1Name={player1Name}
             defaultPlayer2Name={player2Name}
+            settings={duelSettings}
+            onSettingsChange={changeDuelSettings}
+            multimons={duelMultimons}
+            onMultimonsChange={setDuelMultimons}
             onStart={handleStartDuel}
             onBack={() => setScreen('mode-select')}
           />
@@ -207,13 +232,27 @@ export function App() {
           />
         )}
 
-        {screen === 'duel-game' && (
+        {screen === 'duel-game' && duelSettings.mode === 'race' && (
           <DuelGame
             tables={duelTables}
             player1Name={player1Name}
             player2Name={player2Name}
+            target={duelSettings.length}
             effects={effectsLayer}
             onDuelEnd={handleDuelEnd}
+          />
+        )}
+
+        {screen === 'duel-game' && duelSettings.mode !== 'race' && (
+          <ArenaLocal
+            tables={duelTables}
+            settings={duelSettings}
+            players={[
+              { name: player1Name, multimon: duelMultimons[0], stage: fightingStage(duelMultimons[0].id) },
+              { name: player2Name, multimon: duelMultimons[1], stage: fightingStage(duelMultimons[1].id) },
+            ]}
+            effects={effectsLayer}
+            onEnd={handleArenaEnd}
           />
         )}
 
@@ -223,6 +262,10 @@ export function App() {
             onMenu={() => setScreen('mode-select')}
             onReplay={() => play('duel-game')}
           />
+        )}
+
+        {screen === 'duel-results' && arenaResult && (
+          <ArenaResults result={arenaResult} onMenu={() => setScreen('mode-select')} onReplay={() => play('duel-game')} />
         )}
       </div>
     </>

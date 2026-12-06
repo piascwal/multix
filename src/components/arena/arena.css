@@ -43,8 +43,9 @@
 .gauge--hp .gauge-fill{background:linear-gradient(90deg, var(--mm-color), var(--mm-accent)); transition:width .35s ease-out;}
 .gauge--hp .gauge-value{color:var(--text); font-size:clamp(12px, 2dvh, 15px);}
 .gauge-body{flex:1; min-width:0; display:flex; flex-direction:column; gap:4px;}
+.gauge-body .gauge-bar{flex:none; width:100%;}
 .gauge-hp{margin-left:auto; color:var(--mm-accent);}
-.gauge-avatar{width:clamp(36px, 7dvh, 64px) !important; height:clamp(36px, 7dvh, 64px) !important; flex:none;}
+.gauge-avatar{width:clamp(44px, 9dvh, 84px) !important; height:clamp(44px, 9dvh, 84px) !important; flex:none;}
 
 /* adversaires en réseau : rangée de petites jauges au-dessus de nos réponses */
 .arena-rivals{flex:none; display:flex; flex-direction:column; gap:4px; padding:6px 10px; background:var(--panel); border:1px solid var(--panel-border);}
@@ -82,3 +83,4 @@
 }
 .mm-pick.selected{border-color:var(--mm-color); box-shadow:0 0 12px var(--mm-color); background:rgba(255,255,255,.1);}
 .mm-pick-label{font-size:12px; font-weight:700; margin:2px 0 4px; display:flex; gap:6px; align-items:center;}
+.duel-mm-picks{display:flex; flex-direction:column; gap:8px; margin-top:10px;}
