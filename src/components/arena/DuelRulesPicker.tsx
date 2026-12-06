@@ -11,7 +11,7 @@ const MODE_INFO: Record<DuelMode, { icon: IconName; label: string }> = {
 export function modeRule(settings: DuelSettings): string {
   if (settings.mode === 'race') return `Même question pour tous : le plus rapide marque. Premier à ${settings.length} points.`;
   if (settings.mode === 'timeattack') return 'Chacun ses questions et son compteur, qui fond de plus en plus vite. Le dernier en jeu gagne.';
-  return 'Chaque bonne réponse attaque, plus fort si elle est rapide. Une erreur coûte un peu de vie. Dernier multimon debout gagne.';
+  return "Même question pour tous : le plus rapide attaque, plus fort s'il est très rapide. Une erreur coûte un peu de vie. Dernier multimon debout gagne.";
 }
 
 interface DuelRulesPickerProps {

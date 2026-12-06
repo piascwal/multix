@@ -82,7 +82,7 @@ describe('parseHostMessage', () => {
 
   it('refuse un gagnant hors de la liste, un score impossible ou un message inconnu', () => {
     expect(parseHostMessage({ t: 'round', n: 1, winner: 3, scores: [0, 1, 0] })).toBeNull();
-    expect(parseHostMessage({ t: 'round', n: 1, winner: 0, scores: [999, 1] })).toBeNull();
+    expect(parseHostMessage({ t: 'round', n: 1, winner: 0, scores: [99_999, 1] })).toBeNull();
     const ok = { mons: [null], rules: { mode: 'race', length: 10 } };
     expect(parseHostMessage({ t: 'players', names: ['LEA', 'tom'], gone: [false, false], handicaps: [0, 0], ...ok })).toBeNull();
     expect(parseHostMessage({ t: 'players', names: ['LEA'], gone: [], handicaps: [0], ...ok })).toBeNull();

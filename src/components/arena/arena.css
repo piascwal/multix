@@ -95,3 +95,9 @@
 .arena-rival .gauge-value{font-size:13px;}
 .arena-rivals .net-ping{align-self:flex-end; font-size:11px;}
 .arena-rank-name{text-align:left;}
+
+/* combat sur un téléphone : la vie du multimon dans l'en-tête de chaque joueur */
+.duel-panel-header--hp{position:relative; flex-direction:column; align-items:stretch; gap:2px;}
+.duel-panel-header--hp .gauge-avatar{width:clamp(36px, 6dvh, 56px) !important; height:clamp(36px, 6dvh, 56px) !important;}
+.duel-panel-header--hp .paced-pop{top:0;}
+.arena-rival.win .arena-rival-name{color:var(--green);}

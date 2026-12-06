@@ -13,6 +13,7 @@ import { StepTables } from './setup/StepTables';
 import { ArenaResults } from './arena/ArenaResults';
 import { fightingStage } from './arena/MultimonPickRow';
 import { NetArenaBoard } from './arena/NetArenaBoard';
+import { NetCombatBoard } from './arena/NetCombatBoard';
 import { rankingOf } from '../game/arena/engine';
 import { loadDuelSettings, saveDuelSettings } from '../game/arena/settingsStore';
 import type { MultimonInfo } from '../game/multimon/roster';
@@ -139,6 +140,7 @@ function HostSession({ session, effects, onExit, onAlone, multimon, onMultimonCh
     );
   if (state.phase === 'results' && state.arena) return <ArenaResults result={arenaResult(state)} onMenu={onExit} onReplay={() => start()} />;
   if (state.phase === 'results') return <NetResults state={state} onMenu={onExit} onReplay={() => start()} />;
+  if (state.arena?.combat) return <NetCombatBoard state={state} latencyMs={null} onAnswer={answer} />;
   if (state.arena)
     return (
       <NetArenaBoard
@@ -177,6 +179,7 @@ function GuestSession({ link, effects, onExit, multimon, onMultimonChange }: { l
     );
   if (state.phase === 'results' && state.arena) return <ArenaResults result={arenaResult(state)} onMenu={onExit} hostName={state.names[0] ?? ''} />;
   if (state.phase === 'results') return <NetResults state={state} onMenu={onExit} />;
+  if (state.arena?.combat) return <NetCombatBoard state={state} latencyMs={latency} onAnswer={answer} />;
   if (state.arena)
     return (
       <NetArenaBoard

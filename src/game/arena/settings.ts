@@ -4,8 +4,8 @@
  * - `race` : tout le monde a la même question, le plus rapide marque ; premier à `target` points.
  * - `timeattack` : chacun ses questions, à son rythme, avec son propre compteur ; le dernier
  *   à qui il reste du temps gagne, et l'on voit fondre le compteur des autres.
- * - `combat` : chacun ses questions ; une bonne réponse attaque le multimon d'un adversaire,
- *   d'autant plus fort qu'elle est rapide. Le dernier multimon debout gagne.
+ * - `combat` : même question pour tous, comme la course ; le plus rapide attaque le multimon
+ *   d'un adversaire, d'autant plus fort qu'il a été rapide. Le dernier multimon debout gagne.
  */
 export type DuelMode = 'race' | 'timeattack' | 'combat';
 
@@ -33,9 +33,9 @@ export interface DuelSettings {
 
 export const DEFAULT_SETTINGS: DuelSettings = { mode: 'race', length: DEFAULT_LENGTH.race };
 
-/** Chaque joueur a-t-il ses propres questions (time attack, combat) ou une question commune (course) ? */
+/** Chaque joueur a-t-il ses propres questions (Time Attack) ou une question commune (course, combat) ? */
 export function isSelfPaced(mode: DuelMode): boolean {
-  return mode !== 'race';
+  return mode === 'timeattack';
 }
 
 /** Texte court d'une longueur, pour les boutons et le récapitulatif. */
