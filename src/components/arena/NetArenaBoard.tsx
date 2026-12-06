@@ -1,3 +1,4 @@
+import '../RoundFeedback.css';
 import './arena.css';
 import { texteLatence } from '@piascwal/lan-kit';
 import { useEffect, useState } from 'preact/hooks';
@@ -47,17 +48,15 @@ export function NetArenaBoard({ view, names, gone, handicaps, me, tables, latenc
   return (
     <section class="screen active play-screen">
       <div class="arena-rivals">
-        {names.map((name, i) =>
-          i === me ? null : (
-            <div
-              key={`${i}-${i === hitRival ? view.seq : 0}`}
-              class={`arena-rival${outLabel(view.combat, view.fighters[i]!, view.clocks[i]!) || gone[i] ? ' out' : ''}${i === hitRival ? ' hit' : ''}`}
-            >
-              <span class="arena-rival-name">{name}</span>
-              <ArenaGauge engine={view} player={i} multimon={mon(i)} />
-            </div>
-          ),
-        )}
+        {names.map((name, i) => (
+          <div
+            key={`${i}-${i === hitRival ? view.seq : 0}`}
+            class={`arena-rival${i === me ? ' me' : ''}${outLabel(view.combat, view.fighters[i]!, view.clocks[i]!) || gone[i] ? ' out' : ''}${i === hitRival ? ' hit' : ''}`}
+          >
+            <span class="arena-rival-name">{i === me ? 'Toi' : name}</span>
+            <ArenaGauge engine={view} player={i} multimon={mon(i)} />
+          </div>
+        ))}
         {latencyMs !== null && (
           <span class="net-ping">
             <Icon name="wifi-high" /> {texteLatence(latencyMs)}
@@ -67,7 +66,7 @@ export function NetArenaBoard({ view, names, gone, handicaps, me, tables, latenc
       <div class="duel-arena">
         <PacedPanel
           name={myHandicap > 0 ? `${names[me]} +${handicapLabel(myHandicap)}` : (names[me] ?? '')}
-          status={<ArenaGauge engine={view} player={me} multimon={mon(me)} />}
+          status={null}
           view={paced.view}
           onAnswer={paced.answer}
           outLabel={myOut}

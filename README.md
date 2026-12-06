@@ -48,9 +48,13 @@ En duel sur un téléphone comme en multi Wi-Fi, on choisit un mode et sa longue
   de 8 s, linéaire entre les deux, +2 % par évolution atteinte et ×1,25 contre le type dominé (feu > plante > eau > feu,
   foudre > cosmos > glace > foudre). Une erreur coûte 4 PV. Le dernier multimon debout gagne.
 
-En multi, l'hôte choisit le mode dans le salon, chaque joueur choisit son multimon, et le handicap
-s'ajoute au temps de chaque réponse (dégâts et bonus de temps compris). L'hôte fait tourner la partie
-(`ArenaEngine`) et diffuse les jauges de tous.
+En multi, l'hôte choisit le mode dans le salon et chaque joueur choisit son multimon. En course et en
+combat, le handicap bloque les réponses du joueur au début de chaque question, le temps qu'une barre
+orange se vide ; son temps de réaction compte à partir de là, et l'arbitre y ajoute le handicap (ce qui
+revient au même). En Time Attack, il s'ajoute au temps de chaque réponse pour le bonus. L'hôte fait
+tourner la partie (`ArenaEngine`) et diffuse les jauges de tous. En partie, tous les scores (ou jauges)
+sont en haut, au même niveau, le sien marqué « Toi » ; l'issue de chaque manche s'affiche en grand sur
+notre panneau : vert si on gagne, rouge avec le nom du gagnant sinon.
 
 ## Bilan de fin de partie
 

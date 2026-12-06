@@ -3,10 +3,10 @@ import { texteLatence } from '@piascwal/lan-kit';
 import { useEffect, useState } from 'preact/hooks';
 import { tableDifficultyInfo } from '../../game/difficulty';
 import { MULTIMONS, multimonById } from '../../game/multimon/roster';
-import { handicapLabel } from '../../game/netDuel';
 import type { NetGameState } from '../../net/useNetDuel';
 import { DuelQcmPanel } from '../DuelQcmPanel';
 import { Icon } from '../Icon';
+import { HandicapBar, outcomeClass, RoundBadge, useHandicapGate } from '../RoundFeedback';
 import { combatPops, HpGauge } from './Gauges';
 import type { PanelPop } from './PacedPanel';
 
@@ -40,21 +40,20 @@ export function NetCombatBoard({ state, latencyMs, onAnswer }: NetCombatBoardPro
   };
   const ko = (i: number) => view.fighters[i]?.koRank !== null;
   const myHandicap = handicaps[me] ?? 0;
+  const open = useHandicapGate(q?.n ?? -1, myHandicap);
 
   return (
     <section class="screen active play-screen">
       <div class="arena-rivals">
-        {names.map((name, i) =>
-          i === me ? null : (
-            <div
-              key={`${i}-${i === hitRival ? view.seq : 0}`}
-              class={`arena-rival${ko(i) || gone[i] ? ' out' : ''}${i === hitRival ? ' hit' : ''}${roundWinner === i ? ' win' : ''}`}
-            >
-              <span class="arena-rival-name">{name}</span>
-              {gauge(i)}
-            </div>
-          ),
-        )}
+        {names.map((name, i) => (
+          <div
+            key={`${i}-${i === hitRival ? view.seq : 0}`}
+            class={`arena-rival${i === me ? ' me' : ''}${ko(i) || gone[i] ? ' out' : ''}${i === hitRival ? ' hit' : ''}${roundWinner === i ? ' win' : ''}`}
+          >
+            <span class="arena-rival-name">{i === me ? 'Toi' : name}</span>
+            {gauge(i)}
+          </div>
+        ))}
         {latencyMs !== null && (
           <span class="net-ping">
             <Icon name="wifi-high" /> {texteLatence(latencyMs)}
@@ -69,7 +68,7 @@ export function NetCombatBoard({ state, latencyMs, onAnswer }: NetCombatBoardPro
               {q.table} × {q.multiplier}
             </div>
             <div class={`difficulty-tag diff-${tableDifficultyInfo(q.table).tier}`}>
-              {roundWinner !== null && roundWinner !== me ? `${names[roundWinner]} attaque !` : `Table ${q.table}`}
+              Table {q.table}
             </div>
           </div>
         ) : (
@@ -78,23 +77,21 @@ export function NetCombatBoard({ state, latencyMs, onAnswer }: NetCombatBoardPro
           </div>
         )}
 
-        <div class={`duel-panel paced-panel${roundWinner === me ? ' duel-winner' : ''}${ko(me) ? ' paced-out' : ''}`}>
-          <div class="duel-panel-header duel-panel-header--hp">
-            <span class="duel-player-name">
-              {names[me]}
-              {myHandicap > 0 && <span class="net-handicap"> +{handicapLabel(myHandicap)}</span>}
-            </span>
-            {gauge(me)}
-          </div>
+        <div
+          key={`p-${roundWinner === null ? 0 : (q?.n ?? 0)}`}
+          class={`duel-panel paced-panel${outcomeClass(roundWinner, me)}${ko(me) ? ' paced-out' : ''}`}
+        >
+          {q && roundWinner === null && <HandicapBar questionKey={q.n} handicapMs={myHandicap} open={open} />}
           {q && (
             <DuelQcmPanel
               options={q.options}
               wrongAttempts={state.wrong}
               revealedCorrectValue={roundWinner !== null ? q.table * q.multiplier : null}
-              locked={state.answered || ko(me)}
+              locked={state.answered || ko(me) || !open}
               onAnswer={onAnswer}
             />
           )}
+          <RoundBadge roundWinner={roundWinner} me={me} names={names} won="Attaque !" lost="attaque" />
           {pop && (
             <div key={pop.key} class={`paced-pop paced-pop--${pop.tone}`}>
               {pop.text}
