@@ -106,32 +106,43 @@ Implémentation :
   éviter un bug de fermeture obsolète (closure stale) si les deux
   joueurs cliquent à quelques millisecondes d'écart.
 
-## 6. Duel en réseau ✅ fait
+## 6. Multi en Wi-Fi ✅ fait
 
-Deux appareils, chacun le sien, via [lan-kit](https://github.com/piascwal/lan-kit)
-(le socle réseau de Face-Off et Bandeja) : **sur le même Wi-Fi** (découverte
-automatique, sans adresse IP à saisir) ou **par Internet** avec un code de
-salon (`NYXK-4K7P`) ou un lien d'invitation (`#salon=…`). Aucun serveur à
-déployer : serveurs MQTT publics pour la mise en relation (tout est chiffré),
-puis WebRTC pair à pair.
+Un appareil par joueur, **deux joueurs ou plus** (jusqu'à 10), via
+[lan-kit](https://github.com/piascwal/lan-kit) (le socle réseau de Face-Off et
+Bandeja) : **sur le même Wi-Fi** (découverte automatique, sans adresse IP) ou
+**par Internet** avec un code de salon (`NYXK-4K7P`) ou un lien d'invitation
+(`#salon=…`). Aucun serveur à déployer : serveurs MQTT publics pour la mise en
+relation (tout est chiffré), puis WebRTC pair à pair, une liaison par invité.
 
-- **L'hôte fait autorité** (joueur 1) : il choisit les tables, tire les
-  questions et arbitre. L'invité (joueur 2) n'envoie que ses bonnes réponses.
-- **Arbitrage équitable** (`game/netDuel.ts` → `RoundReferee`) : chacun
-  mesure son temps de réaction depuis l'affichage de la question, le plus
-  rapide marque. Sans ça, l'hôte gagnerait toutes les égalités (ses clics sont
-  locaux, ceux de l'invité arrivent avec la latence). L'hôte attend un
-  aller-retour (`graceMs`) avant de s'accorder le point.
+- **Deux parcours séparés** dès l'accueil : « Multi en Wi-Fi » (en premier,
+  le mode le plus joué) et « Duel » à deux sur un seul téléphone. En multi,
+  chacun saisit son pseudo sur son appareil (obligatoire, pas de « Joueur ») ;
+  celui qui crée la partie choisit les tables, voit les joueurs arriver dans
+  le salon, règle les handicaps et lance.
+- **L'hôte fait autorité** (joueur 0) : il tire les questions et arbitre ; les
+  invités n'envoient que leurs bonnes réponses.
+- **Arbitrage équitable** (`game/netDuel.ts` → `RoundReferee`) : chacun mesure
+  son temps de réaction depuis l'affichage de la question ; le plus petit
+  total (réaction + handicap) marque. Sans ça, l'hôte gagnerait toutes les
+  égalités. L'arbitre attend tant qu'un autre joueur pourrait encore faire
+  mieux (échéance `meilleur total − plus petit handicap des autres + un
+  aller-retour`).
+- **Handicap** (adultes contre enfants) : de 0,2 s à 10 s, ajouté à chaque
+  réponse du joueur. Ajouté plutôt que « boutons bloqués pendant N s » : un
+  adulte réfléchirait pendant le blocage et le handicap ne servirait à rien.
+- Les règles partent au lancement dans un objet (`NetRules`), pour y ajouter
+  des modes sans changer le reste du protocole.
 - Chaque message reçu est validé et borné (`parseHostMessage`,
   `parseGuestMessage`, `validateAd`), même chiffré.
-- `net/lobby.ts` enveloppe lan-kit (salon d'attente, liaison, ping) ;
-  `net/useNetDuel.ts` déroule la partie côté hôte et côté invité.
-- Revanche relancée par l'hôte ; déconnexion détectée par ping/pong (6 s
-  sur le Wi-Fi, 12 s par Internet), retour au salon d'attente.
+- `net/lobby.ts` enveloppe lan-kit, `net/hostRoom.ts` tient le salon de
+  l'hôte, `net/useNetDuel.ts` déroule la partie chez l'hôte et chez l'invité.
+- Revanche relancée par l'hôte ; un joueur qui part reste grisé au tableau ;
+  déconnexion détectée par ping/pong (6 s sur le Wi-Fi, 12 s par Internet).
 - Limites connues (celles de lan-kit) : un Wi-Fi « invités » qui isole les
   appareils empêche le mode Wi-Fi (passer par un code) ; 15 à 20 % des
   réseaux bloquent le pair à pair et demanderaient un relais TURN.
-- Version du protocole : `NET_DUEL_APP.version` dans `net/lobby.ts`, à
+- Version du protocole : `NET_DUEL_APP.version` dans `net/lobby.ts` (2), à
   incrémenter à chaque changement incompatible des messages.
 
 ## 7. Mode 2048 — tenté puis retiré
@@ -155,7 +166,7 @@ concept de fond, pas juste les détails d'implémentation.
 4. ✅ Tests Vitest sur la logique pure + CI qui les fait tourner (fait)
 5. ✅ Service worker / PWA installable (fait)
 6. ✅ Mode Duel (§5) (fait)
-6 bis. ✅ Duel en réseau via lan-kit (§6) (fait)
+6 bis. ✅ Multi en Wi-Fi à plusieurs via lan-kit (§6) (fait)
 7. ❌ Mode 2048 (§7) — tenté, retiré
 8. Capacitor + publication stores
 9. (optionnel) backend classement en ligne

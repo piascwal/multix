@@ -1,18 +1,10 @@
 /* ============================================================
-   DUEL EN RESEAU — deux appareils, chacun voit l'adversaire en
-   haut (score, ping) et ses propres reponses en bas.
+   MULTI EN RESEAU — un appareil par joueur, 2 joueurs ou plus :
+   les autres en haut (scores), la question, nos reponses en bas.
    ============================================================ */
-.duel-panel.net-opponent{
-  flex:0 0 auto;
-  gap:6px;
-}
 .net-ping{
   font-size:12px;
   opacity:.7;
-}
-.net-round-note{
-  font-weight:800;
-  color:var(--orange);
 }
 .net-waiting{
   text-align:center;
@@ -42,3 +34,60 @@
   width:100%;
   margin-bottom:10px;
 }
+
+/* Carte d'accueil du multi en Wi-Fi : même poids que les autres, couleur à elle. */
+.mode-card--net .mode-card-icon{color:var(--green); filter:drop-shadow(0 0 10px rgba(57,255,20,.55));}
+.mode-card--net{border-color:rgba(57,255,20,.35);}
+.mode-card--net:active{border-color:var(--green); box-shadow:0 0 25px rgba(57,255,20,.35);}
+@media (hover:hover){
+  .mode-card--net:hover{border-color:var(--green); box-shadow:0 0 25px rgba(57,255,20,.35);}
+}
+
+.net-title{font-size:clamp(20px,5.5vw,30px); margin-bottom:12px;}
+.net-wide{width:100%; margin-top:10px;}
+.net-hint{font-size:12px; opacity:.7; text-align:center; margin:-6px 0 8px;}
+.text-input--error{border-color:var(--red); box-shadow:0 0 14px rgba(255,59,92,.4);}
+
+/* Le Wi-Fi est l'entree principale : deux gros boutons, comme le lancement d'une partie. */
+.net-wifi{display:flex; flex-direction:column; gap:10px;}
+.net-wifi .btn-start{display:flex; align-items:center; justify-content:center; gap:10px; padding:16px; font-size:19px;}
+.btn-start--alt{background:linear-gradient(120deg,var(--violet),var(--cyan)); box-shadow:0 8px 30px rgba(185,103,255,.3);}
+.panel .net-actions + .btn-secondary{margin-top:10px;}
+
+/* Salon d'attente */
+.net-code-panel{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+.net-code-panel .net-code{margin:0; font-size:clamp(24px,7vw,36px);}
+.net-players{list-style:none; padding:6px 14px; display:flex; flex-direction:column;}
+.net-players li{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--panel-border);}
+.net-players li:last-child{border-bottom:none;}
+.net-player-name{font-weight:800; display:flex; align-items:center; gap:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.net-player--me .net-player-name{color:var(--cyan);}
+.net-players-empty{justify-content:center !important; opacity:.75;}
+.net-stepper{display:flex; align-items:center; gap:6px; flex-shrink:0;}
+.net-stepper button{width:34px; height:34px; border-radius:10px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); color:var(--text); display:flex; align-items:center; justify-content:center;}
+.net-stepper button:disabled{opacity:.3;}
+.net-stepper-value{min-width:56px; text-align:center; font-weight:800; font-size:14px;}
+.net-handicap{color:var(--orange); font-weight:800; font-size:13px;}
+.net-footer{display:grid; grid-template-columns:1fr 2fr; gap:10px; align-items:center; margin-top:8px;}
+.net-footer .btn-start{padding:16px; font-size:18px; display:flex; align-items:center; justify-content:center; gap:8px;}
+.net-footer .btn-start:disabled{opacity:.4; animation:none;}
+.net-footer .btn-secondary{display:flex; align-items:center; justify-content:center; gap:6px;}
+
+/* En partie : bandeau des scores des autres joueurs, qui passe a la ligne sans defiler */
+.net-scoreboard{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:8px; flex:none;}
+.net-score{display:flex; gap:6px; align-items:baseline; padding:5px 10px; border-radius:12px; background:var(--panel); border:1px solid var(--panel-border); max-width:48%;}
+.net-score-name{font-weight:800; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.net-score-points{font-weight:900; color:var(--cyan);}
+.net-score--win{border-color:var(--green); box-shadow:0 0 14px rgba(57,255,20,.45);}
+.net-score--gone{opacity:.35;}
+.net-scoreboard .net-ping{margin-left:auto;}
+
+/* Classement de fin */
+.net-ranking{list-style:none; padding:6px 14px;}
+.net-ranking li{display:grid; grid-template-columns:28px 1fr auto; gap:8px; padding:7px 0; border-bottom:1px solid var(--panel-border); align-items:center;}
+.net-ranking li:last-child{border-bottom:none;}
+.net-ranking-rank{font-weight:900; opacity:.6;}
+.net-ranking-name{font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.net-ranking-score{font-weight:900; color:var(--cyan);}
+.net-ranking li:first-child .net-ranking-score, .net-ranking li:first-child .net-ranking-rank{color:var(--gold); opacity:1;}
+.net-ranking-me .net-ranking-name{color:var(--cyan);}

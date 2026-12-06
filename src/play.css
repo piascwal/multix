@@ -105,7 +105,6 @@ body:has(.play-screen.active){overflow:hidden; overscroll-behavior:none;}
   gap:clamp(6px, 1.4dvh, 14px);
   padding:clamp(8px, 1.6dvh, 18px) 14px;
 }
-.play-screen .duel-panel.net-opponent{flex:none;}
 .play-screen .duel-qcm{
   flex:1;
   min-height:0;

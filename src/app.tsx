@@ -126,6 +126,7 @@ export function App() {
       <div id="app">
         {screen === 'mode-select' && (
           <ModeSelect
+            onSelectNet={() => play('duel-net')}
             onSelectSolo={() => setScreen('solo-home')}
             onSelectDuel={() => setScreen('duel-setup')}
             onViewLeaderboard={handleViewLeaderboard}
@@ -189,19 +190,20 @@ export function App() {
             defaultPlayer1Name={player1Name}
             defaultPlayer2Name={player2Name}
             onStart={handleStartDuel}
-            onStartNetwork={() => play('duel-net')}
             onBack={() => setScreen('mode-select')}
           />
         )}
 
         {screen === 'duel-net' && (
           <NetDuel
-            tables={duelTables}
-            defaultName={player1Name}
+            defaultName={playerName}
             initialCode={inviteCode}
             effects={effectsLayer}
-            onNameChange={setPlayer1Name}
-            onExit={() => setScreen('duel-setup')}
+            onNameChange={(name) => {
+              setPlayerName(name);
+              savePlayerName(name);
+            }}
+            onExit={() => setScreen('mode-select')}
           />
         )}
 
