@@ -78,9 +78,9 @@ describe('combat de multimon', () => {
     const feu = createFighter('braizou', 0, 100);
     const plante = createFighter('germillon', 0, 100);
     const eau = createFighter('plouffy', 0, 100);
-    expect(attackDamage(feu, plante, 500)).toEqual({ damage: 25, strong: true });
-    expect(attackDamage(feu, eau, 500)).toEqual({ damage: 20, strong: false });
-    expect(attackDamage(createFighter('braizou', 10, 100), eau, 500).damage).toBe(24);
+    expect(attackDamage(feu, plante, 500)).toEqual({ damage: 13, strong: true });
+    expect(attackDamage(feu, eau, 500)).toEqual({ damage: 10, strong: false });
+    expect(attackDamage(createFighter('braizou', 10, 100), eau, 500).damage).toBe(12);
   });
 
   it('attaque l’adversaire le plus en forme', () => {

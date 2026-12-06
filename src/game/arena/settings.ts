@@ -15,14 +15,14 @@ export const DUEL_MODES: readonly DuelMode[] = ['race', 'timeattack', 'combat'];
 export const LENGTH_CHOICES: Readonly<Record<DuelMode, readonly number[]>> = {
   race: [10, 20, 30, 50],
   timeattack: [30, 60, 120],
-  combat: [60, 100, 160],
+  combat: [100, 150, 250],
 };
 
 /** Longueur par défaut de chaque mode : celle d'avant pour la course (10 bonnes réponses). */
 export const DEFAULT_LENGTH: Readonly<Record<DuelMode, number>> = {
   race: 10,
   timeattack: 60,
-  combat: 100,
+  combat: 150,
 };
 
 export interface DuelSettings {

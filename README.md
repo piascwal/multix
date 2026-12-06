@@ -38,15 +38,16 @@ npm run build     # build de prod dans dist/
 
 En duel sur un téléphone comme en multi Wi-Fi, on choisit un mode et sa longueur (`src/game/arena/`) :
 
-- **Course** : même question pour tous, le plus rapide marque ; premier à 10, 20, 30 ou 50 points.
+- **Course** : même question pour tous, le plus rapide marque ; premier à 10, 20, 30 ou 50 points. En
+  multi, chacun choisit un multimon qu'on voit avancer sur une piste vers la ligne d'arrivée.
 - **Time Attack** : chacun ses questions, à son rythme, avec son propre compteur (30 s, 1 min ou 2 min) ;
   +2 s ou +1 s par bonne réponse, -3 s par erreur, et le compteur fond 15 % plus vite toutes les 20 s.
   On voit fondre celui des autres ; le dernier à qui il reste du temps gagne.
-- **Combat** : chacun entre avec son multimon (60, 100 ou 160 PV). Même question pour tous, au même
+- **Combat** : chacun entre avec son multimon (100, 150 ou 250 PV). Même question pour tous, au même
   moment, comme en course : le premier qui répond juste attaque l'adversaire le plus en forme, la
-  question se ferme pour les autres et on passe à la suivante. Dégâts : 20 en moins de 1,5 s, 6 au-delà
+  question se ferme pour les autres et on passe à la suivante. Dégâts : 10 en moins de 1,5 s, 4 au-delà
   de 8 s, linéaire entre les deux, +2 % par évolution atteinte et ×1,25 contre le type dominé (feu > plante > eau > feu,
-  foudre > cosmos > glace > foudre). Une erreur coûte 4 PV. Le dernier multimon debout gagne.
+  foudre > cosmos > glace > foudre). Une erreur coûte 3 PV. Le dernier multimon debout gagne.
 
 En multi, l'hôte choisit le mode dans le salon et chaque joueur choisit son multimon. En course et en
 combat, le handicap bloque les réponses du joueur au début de chaque question, le temps qu'une barre
