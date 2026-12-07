@@ -22,13 +22,19 @@ import { useEffectsLayer } from './useEffectsLayer';
 import { loadPlayerName, savePlayerName } from './game/playerName';
 import { demanderPleinEcran } from './fullscreen';
 import { chooseMultimon, loadCollection, recordStage } from './game/multimon/collection';
-import { stageForScore } from './game/multimon/evolution';
+import { dojoStatus, loadDecaySettings, loadDojo, markSeen, recordDojoGame, type DojoStatus } from './game/multimon/dojo';
 import { MULTIMONS, multimonById, type MultimonInfo } from './game/multimon/roster';
+import { bonusQuestions, type Fact } from './game/facts';
 import type { GameEvolution } from './components/Results';
+import { SoloHub } from './components/solo/SoloHub';
+import { RegressionOverlay, type Regression } from './components/solo/RegressionOverlay';
+import { AdventureFlow } from './components/adventure/AdventureFlow';
 
 type Screen =
   | 'mode-select'
+  | 'solo-hub'
   | 'solo-home'
+  | 'adventure'
   | 'leaderboard'
   | 'game'
   | 'results'
@@ -38,6 +44,26 @@ type Screen =
   | 'duel-net';
 
 const ALL_TABLES = new Set(Array.from({ length: 11 }, (_, i) => i + 2));
+
+/** Évolution actuelle et forme de chaque multimon du dojo. */
+function dojoStatuses(): Record<string, DojoStatus> {
+  const now = Date.now();
+  const state = loadDojo(now);
+  const settings = loadDecaySettings();
+  return Object.fromEntries(MULTIMONS.map((m) => [m.id, dojoStatus(state, m.id, now, settings)]));
+}
+
+/** Multimon qui ont perdu des évolutions depuis la dernière visite. */
+function regressionsOf(statuses: Record<string, DojoStatus>): Regression[] {
+  return MULTIMONS.filter((m) => statuses[m.id]!.lostSinceSeen > 0).map((m) => ({
+    multimon: m,
+    from: statuses[m.id]!.seen,
+    to: statuses[m.id]!.stage,
+  }));
+}
+
+/** Points d'évolution doublés pendant un niveau bonus. */
+const BONUS_MULTIPLIER = 2;
 
 /** Un lien d'invitation (`#salon=CODE`) ouvre directement le duel en réseau sur ce salon. */
 function readInviteCode(): string | null {
@@ -57,6 +83,9 @@ export function App() {
   const [leaderboardScope, setLeaderboardScope] = useState<LeaderboardScope>('general');
   const [multimon, setMultimon] = useState<MultimonInfo>(() => multimonById(loadCollection().chosen) ?? MULTIMONS[0]!);
   const [evolution, setEvolution] = useState<GameEvolution | null>(null);
+  const [dojo, setDojo] = useState<Record<string, DojoStatus>>({});
+  const [regressions, setRegressions] = useState<Regression[]>([]);
+  const [bonusFacts, setBonusFacts] = useState<Fact[] | null>(null);
 
   const [duelTables, setDuelTables] = useState<Set<number>>(new Set());
   const [player1Name, setPlayer1Name] = useState('');
@@ -99,10 +128,32 @@ export function App() {
     });
   }
 
-  function handleStart(): void {
-    chooseMultimon(multimon.id);
+  /** Entrée au dojo : état de chaque multimon, et annonce de ceux qui ont régressé. */
+  function openDojo(): void {
+    const statuses = dojoStatuses();
+    setDojo(statuses);
+    setRegressions(regressionsOf(statuses));
+    setScreen('solo-home');
+  }
+
+  function closeRegressions(train: MultimonInfo | null): void {
+    markSeen(loadDojo(Date.now()), Date.now(), loadDecaySettings());
+    setRegressions([]);
+    if (train) setMultimon(train);
+  }
+
+  /** Lance une partie du dojo (ou un niveau bonus) avec le multimon choisi, là où il en est. */
+  function startDojoGame(facts: Fact[] | null, chosen: MultimonInfo = multimon): void {
+    setMultimon(chosen);
+    chooseMultimon(chosen.id);
+    setDojo(dojoStatuses());
+    setBonusFacts(facts);
     unlockAudio();
     play('game');
+  }
+
+  function handleStart(): void {
+    startDojoGame(null);
   }
 
   function handleViewLeaderboard(): void {
@@ -111,8 +162,9 @@ export function App() {
   }
 
   function handleGameEnd(result: GameResult): void {
-    const reached = stageForScore(result.score, multimon.stages.length);
-    setEvolution({ multimon, reached, previousBest: recordStage(multimon.id, reached) });
+    const gain = recordDojoGame(multimon.id, result.score, Date.now(), loadDecaySettings(), bonusFacts ? BONUS_MULTIPLIER : 1);
+    const previousBest = recordStage(multimon.id, gain.to);
+    setEvolution({ multimon, from: gain.from, reached: gain.to, points: gain.after, gained: gain.after - gain.before, previousBest });
     setLastResult(result);
     setScreen('results');
   }
@@ -148,11 +200,21 @@ export function App() {
         {screen === 'mode-select' && (
           <ModeSelect
             onSelectNet={() => play('duel-net')}
-            onSelectSolo={() => setScreen('solo-home')}
+            onSelectSolo={() => setScreen('solo-hub')}
             onSelectDuel={() => setScreen('duel-setup')}
             onViewLeaderboard={handleViewLeaderboard}
           />
         )}
+
+        {screen === 'solo-hub' && (
+          <SoloHub onAdventure={() => setScreen('adventure')} onDojo={openDojo} onBack={() => setScreen('mode-select')} />
+        )}
+
+        {screen === 'adventure' && (
+          <AdventureFlow effects={effectsLayer} onPlay={demanderPleinEcran} onExit={() => setScreen('solo-hub')} />
+        )}
+
+        {screen === 'solo-home' && regressions.length > 0 && <RegressionOverlay regressions={regressions} onDone={closeRegressions} />}
 
         {screen === 'solo-home' && (
           <SoloSetup
@@ -165,8 +227,9 @@ export function App() {
             onGameModeChange={setGameMode}
             multimon={multimon}
             onMultimonChange={setMultimon}
+            dojo={dojo}
             onStart={handleStart}
-            onBack={() => setScreen('mode-select')}
+            onBack={() => setScreen('solo-hub')}
           />
         )}
 
@@ -180,6 +243,9 @@ export function App() {
             answerMode={answerMode}
             gameMode={gameMode}
             multimon={multimon}
+            baseScore={dojo[multimon.id]?.xp ?? 0}
+            questions={bonusFacts ? bonusQuestions(bonusFacts) : null}
+            tag={bonusFacts ? `Niveau bonus · évolution x${BONUS_MULTIPLIER}` : undefined}
             effects={effectsLayer}
             onGameEnd={handleGameEnd}
           />
@@ -195,11 +261,14 @@ export function App() {
               setPlayerName(name);
               savePlayerName(name);
             }}
-            onMenu={() => setScreen('mode-select')}
-            onReplay={() => play('game')}
+            bonus={bonusFacts !== null}
+            team={dojoStatuses()}
+            onMenu={() => setScreen('solo-hub')}
+            onReplay={(m) => startDojoGame(null, m ?? multimon)}
+            onBonus={(facts) => startDojoGame(facts)}
             onTrain={(table) => {
               setTables(new Set([table]));
-              play('game');
+              startDojoGame(null);
             }}
           />
         )}

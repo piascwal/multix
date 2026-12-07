@@ -11,7 +11,8 @@ beforeEach(() => localStorage.clear());
 describe('analyse de la partie', () => {
   it('repère la table aux erreurs et le calcul confondu avec un voisin', () => {
     const review = analyzeAnswers([ok(2, 3), ok(2, 5), ok(2, 7), ko(7, 8, 48), ok(7, 3), ko(7, 6, 40), ok(5, 4), ok(5, 6), ok(5, 9)]);
-    expect(review.weak[0]).toMatchObject({ table: 7, reason: 'errors', errors: 2, attempts: 3 });
+    // 2 × 7 compte aussi pour la table de 7 : c'est le même calcul que 7 × 2
+    expect(review.weak[0]).toMatchObject({ table: 7, reason: 'errors', errors: 2, attempts: 4 });
     expect(review.missed[0]).toMatchObject({ a: 7, b: 8, result: 56, confusedWith: { value: 48, a: 6, b: 8 } });
     expect(review.missed[1]?.confusedWith).toBeNull();
     expect(review.strengths).toEqual([2, 5]);
@@ -28,9 +29,10 @@ describe('analyse de la partie', () => {
 
   it('classe les erreurs avant les hésitations', () => {
     const review = analyzeAnswers([ok(2, 2, 300), ok(2, 3, 300), ok(8, 2, 3100), ok(8, 3, 3100), ko(7, 9, 56), ko(7, 8, 49), ok(12, 2), ko(12, 7, 77), ok(12, 3)]);
-    expect(review.weak.map((w) => w.table)).toEqual([7, 12, 8]);
+    // 7 × 8 raté compte aussi pour la table de 8, et 12 × 7 pour la table de 7
+    expect(review.weak.map((w) => w.table)).toEqual([7, 8, 12]);
     expect(tableToTrain(review, [])).toBe(7);
-    expect(reviewLines(review, [])[0]?.text).toBe('Table de 7 : 2 erreurs sur 2. C’est la table à réviser en premier.');
+    expect(reviewLines(review, [])[0]?.text).toBe('Table de 7 : 3 erreurs sur 3. C’est la table à réviser en premier.');
   });
 
   it('signale une baisse de précision en fin de partie', () => {
@@ -54,6 +56,20 @@ describe('analyse de la partie', () => {
 
   it('formate les secondes à la française', () => {
     expect(seconds(4250)).toBe('4,3 s');
+  });
+});
+
+describe('raisonnement par calcul', () => {
+  it('regroupe 3 × 7 et 7 × 3 en un seul calcul raté', () => {
+    const review = analyzeAnswers([ko(3, 7, 24), ko(7, 3, 20), ok(3, 2), ok(7, 2)]);
+    expect(review.missed).toHaveLength(1);
+    expect(review.missed[0]).toMatchObject({ misses: 2, result: 21 });
+  });
+
+  it('ne compte pas un facteur pour une table qui n’est pas jouée', () => {
+    const tables = analyzeAnswers([ok(7, 3), ok(7, 4)]).tables;
+    expect(tables.map((t) => t.table)).toEqual([7]);
+    expect(tables[0]?.results).toEqual([true, true]);
   });
 });
 

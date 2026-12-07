@@ -9,8 +9,12 @@ interface RevealOverlayProps {
   multimon: MultimonInfo;
   reached: number;
   previousBest: number;
+  /** Évolution de départ (0 : il repart de sa forme bébé). */
+  from?: number;
   /** Points avant l'évolution suivante (null : forme ultime). */
   left: number | null;
+  /** Phrase de fin à la place de « prochaine évolution dans… » (aventure). */
+  endText?: string;
   onFinalForm?: (() => void) | undefined;
   onClose: () => void;
 }
@@ -28,8 +32,8 @@ type Phase = 'intro' | 'charge' | 'burst' | 'done';
  * de particules de son type, et sa nouvelle forme apparaît en grand avec son nom. Le joueur ne sait pas où ça
  * s'arrêtera.
  */
-export function RevealOverlay({ multimon, reached, previousBest, left, onFinalForm, onClose }: RevealOverlayProps) {
-  const [stage, setStage] = useState(0);
+export function RevealOverlay({ multimon, reached, previousBest, from = 0, left, endText, onFinalForm, onClose }: RevealOverlayProps) {
+  const [stage, setStage] = useState(from);
   const [phase, setPhase] = useState<Phase>('intro');
   const centerRef = useRef<HTMLDivElement>(null);
   const kind = fxKindOf(multimon.id);
@@ -102,13 +106,13 @@ export function RevealOverlay({ multimon, reached, previousBest, left, onFinalFo
 
       <div class="mm-ov-stage" ref={centerRef}>
         {phase === 'charge' && <div class="mm-ov-charge" />}
-        <div key={`a${stage}`} class={`mm-ov-avatar${phase === 'charge' ? ' charging' : stage > 0 ? ' born' : ''}`}>
+        <div key={`a${stage}`} class={`mm-ov-avatar${phase === 'charge' ? ' charging' : stage > from ? ' born' : ''}`}>
           <MultimonAvatar multimon={multimon} stage={stage} />
         </div>
       </div>
 
-      <div key={`n${stage}`} class={`mm-ov-name${stage > 0 ? ' slam' : ''}`}>
-        {stage === 0 ? `Ton ${multimon.name}…` : multimon.stages[stage]}
+      <div key={`n${stage}`} class={`mm-ov-name${stage > from ? ' slam' : ''}`}>
+        {stage === from ? `Ton ${multimon.stages[stage]}…` : multimon.stages[stage]}
         {isNew && <span class="mm-new">NOUVEAU</span>}
       </div>
 
@@ -120,7 +124,7 @@ export function RevealOverlay({ multimon, reached, previousBest, left, onFinalFo
 
       {phase === 'done' ? (
         <div class="mm-ov-end">
-          <p>{left === null ? 'Forme ultime atteinte ! Tu es une légende !' : `Prochaine évolution dans ${left} pts…`}</p>
+          <p>{endText ?? (left === null ? 'Forme ultime atteinte ! Tu es une légende !' : `Prochaine évolution dans ${left} pts…`)}</p>
           <button type="button" class="btn-start" onClick={onClose}>
             Continuer
           </button>

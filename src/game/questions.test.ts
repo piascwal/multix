@@ -57,3 +57,14 @@ describe('generateDistractors', () => {
     }
   });
 });
+
+describe('niveau bonus : calculs imposés', () => {
+  it('ne pose que les calculs donnés', () => {
+    const supplier = new QuestionSupplier([], Math.random, [
+      { table: 3, multiplier: 7 },
+      { table: 7, multiplier: 3 },
+    ]);
+    const asked = new Set(Array.from({ length: 10 }, () => supplier.next()).map((q) => `${q.table}x${q.multiplier}`));
+    expect([...asked].sort()).toEqual(['3x7', '7x3']);
+  });
+});

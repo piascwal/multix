@@ -2,7 +2,8 @@ import type { IconName } from '../components/Icon';
 import type { AnswerMode, GameMode } from './types';
 
 /**
- * Étapes du menu de départ Solo, affichées une par page (pensé mobile).
+ * Étapes du menu de départ du Dojo, affichées une par page (pensé mobile). Le multimon se choisit en
+ * premier : c'est lui qu'on vient entraîner.
  *
  * Pour ajouter une étape :
  *  1. ajouter son identifiant à `SetupStepId` et une entrée dans `SETUP_STEPS`
@@ -23,10 +24,10 @@ export interface SetupStep {
 }
 
 export const SETUP_STEPS: readonly SetupStep[] = [
+  { id: 'multimon', icon: 'paw-print', short: 'Multimon', title: 'Qui entraînes-tu ?' },
   { id: 'tables', icon: 'squares-four', short: 'Tables', title: 'Choisis tes tables' },
   { id: 'answer', icon: 'keyboard', short: 'Réponse', title: 'Comment veux-tu répondre ?' },
   { id: 'mode', icon: 'timer', short: 'Défi', title: 'Choisis ton défi' },
-  { id: 'multimon', icon: 'paw-print', short: 'Multimon', title: 'Choisis ton multimon' },
   { id: 'recap', icon: 'rocket-launch', short: 'Go', title: 'Prêt ?' },
 ];
 

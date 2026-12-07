@@ -7,11 +7,19 @@ import { LeaderboardTable } from './LeaderboardTable';
 import { ReviewPanel } from './ReviewPanel';
 import { EvolutionReveal } from './multimon/EvolutionReveal';
 import type { MultimonInfo } from '../game/multimon/roster';
+import type { DojoStatus } from '../game/multimon/dojo';
+import type { Fact } from '../game/facts';
+import { TeamRow } from './solo/TeamRow';
 
 /** Évolution du multimon pendant la partie, révélée en fin de partie. */
 export interface GameEvolution {
   multimon: MultimonInfo;
+  /** Évolution au début de la partie (le dojo garde les évolutions d'une partie à l'autre). */
+  from: number;
   reached: number;
+  /** Points d'évolution après la partie, et gagnés pendant. */
+  points: number;
+  gained: number;
   previousBest: number;
 }
 
@@ -21,8 +29,15 @@ interface ResultsProps {
   defaultPlayerName: string;
   onLaunchConfetti: () => void;
   onSaveName: (name: string) => void;
+  /** Partie jouée en niveau bonus : pas de classement. */
+  bonus?: boolean;
+  /** Forme de chaque multimon du dojo, pour rejouer avec un autre. */
+  team?: Record<string, DojoStatus>;
   onMenu: () => void;
-  onReplay: () => void;
+  /** Rejoue (avec un autre multimon si on en choisit un). */
+  onReplay: (multimon?: MultimonInfo) => void;
+  /** Niveau bonus sur les calculs à travailler, proposé par le bilan. */
+  onBonus: (facts: Fact[]) => void;
   /** Rejoue sur une seule table, proposée par le bilan. */
   onTrain: (table: number) => void;
 }
@@ -40,13 +55,14 @@ const DEFAULT_NAME = 'Joueur';
  * Fin de partie : le score est ajouté tout de suite au classement sous le dernier pseudo (ou « Joueur »).
  * Sa ligne clignote et porte un crayon pour mettre le nom de celui qui vient de jouer.
  */
-export function Results({ result, evolution = null, defaultPlayerName, onLaunchConfetti, onSaveName, onMenu, onReplay, onTrain }: ResultsProps) {
+export function Results(props: ResultsProps) {
+  const { result, evolution = null, defaultPlayerName, onLaunchConfetti, onSaveName, onMenu, onReplay, onBonus, onTrain, bonus = false } = props;
   const [saved, setSaved] = useState<Saved | null>(null);
   const savedFor = useRef<GameResult | null>(null);
 
   useEffect(() => {
     if (result.isNewRecord) onLaunchConfetti();
-    if (savedFor.current === result) return;
+    if (savedFor.current === result || bonus) return;
     savedFor.current = result;
     const key = getLeaderboardKey(result.gameMode, result.boardScope);
     const name = defaultPlayerName.trim() || DEFAULT_NAME;
@@ -69,7 +85,7 @@ export function Results({ result, evolution = null, defaultPlayerName, onLaunchC
     <section class="screen active results">
       <div class="result-header">
         <h2>
-          <Icon name="flag-checkered" /> Partie terminée !
+          <Icon name="flag-checkered" /> {bonus ? 'Niveau bonus terminé !' : 'Partie terminée !'}
         </h2>
         <div class="final-score">{result.score}</div>
         <div class="result-stats">
@@ -93,14 +109,16 @@ export function Results({ result, evolution = null, defaultPlayerName, onLaunchC
       {evolution && (
         <EvolutionReveal
           multimon={evolution.multimon}
-          score={result.score}
+          score={evolution.points}
+          from={evolution.from}
+          gained={evolution.gained}
           reached={evolution.reached}
           previousBest={evolution.previousBest}
           onFinalForm={onLaunchConfetti}
         />
       )}
 
-      <ReviewPanel answers={result.answers} onTrain={onTrain} />
+      <ReviewPanel answers={result.answers} onTrain={onTrain} onBonus={onBonus} />
 
       {result.badges.length > 0 && (
         <div class="panel">
@@ -117,11 +135,13 @@ export function Results({ result, evolution = null, defaultPlayerName, onLaunchC
         </div>
       )}
 
+      {props.team && evolution && <TeamRow team={props.team} current={evolution.multimon.id} onPick={onReplay} />}
+
       <div class="result-actions">
         <button type="button" class="btn-secondary btn-icon-text" onClick={onMenu}>
           <Icon name="house" /> Menu
         </button>
-        <button type="button" class="btn-primary btn-icon-text" onClick={onReplay}>
+        <button type="button" class="btn-primary btn-icon-text" onClick={() => onReplay()}>
           <Icon name="arrow-clockwise" /> Rejouer
         </button>
       </div>

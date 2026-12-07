@@ -50,6 +50,14 @@ import minus from '@phosphor-icons/core/assets/duotone/minus-duotone.svg?raw';
 import plus from '@phosphor-icons/core/assets/duotone/plus-duotone.svg?raw';
 import play from '@phosphor-icons/core/assets/duotone/play-duotone.svg?raw';
 import usersThree from '@phosphor-icons/core/assets/duotone/users-three-duotone.svg?raw';
+import mapTrifold from '@phosphor-icons/core/assets/duotone/map-trifold-duotone.svg?raw';
+import gearSix from '@phosphor-icons/core/assets/duotone/gear-six-duotone.svg?raw';
+import lockSimple from '@phosphor-icons/core/assets/duotone/lock-simple-duotone.svg?raw';
+import castleTurret from '@phosphor-icons/core/assets/duotone/castle-turret-duotone.svg?raw';
+import personSimpleHike from '@phosphor-icons/core/assets/duotone/person-simple-hike-duotone.svg?raw';
+import heart from '@phosphor-icons/core/assets/duotone/heart-duotone.svg?raw';
+import footprints from '@phosphor-icons/core/assets/duotone/footprints-duotone.svg?raw';
+import starFill from '@phosphor-icons/core/assets/fill/star-fill.svg?raw';
 import x from '@phosphor-icons/core/assets/duotone/x-duotone.svg?raw';
 
 const ICONS = {
@@ -103,6 +111,14 @@ const ICONS = {
   'plus': plus,
   'play': play,
   'users-three': usersThree,
+  'map-trifold': mapTrifold,
+  'gear-six': gearSix,
+  'lock-simple': lockSimple,
+  'castle-turret': castleTurret,
+  'person-simple-hike': personSimpleHike,
+  'heart': heart,
+  'footprints': footprints,
+  'star-fill': starFill,
   'x': x,
 } as const;
 

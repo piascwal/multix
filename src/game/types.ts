@@ -53,4 +53,6 @@ export interface GameResult {
   boardScope: LeaderboardScope;
   /** Chaque réponse de la partie, dans l'ordre (pour le bilan). */
   answers: AnswerRecord[];
+  /** Niveau d'aventure : objectif atteint avant la fin du compteur. */
+  goalReached?: boolean | undefined;
 }

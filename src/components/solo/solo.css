@@ -1,0 +1,100 @@
+/* ============================================================
+   SOLO : choix Aventure / Dojo, réglages, forme des multimon, régression
+   ============================================================ */
+.solo-hub.active{display:flex; flex-direction:column; gap:14px;}
+.solo-hub-title{margin-bottom:4px;}
+.hub-card{position:relative; overflow:hidden; gap:6px;}
+.hub-adventure{border-color:rgba(57,255,20,.4);}
+.hub-adventure .mode-card-icon{color:var(--green); filter:drop-shadow(0 0 10px rgba(57,255,20,.6));}
+.hub-adventure-bg{
+  position:absolute; inset:0; z-index:-1; opacity:.35;
+  background:
+    radial-gradient(circle at 15% 85%, #7bd94a 0 8%, transparent 9%),
+    radial-gradient(circle at 80% 70%, #2ea8ff 0 7%, transparent 8%),
+    radial-gradient(circle at 60% 25%, #ff6a2b 0 6%, transparent 7%),
+    radial-gradient(circle at 25% 30%, #8b5cf6 0 5%, transparent 6%);
+  animation:hubDrift 9s ease-in-out infinite alternate;
+}
+@keyframes hubDrift{to{transform:translate(-6px,4px) scale(1.06);}}
+.hub-sub{font-size:14px; opacity:.85;}
+.hub-stars{font-size:13px; color:var(--gold); font-weight:800;}
+.hub-dojo{border-color:rgba(255,157,46,.4);}
+.hub-dojo .mode-card-icon{color:var(--orange); filter:drop-shadow(0 0 10px rgba(255,157,46,.6));}
+.hub-team, .team-row-list{display:flex; justify-content:center; gap:6px; flex-wrap:wrap;}
+.hub-mm{
+  position:relative; width:46px; height:46px; padding:3px; border-radius:50%;
+  background:rgba(255,255,255,.06); border:2px solid var(--green);
+}
+.team-row-list .hub-mm{width:52px; height:52px;}
+.hub-mm.mood-tired{border-color:var(--orange);}
+.hub-mm.mood-fading{border-color:var(--red); animation:moodAlarm 1s ease-in-out infinite;}
+@keyframes moodAlarm{50%{box-shadow:0 0 12px var(--red); transform:scale(1.06);}}
+.hub-actions{display:flex; gap:10px;}
+.team-row .section-label{margin-bottom:8px;}
+
+/* ---------- Réglages (feuille par-dessus l'écran) ---------- */
+.sheet-backdrop{
+  position:fixed; inset:0; z-index:60; display:flex; align-items:flex-end; justify-content:center;
+  background:rgba(3,3,12,.7); animation:fadeIn .2s ease;
+}
+.sheet{width:min(100%, 520px); margin:0; border-radius:22px 22px 0 0; padding-bottom:max(20px, env(safe-area-inset-bottom)); animation:sheetUp .3s cubic-bezier(.2,1.2,.4,1);}
+@keyframes sheetUp{from{transform:translateY(100%);}}
+.sheet-label{font-size:13px; opacity:.8; margin:12px 0 6px;}
+.chip-row{display:flex; gap:6px; flex-wrap:wrap;}
+.chip{
+  min-width:48px; padding:9px 12px; border-radius:12px; font-weight:800; font-size:15px; color:var(--text);
+  background:rgba(255,255,255,.06); border:2px solid rgba(255,255,255,.15);
+}
+.chip.active{background:var(--cyan); color:#0a0a1a; border-color:var(--cyan);}
+.sheet-note{font-size:13px; opacity:.75; margin:14px 0;}
+
+/* ---------- Forme des multimon dans le choix du dojo ---------- */
+.mm-energy{width:80%; height:5px; border-radius:4px; background:rgba(255,255,255,.1); overflow:hidden; margin-top:2px;}
+.mm-energy span{display:block; height:100%; background:var(--green); transition:width .4s;}
+.mood-tired .mm-energy span{background:var(--orange);}
+.mood-fading .mm-energy span{background:var(--red);}
+.mm-mood{font-size:11px; font-weight:700; color:var(--green);}
+.mm-card.mood-tired .mm-mood{color:var(--orange);}
+.mm-card.mood-fading .mm-mood{color:var(--red); animation:mmPulse .9s infinite;}
+.mm-card .mm-card-name{font-size:13px; text-align:center; line-height:1.1;}
+.mm-gain{font-size:12px; font-weight:800; color:var(--gold);}
+
+/* ---------- Régression ---------- */
+.regress-ov{
+  position:fixed; inset:0; z-index:100; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;
+  padding:max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); text-align:center;
+  animation:mmOvIn .4s ease-out;
+}
+.regress-bg{
+  position:absolute; inset:0; z-index:-1;
+  background:radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--mm-color) 25%, #1a1a2e) 0%, #05040e 65%);
+  filter:saturate(.5);
+}
+.regress-title{font-size:clamp(20px, 6vw, 28px); font-weight:900;}
+.regress-stage{position:relative; width:min(64vw, 40vh, 300px); aspect-ratio:1;}
+.regress-avatar{position:absolute; inset:0; filter:drop-shadow(0 0 16px var(--mm-color));}
+.regress-avatar .mm-avatar{animation:mmFloat 2.4s ease-in-out infinite;}
+.regress-avatar.shrink{animation:regressShrink .6s ease-out;}
+@keyframes regressShrink{
+  0%{transform:scale(1.25); filter:grayscale(1) brightness(.6) drop-shadow(0 0 0 transparent);}
+  30%{transform:scale(1.25) translateX(-5px);}
+  45%{transform:scale(1.2) translateX(5px);}
+  100%{transform:scale(1); filter:drop-shadow(0 0 16px var(--mm-color));}
+}
+/* gouttes d'énergie qui s'échappent pendant la régression */
+.regress-drip{
+  position:absolute; inset:10%; border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle at 30% 70%, var(--mm-color) 0 4%, transparent 5%), radial-gradient(circle at 70% 75%, var(--mm-accent) 0 3%, transparent 4%),
+    radial-gradient(circle at 50% 80%, var(--mm-color) 0 3%, transparent 4%);
+  animation:regressDrip .65s linear infinite;
+}
+@keyframes regressDrip{from{transform:translateY(0); opacity:1;} to{transform:translateY(40%); opacity:0;}}
+.regress-name{font-size:clamp(24px, 7vw, 36px); font-weight:900; color:var(--mm-accent); text-shadow:0 0 14px var(--mm-color);}
+.regress-name.done{animation:mmSlam .5s cubic-bezier(.2,1.6,.4,1);}
+.regress-lost{margin-left:10px; padding:2px 10px; border-radius:12px; background:var(--red); color:#fff; font-size:16px; vertical-align:middle; text-shadow:none;}
+.mm-pip.lost{background:rgba(255,59,92,.35); box-shadow:none;}
+.regress-actions{display:flex; flex-direction:column; gap:10px; width:min(100%, 380px); animation:fadeIn .4s ease;}
+
+@media (prefers-reduced-motion: reduce){
+  .regress-avatar.shrink, .regress-drip, .hub-mm.mood-fading{animation:none;}
+}

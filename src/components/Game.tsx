@@ -6,7 +6,7 @@ import { getLeaderboardKey, peekPreviousBest } from '../game/leaderboard';
 import { generateDistractors, QuestionSupplier } from '../game/questions';
 import { pick, shuffle } from '../game/random';
 import { comboMultiplier, computeAnswerPoints, timeAttackBonusMs } from '../game/scoring';
-import type { AnswerMode, DifficultyTier, GameMode, GameResult, LeaderboardScope, PerTableStats } from '../game/types';
+import type { AnswerMode, DifficultyTier, GameMode, GameResult, LeaderboardScope, PerTableStats, Question } from '../game/types';
 import type { AnswerRecord } from '../game/review';
 import { Keypad } from './Keypad';
 import { QcmAnswers } from './QcmAnswers';
@@ -75,11 +75,19 @@ interface GameProps {
   gameMode: GameMode;
   /** Compagnon de la partie (affiché en direct sur tablette). */
   multimon?: MultimonInfo | null;
+  /** Points d'évolution du compagnon avant la partie (dojo : il repart de là). */
+  baseScore?: number;
+  /** Calculs imposés (niveau bonus) à la place de « chaque table × 1 à 10 ». */
+  questions?: readonly Question[] | null;
+  /** Niveau d'aventure : bonnes réponses à donner avant la fin du compteur (Time Attack), et son départ. */
+  goal?: { correct: number; timeMs: number } | null;
+  /** Texte sous la question à la place de la difficulté de la table (niveau bonus). */
+  tag?: string | undefined;
   effects: GameEffects;
   onGameEnd: (result: GameResult) => void;
 }
 
-export function Game({ tables, answerMode, gameMode, multimon = null, effects, onGameEnd }: GameProps) {
+export function Game({ tables, answerMode, gameMode, multimon = null, baseScore = 0, questions = null, goal = null, tag, effects, onGameEnd }: GameProps) {
   const timerValueRef = useRef<HTMLDivElement>(null);
   const timerBarFillRef = useRef<HTMLDivElement>(null);
 
@@ -91,6 +99,7 @@ export function Game({ tables, answerMode, gameMode, multimon = null, effects, o
 
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
   const [comboTag, setComboTag] = useState<{ mult: number; key: number }>({ mult: 0, key: 0 });
   const [onFire, setOnFire] = useState(false);
   const [hyperspace, setHyperspace] = useState(false);
@@ -104,7 +113,7 @@ export function Game({ tables, answerMode, gameMode, multimon = null, effects, o
 
   function makeEngine(): Engine {
     return {
-      supplier: new QuestionSupplier(Array.from(tables)),
+      supplier: new QuestionSupplier(Array.from(tables), Math.random, questions),
       score: 0,
       combo: 0,
       maxCombo: 0,
@@ -114,8 +123,8 @@ export function Game({ tables, answerMode, gameMode, multimon = null, effects, o
       errors: 0,
       responseTimes: [],
       answers: [],
-      timeLeftMs: gameMode === 'classic' ? 60000 : 30000,
-      totalTimeMs: gameMode === 'classic' ? 60000 : 30000,
+      timeLeftMs: goal ? goal.timeMs : gameMode === 'classic' ? 60000 : 30000,
+      totalTimeMs: goal ? goal.timeMs : gameMode === 'classic' ? 60000 : 30000,
       rafId: null,
       lastTs: null,
       running: false,
@@ -158,7 +167,7 @@ export function Game({ tables, answerMode, gameMode, multimon = null, effects, o
     setQuestionKey((k) => k + 1);
 
     const diff = tableDifficultyInfo(q.table);
-    setDifficultyTag({ tier: diff.tier, text: `Table ${q.table} · ${diff.label} · points x${diff.mult}` });
+    setDifficultyTag({ tier: diff.tier, text: tag ?? `Table ${q.table} · ${diff.label} · points x${diff.mult}` });
     setQcmFeedback(null);
 
     if (answerMode === 'qcm') {
@@ -203,6 +212,7 @@ export function Game({ tables, answerMode, gameMode, multimon = null, effects, o
       gameMode,
       boardScope: engine.boardScope,
       answers: engine.answers,
+      goalReached: goal ? engine.questionsCorrect >= goal.correct : undefined,
     });
   }
 
@@ -291,11 +301,12 @@ export function Game({ tables, answerMode, gameMode, multimon = null, effects, o
 
     setScore(engine.score);
     setCombo(engine.combo);
+    setCorrectCount(engine.questionsCorrect);
 
     const delay = answerMode === 'qcm' ? 550 : 120;
     setTimeout(() => {
       if (engine.running) {
-        if (engine.timeLeftMs <= 0) endGame();
+        if (engine.timeLeftMs <= 0 || (goal && engine.questionsCorrect >= goal.correct)) endGame();
         else generateQuestion();
       }
     }, delay);
@@ -359,10 +370,19 @@ export function Game({ tables, answerMode, gameMode, multimon = null, effects, o
             {Math.ceil(getEngine().timeLeftMs / 1000)}
           </div>
         </div>
-        <div class="hud-box">
-          <div class="hud-label">Score</div>
-          <div class="hud-value">{score}</div>
-        </div>
+        {goal ? (
+          <div class="hud-box hud-goal">
+            <div class="hud-label">Objectif</div>
+            <div class="hud-value">
+              {correctCount}/{goal.correct}
+            </div>
+          </div>
+        ) : (
+          <div class="hud-box">
+            <div class="hud-label">Score</div>
+            <div class="hud-value">{score}</div>
+          </div>
+        )}
         <div class="hud-box" id="combo-box">
           <div class="hud-label">Combo</div>
           <div class="hud-value">{combo}</div>
@@ -375,12 +395,17 @@ export function Game({ tables, answerMode, gameMode, multimon = null, effects, o
       <div class="timer-bar-track">
         <div class="timer-bar-fill" ref={timerBarFillRef} />
       </div>
+      {goal && (
+        <div class="goal-track" aria-hidden="true">
+          <div class="goal-fill" style={{ width: `${Math.min(1, correctCount / goal.correct) * 100}%` }} />
+        </div>
+      )}
 
       <div class="panel question-box">
         <div key={questionKey} class="question-display pop">
           {questionText}
         </div>
-        <div class={`difficulty-tag diff-${difficultyTag.tier}`}>{difficultyTag.text}</div>
+        <div class={`difficulty-tag ${tag ? 'diff-bonus' : `diff-${difficultyTag.tier}`}`}>{difficultyTag.text}</div>
       </div>
 
       {answerMode === 'qcm' ? (
@@ -403,7 +428,7 @@ export function Game({ tables, answerMode, gameMode, multimon = null, effects, o
           </div>
         </div>
       )}
-      {multimon && <MultimonLive multimon={multimon} score={score} />}
+      {multimon && <MultimonLive multimon={multimon} score={baseScore + score} />}
     </section>
   );
 }
