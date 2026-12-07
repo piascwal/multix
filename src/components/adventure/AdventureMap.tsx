@@ -7,6 +7,7 @@ import { MultimonAvatar } from '../multimon/MultimonAvatar';
 import { MAP_HEIGHT, nodePosition, pathThrough, range, tokenSide, zoneBand } from './mapLayout';
 import { ZoneBanner } from './ZoneBanner';
 import { LifeScene, SCENES, sceneFor } from './LifeScene';
+import { Party } from './WorldArt';
 import './adventure.css';
 
 /** Retour sur la carte après un niveau gagné : ce qui doit s'animer. */
@@ -190,7 +191,7 @@ export function AdventureMap({ stars, answerMode, celebration, onAnswerModeChang
           style={{ left: `${pos.x}%`, top: `${pos.y}px`, '--mm-color': companionInfo?.color ?? 'var(--cyan)' }}
           aria-hidden="true"
         >
-          {companionInfo ? <MultimonAvatar multimon={companionInfo} stage={companion!.stage} /> : <Icon name="person-simple-hike" class="adv-hiker" />}
+          <Party class="adv-hiker" companion={companionInfo && <MultimonAvatar multimon={companionInfo} stage={companion!.stage} />} />
         </div>
       </div>
 

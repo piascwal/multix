@@ -10,6 +10,7 @@ import type { GameResult } from '../../game/types';
 import { Icon } from '../Icon';
 import { RevealOverlay } from '../multimon/RevealOverlay';
 import { RecruitOverlay } from './RecruitOverlay';
+import { Party } from './WorldArt';
 
 interface LevelOutcomeProps {
   level: Level;
@@ -79,11 +80,15 @@ export function LevelOutcome({ level, result, stars, firstWin, previousBest, onC
       )}
 
       <div class="outcome-hero" aria-hidden="true">
-        {heroInfo ? (
-          <MultimonAvatar multimon={heroInfo} stage={pending && level.step > 0 ? level.step - 1 : hero!.stage} hidden={pending && level.step === 0} />
-        ) : (
-          <Icon name="person-simple-hike" class="adv-hiker" />
-        )}
+        <Party
+          class="adv-hiker"
+          mood={won ? 'joy' : 'sad'}
+          companion={
+            heroInfo && (
+              <MultimonAvatar multimon={heroInfo} stage={pending && level.step > 0 ? level.step - 1 : hero!.stage} hidden={pending && level.step === 0} />
+            )
+          }
+        />
       </div>
 
       <div class="outcome-stats">
