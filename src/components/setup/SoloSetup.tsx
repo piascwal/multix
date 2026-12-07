@@ -8,6 +8,7 @@ import {
   stepIndex,
   type SetupStepId,
 } from '../../game/setupSteps';
+import type { DojoStatus } from '../../game/multimon/dojo';
 import type { MultimonInfo } from '../../game/multimon/roster';
 import type { AnswerMode, GameMode } from '../../game/types';
 import { Icon } from '../Icon';
@@ -37,6 +38,8 @@ interface SoloSetupProps {
   onGameModeChange: (mode: GameMode) => void;
   multimon: MultimonInfo;
   onMultimonChange: (multimon: MultimonInfo) => void;
+  /** Évolution actuelle et forme de chaque multimon du dojo. */
+  dojo: Record<string, DojoStatus>;
   onStart: () => void;
   onBack: () => void;
 }
@@ -104,16 +107,22 @@ export function SoloSetup(props: SoloSetupProps) {
       case 'mode':
         return <StepChoice options={GAME_MODE_OPTIONS} value={gameMode} onChange={props.onGameModeChange} />;
       case 'multimon':
-        return <MultimonSelect selected={multimon} onChange={props.onMultimonChange} />;
+        return <MultimonSelect selected={multimon} onChange={props.onMultimonChange} dojo={props.dojo} />;
       case 'recap':
         return (
           <StepRecap
             onEdit={(target) => goTo(target, 'back')}
             rows={[
+              {
+                step: 'multimon',
+                icon: multimon.icon,
+                label: 'Multimon',
+                value: multimon.stages[props.dojo[multimon.id]?.stage ?? 0]!,
+                color: multimon.color,
+              },
               { step: 'tables', icon: 'squares-four', label: 'Tables', value: tablesLabel(tables) },
               choiceRow('answer', 'Réponse', ANSWER_MODE_OPTIONS, answerMode),
               choiceRow('mode', 'Défi', GAME_MODE_OPTIONS, gameMode),
-              { step: 'multimon', icon: multimon.icon, label: 'Multimon', value: multimon.name, color: multimon.color },
             ]}
           />
         );

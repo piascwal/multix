@@ -1,4 +1,5 @@
 import { useMemo } from 'preact/hooks';
+import { factsToTrain, type Fact } from '../game/facts';
 import { analyzeAnswers, type AnswerRecord } from '../game/review';
 import { lastingWeaknesses, pushGame } from '../game/reviewHistory';
 import { reviewLines, seconds, tableToTrain, type ReviewTone } from '../game/reviewText';
@@ -18,19 +19,24 @@ interface ReviewPanelProps {
   answers: readonly AnswerRecord[];
   /** Lance une partie sur cette seule table. */
   onTrain: (table: number) => void;
+  /** Lance un niveau bonus sur ces calculs. */
+  onBonus?: (facts: Fact[]) => void;
 }
 
-/** Bilan de fin de partie : ce qu'il faut travailler, les calculs à retenir, le détail par table. */
-export function ReviewPanel({ answers, onTrain }: ReviewPanelProps) {
+/**
+ * Bilan de fin de partie : ce qu'il faut travailler, les calculs à retenir, le détail par table, et un
+ * niveau bonus sur les calculs fragiles (3 × 7 et 7 × 3 comptent comme un seul calcul).
+ */
+export function ReviewPanel({ answers, onTrain, onBonus }: ReviewPanelProps) {
   // calculé une fois par partie : l'historique reçoit la partie à ce moment-là
-  const { review, lines, train } = useMemo(() => {
-    const lasting = lastingWeaknesses(pushGame(answers));
+  const { review, lines, train, facts } = useMemo(() => {
+    const previous = pushGame(answers);
+    const lasting = lastingWeaknesses(previous);
     const review = analyzeAnswers(answers);
-    return { review, lines: reviewLines(review, lasting), train: tableToTrain(review, lasting) };
+    return { review, lines: reviewLines(review, lasting), train: tableToTrain(review, lasting), facts: factsToTrain(answers, previous) };
   }, [answers]);
 
   if (!answers.length) return null;
-  const slowest = Math.max(...review.tables.map((t) => t.avgMs ?? 0), 1);
 
   return (
     <div class="panel review">
@@ -64,29 +70,53 @@ export function ReviewPanel({ answers, onTrain }: ReviewPanelProps) {
         </div>
       )}
 
+      {onBonus && facts.length > 0 ? (
+        <button type="button" class="review-bonus" onClick={() => onBonus(facts)}>
+          <span class="review-bonus-head">
+            <Icon name="lightning" /> Niveau bonus <span class="review-bonus-x">évolution x2</span>
+          </span>
+          <span class="review-bonus-facts">
+            {facts.map((f) => (
+              <span key={`${f.a}x${f.b}`}>
+                {f.a} × {f.b}
+              </span>
+            ))}
+          </span>
+        </button>
+      ) : (
+        train !== null && (
+          <button type="button" class="btn-secondary btn-icon-text review-train" onClick={() => onTrain(train)}>
+            <Icon name="barbell" /> Réviser la table de {train}
+          </button>
+        )
+      )}
+
       <details class="review-details">
         <summary>Détail par table</summary>
         <div class="review-grid">
+          <div class="review-row review-head">
+            <span class="review-table">Table</span>
+            <span>
+              Réponses <i class="dot ok" /> juste <i class="dot ko" /> faux
+            </span>
+            <span class="review-time">Temps moyen</span>
+          </div>
           {review.tables.map((t) => (
             <div key={t.table} class={`review-row${t.errors ? ' has-errors' : ''}`}>
               <span class="review-table">{t.table}</span>
-              <span class="review-bar">
-                <span style={{ width: `${((t.avgMs ?? 0) / slowest) * 100}%` }} />
+              <span class="review-dots" aria-label={`${t.attempts - t.errors} justes sur ${t.attempts}`}>
+                {t.results.map((ok, i) => (
+                  <i key={i} class={`dot ${ok ? 'ok' : 'ko'}`} />
+                ))}
+                <b class="review-score">
+                  {t.attempts - t.errors}/{t.attempts}
+                </b>
               </span>
               <span class="review-time">{t.avgMs === null ? '–' : seconds(t.avgMs)}</span>
-              <span class="review-score">
-                {t.attempts - t.errors}/{t.attempts}
-              </span>
             </div>
           ))}
         </div>
       </details>
-
-      {train !== null && (
-        <button type="button" class="btn-secondary btn-icon-text review-train" onClick={() => onTrain(train)}>
-          <Icon name="barbell" /> Réviser la table de {train}
-        </button>
-      )}
     </div>
   );
 }

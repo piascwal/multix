@@ -57,10 +57,31 @@ tourner la partie (`ArenaEngine`) et diffuse les jauges de tous. En partie, tous
 sont en haut, au même niveau, le sien marqué « Toi » ; l'issue de chaque manche s'affiche en grand sur
 notre panneau : vert si on gagne, rouge avec le nom du gagnant sinon.
 
+## Solo : Aventure et Dojo
+
+Le bouton **Solo** de l'accueil ouvre deux modes :
+
+- **Aventure** (`src/game/adventure/`, `src/components/adventure/`) : une carte de 30 niveaux en 6 zones
+  (Prairie, Lagon, Volcan, Pics Orageux, Glacier, Nébuleuse). Un niveau se gagne en donnant assez de bonnes
+  réponses avant la fin du chrono (Time Attack) ; l'objectif monte et le temps de départ baisse de zone en
+  zone, les tables vont des plus faciles (2, 5, 10) à toutes mélangées. 1 à 3 étoiles selon les erreurs. On
+  part seul : le premier niveau d'une zone fait rencontrer son multimon (silhouette, puis révélation), qui
+  rejoint l'équipe et évolue à chaque niveau gagné de sa zone (formes 1, 4, 7, 10, puis la forme ultime au
+  boss). Au retour sur la carte, les étoiles tombent, le chemin se trace, le compagnon marche jusqu'au
+  niveau suivant, et l'entrée dans une zone s'annonce en grand.
+- **Dojo** : le solo libre (tables, réponse, défi au choix), où l'on choisit d'abord le multimon à
+  entraîner. Il **garde ses points d'évolution** d'une partie à l'autre (`src/game/multimon/dojo.ts`). Chaque
+  jour entier sans jouer avec lui, il perd la même part de ses points, et redevient bébé au bout d'une
+  semaine (durée réglable dans Solo > Réglages : 3 à 14 jours, ou jamais). À l'arrivée au dojo, une
+  animation montre ceux qui ont régressé. Chaque carte montre la forme du multimon (en
+  forme, « joue vite », « il régresse »), et la fin de partie propose de rejouer avec un autre. En combat,
+  un multimon entre avec l'évolution qu'il a aujourd'hui au dojo.
+
 ## Bilan de fin de partie
 
-Après chaque partie solo (Classique ou Time Attack), le panneau **Ton bilan** analyse chaque réponse
-(`src/game/review.ts`, `reviewText.ts`) :
+Après chaque partie du dojo, le panneau **Ton bilan** analyse chaque réponse
+(`src/game/review.ts`, `reviewText.ts`, `facts.ts`). Il raisonne par **calcul** : 3 × 7 et 7 × 3 sont le
+même calcul, qui compte pour la table de 3 et pour celle de 7 dès que les deux sont jouées.
 
 - **erreurs par table** : une table est à réviser dès 2 erreurs, ou 1 erreur sur 3 questions ou moins ;
 - **hésitations** : une table juste mais lente (au moins 1,5 fois le temps moyen du joueur et 2,5 s),
@@ -69,17 +90,19 @@ Après chaque partie solo (Classique ou Time Attack), le panneau **Ton bilan** a
 - **baisse en fin de partie** (précision qui chute d'au moins 25 points entre les deux moitiés) ;
 - **tables qui restent fragiles** d'une partie à l'autre (10 dernières parties gardées sur l'appareil,
   `reviewHistory.ts`) ;
-- **points forts**, ou « rien à retravailler » quand tout est bon, et le détail par table (temps moyen,
-  réussite). Un bouton lance une partie sur la table à réviser en premier.
+- **points forts**, ou « rien à retravailler » quand tout est bon ;
+- **niveau bonus** : jusqu'à 6 calculs fragiles (erreurs de la partie, hésitations, calculs ratés plusieurs
+  fois sur les parties précédentes), posés dans les deux sens ; les points d'évolution y comptent double, et
+  il n'entre pas au classement ;
+- **détail par table** : une pastille par réponse (verte juste, rouge fausse), puis le temps moyen.
 
 ## Multimon
 
-Avant une partie solo, le joueur choisit son **multimon**, une créature compagnon (6 types : feu, eau,
-plante, foudre, glace, cosmos) qui évolue tous les 500 points, du bébé tout mignon à sa forme ultime
-(12 évolutions, `src/game/multimon/`).
+Six créatures compagnons (feu, eau, plante, foudre, glace, cosmos), 12 évolutions chacune, une tous les
+500 points (`src/game/multimon/`).
 
-- **Téléphone** : rien pendant la partie, pour ne pas couper le rythme. À la fin, le multimon repart de sa
-  forme bébé et évolue une forme après l'autre jusqu'à celle atteinte (on ne sait pas où ça s'arrête).
+- **Téléphone** : rien pendant la partie, pour ne pas couper le rythme. À la fin, le multimon repart de la
+  forme qu'il avait au début et évolue une forme après l'autre jusqu'à celle atteinte.
 - **Tablette** (écran de 760 px ou plus) : le multimon est à côté des questions et évolue en direct, sans
   pause ; la révélation de fin de partie reprend le tout.
 - Les évolutions découvertes restent sur l'appareil : le choix du multimon montre les formes déjà vues et

@@ -26,23 +26,29 @@ export class QuestionSupplier {
   private lastKey: string | null = null;
   private readonly rng: Rng;
 
+  /** `questions` : liste fixe de calculs (niveau bonus) à la place de « chaque table × 1 à 10 ». */
   constructor(
     private tables: readonly number[],
-    rng: Rng = Math.random
+    rng: Rng = Math.random,
+    private readonly questions: readonly Question[] | null = null
   ) {
     this.rng = rng;
-    this.pool = buildQuestionPool(tables, rng);
+    this.pool = this.build();
+  }
+
+  private build(): Question[] {
+    return this.questions?.length ? shuffle([...this.questions], this.rng) : buildQuestionPool(this.tables, this.rng);
   }
 
   reset(tables: readonly number[]): void {
     this.tables = tables;
-    this.pool = buildQuestionPool(tables, this.rng);
+    this.pool = this.build();
     this.lastKey = null;
   }
 
   next(): Question {
     if (this.pool.length === 0) {
-      this.pool = buildQuestionPool(this.tables, this.rng);
+      this.pool = this.build();
       if (this.lastKey && this.pool.length > 1) {
         const top = this.pool[this.pool.length - 1]!;
         if (questionKey(top) === this.lastKey) {

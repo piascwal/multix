@@ -1,11 +1,12 @@
-import { bestStage, loadCollection } from '../../game/multimon/collection';
+import { dojoStatus, loadDecaySettings, loadDojo } from '../../game/multimon/dojo';
 import { MULTIMONS, type MultimonInfo } from '../../game/multimon/roster';
 import { Icon } from '../Icon';
 import { MultimonAvatar } from '../multimon/MultimonAvatar';
 
-/** Évolution avec laquelle un multimon entre en combat : la plus haute découverte sur cet appareil. */
+/** Évolution avec laquelle un multimon entre en combat : celle qu'il a aujourd'hui au dojo. */
 export function fightingStage(id: string): number {
-  return Math.max(0, bestStage(loadCollection(), id));
+  const now = Date.now();
+  return dojoStatus(loadDojo(now), id, now, loadDecaySettings()).stage;
 }
 
 interface MultimonPickRowProps {

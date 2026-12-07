@@ -17,6 +17,8 @@ export interface TableStats {
   errors: number;
   /** Temps moyen des bonnes réponses (ms), null s'il n'y en a pas. */
   avgMs: number | null;
+  /** Chaque réponse de cette table, dans l'ordre : juste ou fausse. */
+  results: boolean[];
 }
 
 export interface MissedFact {
@@ -56,15 +58,25 @@ const SLOW_MIN_MS = 2500;
 const average = (values: number[]) => (values.length ? values.reduce((s, v) => s + v, 0) / values.length : null);
 const pct = (ok: number, total: number) => (total ? Math.round((ok / total) * 100) : 0);
 
+/**
+ * Statistiques par table, en raisonnant par calcul : 3 × 7 et 7 × 3 sont le même calcul, qui compte pour la
+ * table de 3 et pour celle de 7 dès que les deux sont jouées dans la partie.
+ */
 export function tableStats(answers: readonly AnswerRecord[]): TableStats[] {
+  const played = new Set(answers.map((a) => a.table));
   const byTable = new Map<number, AnswerRecord[]>();
-  for (const a of answers) byTable.set(a.table, [...(byTable.get(a.table) ?? []), a]);
+  for (const a of answers) {
+    for (const t of new Set([a.table, a.multiplier])) {
+      if (played.has(t)) byTable.set(t, [...(byTable.get(t) ?? []), a]);
+    }
+  }
   return [...byTable.entries()]
     .map(([table, list]) => ({
       table,
       attempts: list.length,
       errors: list.filter((a) => !a.correct).length,
       avgMs: average(list.filter((a) => a.correct).map((a) => a.timeMs)),
+      results: list.map((a) => a.correct),
     }))
     .sort((x, y) => x.table - y.table);
 }
@@ -85,7 +97,8 @@ function missedFacts(answers: readonly AnswerRecord[]): MissedFact[] {
   const facts = new Map<string, MissedFact>();
   for (const ans of answers) {
     if (ans.correct) continue;
-    const key = `${ans.table}x${ans.multiplier}`;
+    const [a, b] = ans.table <= ans.multiplier ? [ans.table, ans.multiplier] : [ans.multiplier, ans.table];
+    const key = `${a}x${b}`;
     const fact = facts.get(key) ?? { a: ans.table, b: ans.multiplier, result: ans.table * ans.multiplier, misses: 0, confusedWith: null };
     fact.misses++;
     if (ans.given !== null && !fact.confusedWith) fact.confusedWith = neighbourFact(ans.table, ans.multiplier, ans.given);
