@@ -3,6 +3,7 @@ import { commitScoreToLeaderboard, getLeaderboardKey, loadLeaderboard, renameLea
 import type { GameResult, LeaderboardEntry } from '../game/types';
 import { BadgesGrid } from './BadgesGrid';
 import { Icon } from './Icon';
+import { chestImage } from '../game/adventure/worldImages';
 import { LeaderboardTable } from './LeaderboardTable';
 import { ReviewPanel } from './ReviewPanel';
 import { EvolutionReveal } from './multimon/EvolutionReveal';
@@ -87,6 +88,7 @@ export function Results(props: ResultsProps) {
         <h2>
           <Icon name="flag-checkered" /> {bonus ? 'Niveau bonus terminé !' : 'Partie terminée !'}
         </h2>
+        {bonus && chestImage('open') && <img class="result-chest" src={chestImage('open')} alt="" draggable={false} />}
         <div class="final-score">{result.score}</div>
         <div class="result-stats">
           <div class="result-stat">

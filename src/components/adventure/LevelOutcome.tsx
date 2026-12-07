@@ -10,7 +10,7 @@ import type { GameResult } from '../../game/types';
 import { Icon } from '../Icon';
 import { RevealOverlay } from '../multimon/RevealOverlay';
 import { RecruitOverlay } from './RecruitOverlay';
-import { Party } from './WorldArt';
+import { Guardian, Party, ZoneBadge } from './WorldArt';
 
 interface LevelOutcomeProps {
   level: Level;
@@ -79,7 +79,10 @@ export function LevelOutcome({ level, result, stars, firstWin, previousBest, onC
         </div>
       )}
 
+      {won && level.boss && <ZoneBadge zone={level.zone} won class="outcome-badge" />}
+
       <div class="outcome-hero" aria-hidden="true">
+        {won && level.boss && <Guardian zoneId={ZONES[level.zone]!.id} beaten class="outcome-guardian" />}
         <Party
           class="adv-hiker"
           mood={won ? 'joy' : 'sad'}

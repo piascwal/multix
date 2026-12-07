@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { LEVELS, ZONES, adventureStage, companionFor, currentLevel, totalStars } from '../../game/adventure/levels';
+import { LEVELS, ZONES, adventureStage, companionFor, currentLevel, totalStars, zoneCleared } from '../../game/adventure/levels';
 import { multimonById } from '../../game/multimon/roster';
 import type { AnswerMode } from '../../game/types';
 import { Icon } from '../Icon';
@@ -7,7 +7,7 @@ import { MultimonAvatar } from '../multimon/MultimonAvatar';
 import { MAP_HEIGHT, nodePosition, pathThrough, range, tokenSide, zoneBand } from './mapLayout';
 import { ZoneBanner } from './ZoneBanner';
 import { LifeScene, SCENES, sceneFor } from './LifeScene';
-import { Party } from './WorldArt';
+import { Party, ZoneBadge } from './WorldArt';
 import './adventure.css';
 
 /** Retour sur la carte après un niveau gagné : ce qui doit s'animer. */
@@ -134,6 +134,7 @@ export function AdventureMap({ stars, answerMode, celebration, onAnswerModeChang
                 <small>Zone {z + 1}</small>
                 {open ? zone.name : '???'}
               </div>
+              {zoneCleared(stars, z) && <ZoneBadge zone={z} won class="adv-zone-badge" />}
             </div>
           );
         })}

@@ -4,6 +4,7 @@ import { analyzeAnswers, type AnswerRecord } from '../game/review';
 import { lastingWeaknesses, pushGame } from '../game/reviewHistory';
 import { reviewLines, seconds, tableToTrain, type ReviewTone } from '../game/reviewText';
 import { Icon, type IconName } from './Icon';
+import { chestImage } from '../game/adventure/worldImages';
 import './ReviewPanel.css';
 
 const TONE_ICON: Record<ReviewTone, IconName> = {
@@ -75,6 +76,7 @@ export function ReviewPanel({ answers, onTrain, onBonus }: ReviewPanelProps) {
           <span class="review-bonus-head">
             <Icon name="lightning" /> Niveau bonus <span class="review-bonus-x">évolution x2</span>
           </span>
+          {chestImage('closed') && <img class="review-bonus-chest" src={chestImage('closed')} alt="" draggable={false} />}
           <span class="review-bonus-facts">
             {facts.map((f) => (
               <span key={`${f.a}x${f.b}`}>

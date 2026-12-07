@@ -127,3 +127,6 @@ export function companionFor(stars: readonly number[], level: Level): { multimon
 }
 
 export const totalStars = (stars: readonly number[]) => stars.reduce((s, n) => s + (n ?? 0), 0);
+
+/** La zone est terminée (son boss est vaincu) : son badge est gagné. */
+export const zoneCleared = (stars: readonly number[], zone: number) => (stars[(zone + 1) * LEVELS_PER_ZONE - 1] ?? 0) > 0;
