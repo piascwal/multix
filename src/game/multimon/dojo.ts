@@ -1,9 +1,9 @@
 // Dojo : les multimon gardent leurs points d'évolution d'une partie à l'autre (sur l'appareil). Pour donner
-// envie de revenir souvent, un multimon qu'on laisse au repos trop longtemps régresse : après un délai de
-// grâce, il perd des évolutions chaque jour jusqu'à redevenir un bébé. Le délai et la vitesse se règlent
-// dans l'application (DojoSettings). Logique pure, horloge passée en paramètre pour les tests.
+// envie de revenir souvent, un multimon qu'on laisse au repos régresse un peu chaque jour, jusqu'à redevenir
+// un bébé au bout d'une semaine sans jouer avec lui (durée réglable dans l'application). Logique pure,
+// horloge passée en paramètre pour les tests.
 import { loadCollection } from './collection';
-import { POINTS_PER_EVOLUTION, scoreForStage, stageForScore } from './evolution';
+import { scoreForStage, stageForScore } from './evolution';
 import { MULTIMONS } from './roster';
 
 const STORAGE_KEY = 'multifusion_dojo';
@@ -22,16 +22,16 @@ export interface DojoEntry {
 export type DojoState = Record<string, DojoEntry>;
 
 export interface DecaySettings {
-  /** Jours de repos sans aucune perte. */
-  graceDays: number;
-  /** Évolutions perdues par jour une fois le délai passé (0 : jamais). */
-  stagesPerDay: number;
+  /**
+   * Jours sans jouer avec lui pour qu'un multimon redevienne bébé, quelle que soit sa forme (0 : jamais).
+   * Chaque jour entier de repos lui retire la même part de ses points.
+   */
+  daysToBaby: number;
 }
 
-/** Réglage de départ : au moins une partie tous les 3 jours, puis une évolution perdue par jour. */
-export const DEFAULT_DECAY: DecaySettings = { graceDays: 3, stagesPerDay: 1 };
-export const GRACE_CHOICES = [1, 2, 3, 4, 5, 7] as const;
-export const RATE_CHOICES = [0, 0.5, 1, 2, 3] as const;
+/** Réglage de départ, choisi par Mathieu : une baisse chaque jour, retour au bébé en une semaine. */
+export const DEFAULT_DECAY: DecaySettings = { daysToBaby: 7 };
+export const DAYS_TO_BABY_CHOICES = [3, 5, 7, 10, 14, 0] as const;
 
 const STAGES = 12;
 
@@ -54,10 +54,7 @@ function write(key: string, value: unknown): void {
 
 export function loadDecaySettings(): DecaySettings {
   const saved = read<Partial<DecaySettings>>(SETTINGS_KEY) ?? {};
-  return {
-    graceDays: typeof saved.graceDays === 'number' ? saved.graceDays : DEFAULT_DECAY.graceDays,
-    stagesPerDay: typeof saved.stagesPerDay === 'number' ? saved.stagesPerDay : DEFAULT_DECAY.stagesPerDay,
-  };
+  return { daysToBaby: typeof saved.daysToBaby === 'number' ? saved.daysToBaby : DEFAULT_DECAY.daysToBaby };
 }
 
 export function saveDecaySettings(settings: DecaySettings): void {
@@ -83,11 +80,14 @@ export function loadDojo(now: number): DojoState {
 
 const entryOf = (state: DojoState, id: string, now: number): DojoEntry => state[id] ?? { xp: 0, last: now, seen: 0 };
 
-/** Points d'évolution aujourd'hui, une fois la régression appliquée. */
+/** Jours entiers passés depuis la dernière partie avec ce multimon. */
+const idleDaysOf = (entry: DojoEntry, now: number) => Math.max(0, Math.floor((now - entry.last) / DAY_MS));
+
+/** Points d'évolution aujourd'hui, une fois la régression appliquée (une baisse par jour entier). */
 export function decayedXp(entry: DojoEntry, now: number, settings: DecaySettings): number {
-  const idleDays = Math.max(0, (now - entry.last) / DAY_MS);
-  const lost = Math.max(0, idleDays - settings.graceDays) * settings.stagesPerDay * POINTS_PER_EVOLUTION;
-  return Math.max(0, Math.round(entry.xp - lost));
+  if (settings.daysToBaby <= 0) return entry.xp;
+  const left = Math.max(0, 1 - idleDaysOf(entry, now) / settings.daysToBaby);
+  return Math.round(entry.xp * left);
 }
 
 export type Mood = 'fit' | 'tired' | 'fading';
@@ -95,11 +95,11 @@ export type Mood = 'fit' | 'tired' | 'fading';
 export interface DojoStatus {
   xp: number;
   stage: number;
-  /** Jours de repos restants avant de régresser (0 : il régresse déjà). */
+  /** Jours avant de redevenir bébé sans jouer. */
   daysLeft: number;
-  /** En forme, fatigué (dernier jour avant de régresser), ou en train de régresser. */
+  /** En forme (joué aujourd'hui), commence à baisser, ou baisse nettement. */
   mood: Mood;
-  /** Énergie avant de régresser, de 1 (il vient de jouer) à 0 (il régresse). */
+  /** Part de sa forme gardée, de 1 (il vient de jouer) à 0 (redevenu bébé). */
   energy: number;
   /** Évolutions perdues depuis la dernière fois qu'on l'a vu. */
   lostSinceSeen: number;
@@ -110,17 +110,17 @@ export function dojoStatus(state: DojoState, id: string, now: number, settings: 
   const entry = entryOf(state, id, now);
   const xp = decayedXp(entry, now, settings);
   const stage = stageForScore(xp, STAGES);
-  const idleDays = (now - entry.last) / DAY_MS;
-  const left = settings.graceDays - idleDays;
+  const idle = idleDaysOf(entry, now);
+  const decays = settings.daysToBaby > 0;
+  const energy = decays ? Math.max(0, 1 - idle / settings.daysToBaby) : 1;
   let mood: Mood = 'fit';
-  if (settings.stagesPerDay > 0 && left <= 0) mood = xp > 0 ? 'fading' : 'tired';
-  else if (settings.stagesPerDay > 0 && left <= 1) mood = 'tired';
+  if (decays && idle >= 1) mood = energy > 2 / 3 ? 'tired' : 'fading';
   return {
     xp,
     stage,
-    daysLeft: Math.max(0, Math.ceil(left)),
+    daysLeft: decays ? Math.max(0, settings.daysToBaby - idle) : Infinity,
     mood,
-    energy: settings.stagesPerDay > 0 ? Math.max(0, Math.min(1, left / Math.max(settings.graceDays, 0.5))) : 1,
+    energy,
     lostSinceSeen: Math.max(0, entry.seen - stage),
     seen: entry.seen,
   };
@@ -160,7 +160,8 @@ export function recordDojoGame(id: string, score: number, now: number, settings:
 
 /** Phrase courte sur l'état d'un multimon, pour sa carte. */
 export function moodLabel(status: DojoStatus): string {
+  if (status.mood === 'fit') return 'En forme';
+  if (status.xp === 0) return 'Il t’attend';
   if (status.mood === 'fading') return 'Il régresse !';
-  if (status.mood === 'tired') return status.xp === 0 ? 'Il t’attend' : 'Joue vite !';
-  return 'En forme';
+  return 'Joue vite !';
 }

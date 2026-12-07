@@ -1,4 +1,4 @@
-import { GRACE_CHOICES, RATE_CHOICES, saveDecaySettings, type DecaySettings } from '../../game/multimon/dojo';
+import { DAYS_TO_BABY_CHOICES, saveDecaySettings, type DecaySettings } from '../../game/multimon/dojo';
 import { Icon } from '../Icon';
 
 interface DojoSettingsPanelProps {
@@ -7,15 +7,14 @@ interface DojoSettingsPanelProps {
   onClose: () => void;
 }
 
-const rateLabel = (n: number) => (n === 0 ? 'Jamais' : n === 0.5 ? '½' : String(n));
-
-/** Réglage de la régression du dojo (pour les parents) : délai sans perte, puis évolutions perdues par jour. */
+/** Réglage de la régression du dojo (pour les parents) : jours sans jouer pour redevenir bébé. */
 export function DojoSettingsPanel({ settings, onChange, onClose }: DojoSettingsPanelProps) {
   function update(next: DecaySettings): void {
     saveDecaySettings(next);
     onChange(next);
   }
 
+  const days = settings.daysToBaby;
   return (
     <div class="sheet-backdrop" onClick={onClose}>
       <div class="sheet panel" role="dialog" aria-label="Réglages du dojo" onClick={(e) => e.stopPropagation()}>
@@ -23,42 +22,26 @@ export function DojoSettingsPanel({ settings, onChange, onClose }: DojoSettingsP
           <Icon name="gear-six" /> Dojo : régression des multimon
         </div>
 
-        <div class="sheet-label">Repos sans perte</div>
+        <div class="sheet-label">Redevient bébé sans jouer après</div>
         <div class="chip-row" role="radiogroup">
-          {GRACE_CHOICES.map((d) => (
+          {DAYS_TO_BABY_CHOICES.map((d) => (
             <button
               key={d}
               type="button"
               role="radio"
-              aria-checked={settings.graceDays === d}
-              class={`chip${settings.graceDays === d ? ' active' : ''}`}
-              onClick={() => update({ ...settings, graceDays: d })}
+              aria-checked={days === d}
+              class={`chip${days === d ? ' active' : ''}`}
+              onClick={() => update({ daysToBaby: d })}
             >
-              {d} j
-            </button>
-          ))}
-        </div>
-
-        <div class="sheet-label">Évolutions perdues par jour, ensuite</div>
-        <div class="chip-row" role="radiogroup">
-          {RATE_CHOICES.map((r) => (
-            <button
-              key={r}
-              type="button"
-              role="radio"
-              aria-checked={settings.stagesPerDay === r}
-              class={`chip${settings.stagesPerDay === r ? ' active' : ''}`}
-              onClick={() => update({ ...settings, stagesPerDay: r })}
-            >
-              {rateLabel(r)}
+              {d === 0 ? 'Jamais' : `${d} j`}
             </button>
           ))}
         </div>
 
         <p class="sheet-note">
-          {settings.stagesPerDay === 0
+          {days === 0
             ? 'Les multimon ne régressent jamais.'
-            : `Une forme ultime redevient bébé après ${Math.ceil(settings.graceDays + 11 / settings.stagesPerDay)} jours sans jouer avec elle.`}
+            : `Chaque jour sans jouer avec lui, un multimon perd 1/${days} de sa forme : bébé au bout de ${days} jours.`}
         </p>
 
         <button type="button" class="btn-primary" style={{ width: '100%' }} onClick={onClose}>

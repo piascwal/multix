@@ -70,10 +70,10 @@ Le bouton **Solo** de l'accueil ouvre deux modes :
   boss). Au retour sur la carte, les étoiles tombent, le chemin se trace, le compagnon marche jusqu'au
   niveau suivant, et l'entrée dans une zone s'annonce en grand.
 - **Dojo** : le solo libre (tables, réponse, défi au choix), où l'on choisit d'abord le multimon à
-  entraîner. Il **garde ses points d'évolution** d'une partie à l'autre (`src/game/multimon/dojo.ts`). S'il
-  reste au repos plus longtemps que le délai de grâce (3 jours par défaut), il perd des évolutions chaque
-  jour (1 par défaut) jusqu'à redevenir bébé ; à l'arrivée au dojo, une animation montre ceux qui ont
-  régressé. Délai et vitesse se règlent dans Solo > Réglages. Chaque carte montre la forme du multimon (en
+  entraîner. Il **garde ses points d'évolution** d'une partie à l'autre (`src/game/multimon/dojo.ts`). Chaque
+  jour entier sans jouer avec lui, il perd la même part de ses points, et redevient bébé au bout d'une
+  semaine (durée réglable dans Solo > Réglages : 3 à 14 jours, ou jamais). À l'arrivée au dojo, une
+  animation montre ceux qui ont régressé. Chaque carte montre la forme du multimon (en
   forme, « joue vite », « il régresse »), et la fin de partie propose de rejouer avec un autre. En combat,
   un multimon entre avec l'évolution qu'il a aujourd'hui au dojo.
 
