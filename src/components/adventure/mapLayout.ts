@@ -7,11 +7,14 @@ export const ZONE_HEADER = 150;
 const BOTTOM_PAD = 90;
 const TOP_PAD = 40;
 const PER_ZONE = LEVELS.length / ZONES.length;
+
+/** Le compagnon attend à côté de son niveau, du côté où il y a de la place, sans cacher le numéro. */
+export const tokenSide = (index: number): 'left' | 'right' => (nodePosition(index).x > 50 ? 'left' : 'right');
 export const ZONE_HEIGHT = PER_ZONE * NODE_GAP + ZONE_HEADER;
 export const MAP_HEIGHT = TOP_PAD + ZONES.length * ZONE_HEIGHT + BOTTOM_PAD;
 
-/** Abscisse de chaque niveau dans sa zone : le chemin zigzague, le boss est au centre. */
-const X = [30, 68, 74, 34, 50];
+/** Abscisse de chaque niveau dans sa zone : le chemin serpente, le boss est au centre. */
+const X = [36, 64, 72, 50, 28, 34, 60, 72, 56, 30, 38, 50];
 
 export interface Point {
   x: number;

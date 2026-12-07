@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { companionFor, ZONES, type Level } from '../../game/adventure/levels';
+import { LEVELS_PER_ZONE, companionFor, ZONES, type Level } from '../../game/adventure/levels';
 import { multimonById } from '../../game/multimon/roster';
 import { playCorrectSound } from '../../game/audio';
 import { Icon } from '../Icon';
@@ -47,7 +47,7 @@ export function LevelIntro({ level, stars, onPlay, onClose }: LevelIntroProps) {
         <div class={`level-card${level.boss ? ' boss' : ''}`} role="dialog" aria-label={`Niveau ${level.index + 1}`}>
           <div class="level-card-head">
             <small>
-              {zone.name} · {level.step + 1}/5
+              {zone.name} · {level.step + 1}/{LEVELS_PER_ZONE}
             </small>
             <b>{level.boss ? 'Boss de la zone' : `Niveau ${level.index + 1}`}</b>
           </div>

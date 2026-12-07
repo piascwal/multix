@@ -4,8 +4,9 @@ import { multimonById } from '../../game/multimon/roster';
 import type { AnswerMode } from '../../game/types';
 import { Icon } from '../Icon';
 import { MultimonAvatar } from '../multimon/MultimonAvatar';
-import { MAP_HEIGHT, nodePosition, pathThrough, range, zoneBand } from './mapLayout';
+import { MAP_HEIGHT, nodePosition, pathThrough, range, tokenSide, zoneBand } from './mapLayout';
 import { ZoneBanner } from './ZoneBanner';
+import { LifeScene, SCENES, sceneFor } from './LifeScene';
 import './adventure.css';
 
 /** Retour sur la carte après un niveau gagné : ce qui doit s'animer. */
@@ -28,6 +29,8 @@ interface AdventureMapProps {
 
 /** Durées (ms) de l'animation de retour : étoiles, tracé du chemin, marche du compagnon. */
 const STARS_MS = 900;
+/** Le départ de l'aventure ne se raconte qu'une fois par visite. */
+let startTold = false;
 const WALK_MS = 1300;
 
 /**
@@ -43,6 +46,11 @@ export function AdventureMap({ stars, answerMode, celebration, onAnswerModeChang
   const [tokenAt, setTokenAt] = useState(advancing ? celebration!.level : Math.min(current, LEVELS.length - 1));
   const [walking, setWalking] = useState(false);
   const [banner, setBanner] = useState<number | null>(null);
+  const [scene, setScene] = useState<'start' | 'life' | null>(() => {
+    if (stars.some((n) => n > 0) || startTold) return null;
+    startTold = true;
+    return 'start';
+  });
   const tokenRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(360);
@@ -71,7 +79,9 @@ export function AdventureMap({ stars, answerMode, celebration, onAnswerModeChang
     }, STARS_MS);
     const arrive = setTimeout(() => {
       setWalking(false);
+      // nouvelle zone : le rideau d'entrée ; sinon, une petite scène de vie du compagnon
       if (LEVELS[current]!.zone !== LEVELS[celebration!.level]!.zone) setBanner(LEVELS[current]!.zone);
+      else setScene('life');
     }, STARS_MS + WALK_MS);
     return () => {
       clearTimeout(focus);
@@ -176,7 +186,7 @@ export function AdventureMap({ stars, answerMode, celebration, onAnswerModeChang
 
         <div
           ref={tokenRef}
-          class={`adv-token${walking ? ' walking' : ''}`}
+          class={`adv-token side-${tokenSide(tokenAt)}${walking ? ' walking' : ''}`}
           style={{ left: `${pos.x}%`, top: `${pos.y}px`, '--mm-color': companionInfo?.color ?? 'var(--cyan)' }}
           aria-hidden="true"
         >
@@ -185,6 +195,18 @@ export function AdventureMap({ stars, answerMode, celebration, onAnswerModeChang
       </div>
 
       {banner !== null && <ZoneBanner zone={banner} onDone={() => setBanner(null)} />}
+      {scene === 'life' && (
+        <LifeScene scene={sceneFor(current)} multimon={companionInfo ?? null} stage={companion?.stage ?? 0} onDone={() => setScene(null)} />
+      )}
+      {scene === 'start' && (
+        <LifeScene
+          scene={SCENES[3]!}
+          multimon={null}
+          stage={0}
+          text="Ton aventure commence ! Des multimon se cachent dans chaque zone."
+          onDone={() => setScene(null)}
+        />
+      )}
     </section>
   );
 }

@@ -1,6 +1,18 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { recordStage } from './collection';
-import { DAY_MS, DEFAULT_DECAY, decayedXp, dojoStatus, loadDecaySettings, loadDojo, markSeen, moodLabel, recordDojoGame } from './dojo';
+import {
+  DAY_MS,
+  DEFAULT_DECAY,
+  HOUR_MS,
+  decayedXp,
+  dojoStatus,
+  hoursPerStage,
+  loadDojo,
+  markSeen,
+  moodLabel,
+  recordDojoGame,
+  resetDojo,
+} from './dojo';
 
 beforeEach(() => localStorage.clear());
 
@@ -19,8 +31,8 @@ describe('dojo : évolutions gardées', () => {
     loadDojo(T0);
     expect(recordDojoGame('braizou', 1600, T0, settings)).toEqual({ before: 0, after: 1600, from: 0, to: 3 });
     expect(recordDojoGame('braizou', 1500, T0 + DAY_MS / 2, settings)).toMatchObject({ before: 1600, after: 3100, from: 3, to: 6 });
-    // le lendemain, il a un peu baissé avant la partie (1/7 de ses points)
-    expect(recordDojoGame('braizou', 0, T0 + 1.6 * DAY_MS, settings).before).toBe(2657);
+    // 15 heures plus tard, il a perdu une évolution avant la partie
+    expect(recordDojoGame('braizou', 0, T0 + DAY_MS / 2 + 15 * HOUR_MS, settings).before).toBe(2600);
   });
 
   it('double les points pendant un niveau bonus', () => {
@@ -30,34 +42,41 @@ describe('dojo : évolutions gardées', () => {
 });
 
 describe('dojo : régression', () => {
-  const entry = { xp: 5600, last: T0, seen: 11 };
+  const H = HOUR_MS;
+  const entry = { xp: 5500, last: T0, seen: 11 };
 
-  it('ne perd rien le jour même', () => {
-    expect(decayedXp(entry, T0 + 0.9 * DAY_MS, settings)).toBe(5600);
+  it('répartit les 12 évolutions sur la durée réglée, en heures arrondies', () => {
+    expect(hoursPerStage(settings)).toBe(14);
+    expect(hoursPerStage({ daysToBaby: 5 })).toBe(10);
+    expect(hoursPerStage({ daysToBaby: 3 })).toBe(6);
   });
 
-  it('baisse chaque jour et redevient bébé en une semaine', () => {
-    expect(decayedXp(entry, T0 + 1 * DAY_MS, settings)).toBe(4800);
-    expect(decayedXp(entry, T0 + 3.5 * DAY_MS, settings)).toBe(3200);
+  it('perd une évolution toutes les 14 heures, et redevient bébé avant 7 jours', () => {
+    expect(decayedXp(entry, T0 + 13 * H, settings)).toBe(5500);
+    expect(decayedXp(entry, T0 + 14 * H, settings)).toBe(5000);
+    expect(decayedXp(entry, T0 + 3 * DAY_MS, settings)).toBe(5500 - 5 * 500);
     expect(decayedXp(entry, T0 + 7 * DAY_MS, settings)).toBe(0);
-    expect(decayedXp(entry, T0 + 30 * DAY_MS, settings)).toBe(0);
+  });
+
+  it('ne compte pas les points au-delà de la forme ultime pour retarder la régression', () => {
+    expect(decayedXp({ ...entry, xp: 9000 }, T0 + 14 * H, settings)).toBe(5000);
+    expect(decayedXp({ ...entry, xp: 9000 }, T0 + H, settings)).toBe(9000);
   });
 
   it('suit le réglage (jamais, ou plus vite)', () => {
-    expect(decayedXp(entry, T0 + 30 * DAY_MS, { daysToBaby: 0 })).toBe(5600);
-    expect(decayedXp(entry, T0 + 2 * DAY_MS, { daysToBaby: 4 })).toBe(2800);
+    expect(decayedXp(entry, T0 + 30 * DAY_MS, { daysToBaby: 0 })).toBe(5500);
+    expect(decayedXp(entry, T0 + 12 * H, { daysToBaby: 3 })).toBe(4500);
   });
 
   it('indique la forme et la régression depuis la dernière visite', () => {
     const state = { braizou: entry };
-    const fit = dojoStatus(state, 'braizou', T0 + DAY_MS / 2, settings);
-    expect(fit).toMatchObject({ mood: 'fit', daysLeft: 7, lostSinceSeen: 0, energy: 1 });
+    const fit = dojoStatus(state, 'braizou', T0 + 10 * H, settings);
+    expect(fit).toMatchObject({ mood: 'fit', hoursToNextDrop: 4, lostSinceSeen: 0 });
     expect(moodLabel(fit)).toBe('En forme');
-    const tired = dojoStatus(state, 'braizou', T0 + 1.5 * DAY_MS, settings);
-    expect(tired).toMatchObject({ mood: 'tired', stage: 9, lostSinceSeen: 2, daysLeft: 6 });
+    const tired = dojoStatus(state, 'braizou', T0 + 30 * H, settings);
+    expect(tired).toMatchObject({ mood: 'tired', stage: 9, lostSinceSeen: 2 });
     expect(moodLabel(tired)).toBe('Joue vite !');
-    const fading = dojoStatus(state, 'braizou', T0 + 4 * DAY_MS, settings);
-    expect(fading).toMatchObject({ mood: 'fading', stage: 4, daysLeft: 3 });
+    expect(dojoStatus(state, 'braizou', T0 + 4 * DAY_MS, settings)).toMatchObject({ mood: 'fading', stage: 5 });
     expect(moodLabel(dojoStatus(state, 'braizou', T0 + 8 * DAY_MS, settings))).toBe('Il t’attend');
   });
 
@@ -68,8 +87,10 @@ describe('dojo : régression', () => {
     expect(dojoStatus(seen, 'braizou', now, settings).lostSinceSeen).toBe(0);
   });
 
-  it('ignore l’ancien réglage enregistré et repart sur une semaine', () => {
-    localStorage.setItem('multifusion_dojo_settings', JSON.stringify({ graceDays: 3, stagesPerDay: 1 }));
-    expect(loadDecaySettings()).toEqual({ daysToBaby: 7 });
+  it('remet tous les multimon en bébé', () => {
+    loadDojo(T0);
+    recordDojoGame('braizou', 3000, T0, settings);
+    resetDojo(T0 + H);
+    expect(dojoStatus(loadDojo(T0 + H), 'braizou', T0 + H, settings).stage).toBe(0);
   });
 });

@@ -49,3 +49,8 @@ export function recordStage(id: string, stage: number): number {
   if (stage > previous) save({ ...collection, best: { ...collection.best, [id]: stage } });
   return previous;
 }
+
+/** Oublie les évolutions découvertes (réglages : repartir de zéro). Le multimon choisi est gardé. */
+export function resetDiscoveries(): void {
+  save({ ...loadCollection(), best: {} });
+}

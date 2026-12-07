@@ -1,0 +1,110 @@
+/* ============================================================
+   AVENTURE : petites scènes de vie entre les niveaux
+   ============================================================ */
+.life{position:fixed; inset:0; z-index:80; display:flex; align-items:flex-end; justify-content:center; padding:0 10px max(14px, env(safe-area-inset-bottom)); background:rgba(3,3,12,.35); animation:fadeIn .25s ease;}
+.life-panel{
+  position:relative; width:min(100%, 520px); height:min(46vh, 300px); overflow:hidden; border-radius:22px;
+  border:3px solid #0d0d24; box-shadow:0 0 0 2px var(--mm-color), 0 14px 40px rgba(0,0,0,.6);
+  background:linear-gradient(180deg, color-mix(in srgb, var(--mm-color) 35%, #1a2a5a), color-mix(in srgb, var(--mm-accent) 18%, #10183a));
+  animation:lifeIn .5s cubic-bezier(.2,1.3,.4,1), lifeOut .4s 3.4s ease-in forwards;
+}
+@keyframes lifeIn{from{transform:translateY(110%) rotate(-3deg);}}
+@keyframes lifeOut{to{transform:translateY(110%); opacity:0;}}
+.life-sky{position:absolute; inset:0;}
+.life-sun{position:absolute; right:14%; top:12%; width:46px; height:46px; border-radius:50%; background:radial-gradient(circle, #fff6c0, #ffd23f 60%, transparent 70%); animation:mmPulse 2s ease-in-out infinite;}
+.life-cloud{position:absolute; height:22px; border-radius:20px; background:rgba(255,255,255,.75); filter:blur(.3px); animation:cloud 9s linear infinite;}
+.life-cloud::before{content:''; position:absolute; left:25%; top:-12px; width:50%; height:26px; border-radius:50%; background:inherit;}
+.life-cloud.c1{width:80px; top:18%; left:-20%;}
+.life-cloud.c2{width:56px; top:32%; left:-40%; animation-delay:-4s; opacity:.7;}
+@keyframes cloud{to{transform:translateX(150vw);}}
+.life-ground{position:absolute; left:-5%; right:-5%; bottom:0; height:30%; border-radius:50% 50% 0 0 / 30% 30% 0 0; background:color-mix(in srgb, var(--mm-color) 55%, #0d0d24);}
+.life-actor{position:absolute; left:50%; bottom:16%; width:42%; aspect-ratio:1; margin-left:-21%; filter:drop-shadow(0 6px 4px rgba(0,0,0,.5));}
+.life-actor > *{width:100%; height:100%;}
+.life-hiker{font-size:110px; color:var(--mm-color); display:grid; place-items:center;}
+.life-prop{position:absolute; font-size:44px; color:var(--mm-accent); filter:drop-shadow(0 0 8px var(--mm-accent)); left:70%; bottom:22%;}
+.life-fx{position:absolute; inset:0; pointer-events:none;}
+.life-fx span{position:absolute; left:50%; top:40%; font-weight:900; font-size:22px; color:var(--mm-accent); opacity:0;}
+.life-text{
+  position:absolute; left:12px; right:12px; top:10px; padding:8px 12px; border-radius:14px;
+  background:#fff; color:#141428; font-weight:800; font-size:16px; text-align:center;
+  box-shadow:0 4px 0 #0d0d24; animation:mmSlam .5s .35s cubic-bezier(.2,1.6,.4,1) both;
+}
+
+/* ---------- Goûter : le gâteau tombe, croqué en trois bouchées ---------- */
+.life-gouter .life-prop{left:58%; bottom:34%; animation:cookieDrop .6s ease-out both, cookieEat 2.4s .8s steps(3) forwards;}
+@keyframes cookieDrop{from{transform:translateY(-200px) rotate(-180deg);}}
+@keyframes cookieEat{to{transform:scale(.1); opacity:0;}}
+.life-gouter .life-actor > *{animation:chew .35s .8s ease-in-out 7;}
+@keyframes chew{50%{transform:scale(1.06,.92);}}
+
+/* ---------- Sieste : il se penche et respire lentement, des Z s'envolent ---------- */
+.life-sieste .life-panel{background:linear-gradient(180deg, #0b1030, color-mix(in srgb, var(--mm-color) 25%, #0b1030));}
+.life-sieste .life-sun{background:radial-gradient(circle, #fff, #cfd8ff 55%, transparent 70%);}
+.life-sieste .life-actor > *{transform-origin:50% 100%; animation:sleep 2.2s ease-in-out infinite; filter:brightness(.85);}
+@keyframes sleep{0%,100%{transform:rotate(-8deg) scale(1,1);} 50%{transform:rotate(-8deg) scale(1.03,.96);}}
+.life-sieste .life-prop{left:14%; bottom:auto; top:16%;}
+.life-sieste .life-fx span::after{content:'Z';}
+.life-sieste .life-fx span{left:62%; top:42%; animation:zzz 2.4s ease-out infinite;}
+.life-sieste .life-fx span:nth-child(2){animation-delay:.8s; font-size:28px;}
+.life-sieste .life-fx span:nth-child(3){animation-delay:1.6s; font-size:34px;}
+@keyframes zzz{0%{opacity:0; transform:translate(0,0);} 20%{opacity:1;} 100%{opacity:0; transform:translate(40px,-90px) rotate(15deg);}}
+
+/* ---------- Danse : il se tortille, des notes montent ---------- */
+.life-danse .life-actor > *{animation:dance .5s ease-in-out infinite alternate;}
+@keyframes dance{from{transform:rotate(-10deg) translateY(0);} to{transform:rotate(10deg) translateY(-14px);}}
+.life-danse .life-prop{animation:noteUp 1.2s ease-out infinite;}
+.life-danse .life-fx span::after{content:'♪';}
+.life-danse .life-fx span{animation:noteFly 1.5s ease-out infinite;}
+.life-danse .life-fx span:nth-child(1){left:25%;}
+.life-danse .life-fx span:nth-child(2){left:72%; animation-delay:.5s;}
+.life-danse .life-fx span:nth-child(3){left:40%; animation-delay:1s;}
+@keyframes noteUp{to{transform:translateY(-30px) rotate(20deg);}}
+@keyframes noteFly{0%{opacity:0; transform:translateY(40px);} 30%{opacity:1;} 100%{opacity:0; transform:translateY(-70px) rotate(-20deg);}}
+
+/* ---------- Papillon : il lui court après ---------- */
+.life-papillon .life-actor{animation:chase 3.4s ease-in-out;}
+@keyframes chase{0%{transform:translateX(-30%);} 50%{transform:translateX(25%) scaleX(1);} 51%{transform:translateX(25%) scaleX(-1);} 100%{transform:translateX(-10%) scaleX(-1);}}
+.life-papillon .life-actor > *{animation:hop .4s ease-in-out infinite;}
+.life-papillon .life-prop{left:60%; bottom:auto; top:30%; animation:flutter 3.4s ease-in-out;}
+@keyframes flutter{0%{transform:translate(0,0);} 25%{transform:translate(40px,-30px) rotate(15deg);} 50%{transform:translate(60px,10px) scale(-1,1);} 75%{transform:translate(-120px,-20px) scale(-1,1);} 100%{transform:translate(-160px,-50px) scale(-1,1);}}
+@keyframes hop{50%{transform:translateY(-12px);}}
+
+/* ---------- Ballon : le ballon rebondit, il saute avec ---------- */
+.life-ballon .life-prop{left:20%; animation:ball 1.2s cubic-bezier(.4,0,.6,1) infinite;}
+@keyframes ball{0%{transform:translate(0,0) rotate(0);} 50%{transform:translate(120px,-110px) rotate(180deg);} 100%{transform:translate(240px,0) rotate(360deg);}}
+.life-ballon .life-actor > *{animation:hop .6s ease-in-out infinite;}
+
+/* ---------- Câlin : il s'approche, des cœurs ---------- */
+.life-calin .life-actor{animation:hug 3.4s ease-in-out forwards;}
+@keyframes hug{0%{transform:scale(.8);} 40%,100%{transform:scale(1.25) translateY(8%);}}
+.life-calin .life-prop{left:46%; bottom:62%; animation:heartBeat .6s ease-in-out infinite;}
+.life-calin .life-fx span{color:#ff5fa2; animation:noteFly 1.6s ease-out infinite;}
+.life-calin .life-fx span:nth-child(1){left:22%;}
+.life-calin .life-fx span:nth-child(2){left:74%; animation-delay:.6s;}
+.life-calin .life-fx span:nth-child(3){left:50%; animation-delay:1.2s;}
+@keyframes heartBeat{50%{transform:scale(1.3);}}
+
+/* ---------- Fleur : elle pousse, il la tend ---------- */
+.life-fleur .life-prop{left:62%; bottom:26%; transform-origin:50% 100%; animation:grow 1.2s .4s cubic-bezier(.2,1.5,.4,1) both;}
+@keyframes grow{from{transform:scale(0);}}
+.life-fleur .life-actor > *{animation:hop .8s 1.4s ease-in-out 2;}
+
+/* ---------- Feu de camp : les flammes dansent, il se balance ---------- */
+.life-feu .life-panel{background:linear-gradient(180deg, #160c24, color-mix(in srgb, #ff6a2b 30%, #160c24));}
+.life-feu .life-sun{display:none;}
+.life-feu .life-prop{left:64%; color:#ff9d2e; filter:drop-shadow(0 0 16px #ff6a2b); animation:fire .25s ease-in-out infinite alternate;}
+@keyframes fire{to{transform:scale(1.08,1.15);}}
+.life-feu .life-actor > *{animation:sway 2s ease-in-out infinite;}
+@keyframes sway{50%{transform:rotate(-5deg);}}
+
+/* ---------- Vœu : une étoile filante traverse le ciel ---------- */
+.life-voeu .life-panel{background:linear-gradient(180deg, #070a24, #23185a);}
+.life-voeu .life-sun{background:radial-gradient(circle, #fff, #e8e8ff 50%, transparent 70%); width:30px; height:30px;}
+.life-voeu .life-prop{left:-10%; bottom:auto; top:8%; color:#fff; filter:drop-shadow(0 0 10px #fff); animation:shoot 1.6s .5s ease-in both;}
+@keyframes shoot{from{transform:translate(0,0);} to{transform:translate(110vw,90px);}}
+.life-voeu .life-actor > *{transform-origin:50% 100%; animation:lookUp 3s ease-in-out;}
+@keyframes lookUp{30%,70%{transform:rotate(-6deg) translateY(-6px);}}
+
+@media (prefers-reduced-motion: reduce){
+  .life-panel, .life-panel *{animation-duration:.01s !important; animation-iteration-count:1 !important;}
+}

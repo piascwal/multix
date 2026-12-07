@@ -61,18 +61,21 @@ notre panneau : vert si on gagne, rouge avec le nom du gagnant sinon.
 
 Le bouton **Solo** de l'accueil ouvre deux modes :
 
-- **Aventure** (`src/game/adventure/`, `src/components/adventure/`) : une carte de 30 niveaux en 6 zones
+- **Aventure** (`src/game/adventure/`, `src/components/adventure/`) : une carte de 72 niveaux en 6 zones de 12
   (Prairie, Lagon, Volcan, Pics Orageux, Glacier, Nébuleuse). Un niveau se gagne en donnant assez de bonnes
-  réponses avant la fin du chrono (Time Attack) ; l'objectif monte et le temps de départ baisse de zone en
-  zone, les tables vont des plus faciles (2, 5, 10) à toutes mélangées. 1 à 3 étoiles selon les erreurs. On
-  part seul : le premier niveau d'une zone fait rencontrer son multimon (silhouette, puis révélation), qui
-  rejoint l'équipe et évolue à chaque niveau gagné de sa zone (formes 1, 4, 7, 10, puis la forme ultime au
-  boss). Au retour sur la carte, les étoiles tombent, le chemin se trace, le compagnon marche jusqu'au
-  niveau suivant, et l'entrée dans une zone s'annonce en grand.
+  réponses avant la fin du chrono (Time Attack) : de 8 au premier niveau à 25 au dernier, avec un chrono de
+  départ qui passe de 30 à 21 s ; chaque zone travaille ses tables seules, puis mélangées avec celles des
+  zones d'avant. 1 à 3 étoiles selon les erreurs. On part seul : le premier niveau d'une zone fait
+  rencontrer son multimon (silhouette, puis révélation), qui gagne **une évolution par niveau** de sa zone,
+  jusqu'à sa forme ultime au boss. Au retour sur la carte, les étoiles tombent, le chemin se trace, le
+  compagnon marche jusqu'au niveau suivant (il attend à côté, sans cacher le numéro), puis une petite scène
+  de vie se joue (goûter, sieste, danse, papillon, ballon…) ; l'entrée dans une zone s'annonce en grand.
 - **Dojo** : le solo libre (tables, réponse, défi au choix), où l'on choisit d'abord le multimon à
-  entraîner. Il **garde ses points d'évolution** d'une partie à l'autre (`src/game/multimon/dojo.ts`). Chaque
-  jour entier sans jouer avec lui, il perd la même part de ses points, et redevient bébé au bout d'une
-  semaine (durée réglable dans Solo > Réglages : 3 à 14 jours, ou jamais). À l'arrivée au dojo, une
+  entraîner. Il **garde ses points d'évolution** d'une partie à l'autre (`src/game/multimon/dojo.ts`). Sans jouer avec lui,
+  il perd une évolution à intervalle régulier : la durée réglée (7 jours par défaut) répartie sur ses 12
+  évolutions, arrondie à l'heure, soit une toutes les 14 h (`hoursPerStage`). Durée réglable dans Solo >
+  Réglages (3 à 14 jours, ou jamais), qui permet aussi de remettre l'aventure au niveau 1 ou tous les
+  multimon du dojo en bébé (second appui pour confirmer). À l'arrivée au dojo, une
   animation montre ceux qui ont régressé. Chaque carte montre la forme du multimon (en
   forme, « joue vite », « il régresse »), et la fin de partie propose de rejouer avec un autre. En combat,
   un multimon entre avec l'évolution qu'il a aujourd'hui au dojo.

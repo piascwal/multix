@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { LEVELS, ZONES, ZONE_STAGES, starsFor } from '../../game/adventure/levels';
+import { LEVELS, ZONES, starsFor } from '../../game/adventure/levels';
 import { loadAdventure, saveAdventure, winLevel, type AdventureProgress } from '../../game/adventure/progress';
 import { unlockAudio } from '../../game/audio';
 import { recordStage } from '../../game/multimon/collection';
@@ -55,7 +55,7 @@ export function AdventureFlow({ effects, onPlay, onExit }: AdventureFlowProps) {
     const firstWin = won && !(progress.stars[level.index]! > 0);
     const previousBest = bestBefore(level);
     if (won) update(winLevel(progress, level.index, stars));
-    if (firstWin) recordStage(ZONES[level.zone]!.multimonId, ZONE_STAGES[level.step]!);
+    if (firstWin) recordStage(ZONES[level.zone]!.multimonId, level.step);
     setPlayed({ result, stars, firstWin, previousBest });
     setScreen('outcome');
   }
