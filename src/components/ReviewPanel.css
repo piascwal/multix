@@ -52,3 +52,11 @@
 .review-bonus-x{margin-left:auto; font-size:12px; padding:2px 8px; border-radius:10px; background:var(--gold); color:#1a1200;}
 .review-bonus-facts{display:flex; flex-wrap:wrap; gap:6px;}
 .review-bonus-facts span{padding:3px 10px; border-radius:10px; background:rgba(255,255,255,.1); font-weight:800; font-size:14px;}
+.review-bonus{position:relative;}
+.review-bonus-chest{position:absolute; right:10px; top:calc(50% - 26px); width:58px; height:auto; filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)); animation:chestHop 1.6s ease-in-out infinite;}
+.review-bonus:has(.review-bonus-chest){padding-right:74px;}
+.review-bonus:has(.review-bonus-chest) .review-bonus-head{white-space:nowrap; font-size:16px;}
+@keyframes chestHop{0%,70%,100%{transform:none;} 78%{transform:translateY(-6px) rotate(-6deg);} 86%{transform:translateY(0) rotate(5deg);}}
+.result-chest{display:block; width:120px; margin:0 auto -6px; filter:drop-shadow(0 0 20px rgba(255,210,63,.7)); animation:chestOpen .8s cubic-bezier(.2,1.6,.4,1) both;}
+@keyframes chestOpen{0%{transform:scale(.3); opacity:0;} 60%{transform:scale(1.2); filter:brightness(2) drop-shadow(0 0 30px #fff);}}
+@media (prefers-reduced-motion: reduce){ .review-bonus-chest, .result-chest{animation:none;} }

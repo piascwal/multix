@@ -1,6 +1,7 @@
 import type { ComponentChildren } from "preact";
 import {
   EGG,
+  badgeImage,
   GUARDIAN,
   TRAINER,
   guardianId,
@@ -101,4 +102,11 @@ export function Party({
       {companion && <span class="world-buddy">{companion}</span>}
     </span>
   );
+}
+
+/** Badge d'une zone : gagné en couleurs, sinon en ombre. Rien sans image. */
+export function ZoneBadge({ zone, won, class: cls = '' }: { zone: number; won: boolean; class?: string }) {
+  const src = badgeImage(zone);
+  if (!src) return null;
+  return <img class={`world-badge${won ? ' won' : ''} ${cls}`} src={src} alt="" draggable={false} />;
 }

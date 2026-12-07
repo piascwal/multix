@@ -1,5 +1,7 @@
 import { useState } from 'preact/hooks';
-import { LEVELS, ZONES, currentLevel, totalStars } from '../../game/adventure/levels';
+import { LEVELS, ZONES, currentLevel, totalStars, zoneCleared } from '../../game/adventure/levels';
+import { badgeImage } from '../../game/adventure/worldImages';
+import { ZoneBadge } from '../adventure/WorldArt';
 import { loadAdventure } from '../../game/adventure/progress';
 import { dojoStatus, loadDecaySettings, loadDojo, type DecaySettings } from '../../game/multimon/dojo';
 import { MULTIMONS } from '../../game/multimon/roster';
@@ -39,6 +41,13 @@ export function SoloHub({ onAdventure, onDojo, onBack }: SoloHubProps) {
         <span class="hub-stars">
           <Icon name="star" /> {totalStars(stars)} / {LEVELS.length * 3}
         </span>
+        {badgeImage(0) && (
+          <span class="hub-badges" aria-label={`${ZONES.filter((_, z) => zoneCleared(stars, z)).length} badges sur ${ZONES.length}`}>
+            {ZONES.map((zone, z) => (
+              <ZoneBadge key={zone.id} zone={z} won={zoneCleared(stars, z)} />
+            ))}
+          </span>
+        )}
       </button>
 
       <button type="button" class="mode-card hub-card hub-dojo" onClick={onDojo}>

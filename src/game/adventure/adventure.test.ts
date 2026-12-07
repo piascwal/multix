@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { LEVELS, ZONES, adventureStage, companionFor, currentLevel, starsFor, zoneTables } from './levels';
+import { LEVELS, ZONES, adventureStage, companionFor, currentLevel, starsFor, zoneCleared, zoneTables } from './levels';
 import { loadAdventure, saveAdventure, winLevel } from './progress';
 
 beforeEach(() => localStorage.clear());
@@ -62,5 +62,15 @@ describe('progression', () => {
     p = winLevel(p, 2, 3);
     saveAdventure({ ...p, answerMode: 'qcm' });
     expect(loadAdventure()).toEqual({ stars: [2, 0, 3], answerMode: 'qcm' });
+  });
+});
+
+describe('zoneCleared', () => {
+  it('donne le badge de la zone quand son boss est vaincu', () => {
+    const stars = Array<number>(11).fill(3);
+    expect(zoneCleared(stars, 0)).toBe(false);
+    stars[11] = 1;
+    expect(zoneCleared(stars, 0)).toBe(true);
+    expect(zoneCleared(stars, 1)).toBe(false);
   });
 });
