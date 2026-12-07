@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { playBonusSound, playRecordFanfare } from '../../game/audio';
-import { LEVELS, ZONE_STAGES, ZONES, companionFor, type Level } from '../../game/adventure/levels';
+import { LEVELS, ZONES, companionFor, type Level } from '../../game/adventure/levels';
 import { loadAdventure } from '../../game/adventure/progress';
 import { MultimonAvatar } from '../multimon/MultimonAvatar';
 import { bestStage, loadCollection } from '../../game/multimon/collection';
@@ -80,7 +80,7 @@ export function LevelOutcome({ level, result, stars, firstWin, previousBest, onC
 
       <div class="outcome-hero" aria-hidden="true">
         {heroInfo ? (
-          <MultimonAvatar multimon={heroInfo} stage={pending && level.step > 0 ? ZONE_STAGES[level.step - 1]! : hero!.stage} hidden={pending && level.step === 0} />
+          <MultimonAvatar multimon={heroInfo} stage={pending && level.step > 0 ? level.step - 1 : hero!.stage} hidden={pending && level.step === 0} />
         ) : (
           <Icon name="person-simple-hike" class="adv-hiker" />
         )}
@@ -139,11 +139,11 @@ export function LevelOutcome({ level, result, stars, firstWin, previousBest, onC
       {show === 'evolve' && (
         <RevealOverlay
           multimon={zoneMm}
-          from={ZONE_STAGES[level.step - 1]!}
-          reached={ZONE_STAGES[level.step]!}
+          from={level.step - 1}
+          reached={level.step}
           previousBest={previousBest}
           left={null}
-          endText={level.boss ? `${zoneMm.stages[11]}, forme ultime ! La zone est à toi !` : `${zoneMm.stages[ZONE_STAGES[level.step]!]} est plus fort pour la suite !`}
+          endText={level.boss ? `${zoneMm.stages[11]}, forme ultime ! La zone est à toi !` : `${zoneMm.stages[level.step]} est plus fort pour la suite !`}
           onClose={() => setShow('done')}
         />
       )}

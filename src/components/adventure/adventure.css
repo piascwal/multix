@@ -95,10 +95,13 @@
 
 /* ---------- Compagnon ---------- */
 .adv-token{
-  position:absolute; z-index:5; width:70px; height:70px; margin:-108px 0 0 -35px; pointer-events:none;
-  transition:left 1.3s ease-in-out, top 1.3s ease-in-out;
+  position:absolute; z-index:2; width:66px; height:66px; margin:-46px 0 0 -33px; pointer-events:none;
+  transition:left 1.3s ease-in-out, top 1.3s ease-in-out, transform .6s ease-in-out;
   filter:drop-shadow(0 0 10px var(--mm-color)) drop-shadow(0 6px 4px rgba(0,0,0,.6));
 }
+/* à côté du niveau (et non dessus) : le numéro et le niveau suivant restent lisibles */
+.adv-token.side-left{transform:translateX(-66px);}
+.adv-token.side-right{transform:translateX(66px);}
 .adv-token > *{animation:tokenIdle 1.6s ease-in-out infinite;}
 .adv-token.walking > *{animation:tokenHop .33s ease-in-out infinite;}
 @keyframes tokenIdle{50%{transform:translateY(-6px);}}

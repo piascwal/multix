@@ -1,7 +1,8 @@
-// Mode Aventure : six zones de cinq niveaux, de plus en plus difficiles. On part seul ; le premier niveau de
-// chaque zone fait rencontrer son multimon, qui rejoint l'équipe et évolue à chaque niveau gagné de sa zone,
-// jusqu'à sa forme ultime au boss. Un niveau se gagne en donnant assez de bonnes réponses avant la fin du
-// compteur (Time Attack : du temps gagné à chaque bonne réponse, perdu à chaque erreur).
+// Mode Aventure : six zones de douze niveaux, de plus en plus difficiles. On part seul ; le premier niveau de
+// chaque zone fait rencontrer son multimon, qui rejoint l'équipe et gagne une évolution à chaque niveau gagné
+// de sa zone : 12 niveaux, 12 formes, la forme ultime au boss. Un niveau se gagne en donnant assez de bonnes
+// réponses avant la fin du compteur (Time Attack : du temps gagné à chaque bonne réponse, perdu à chaque
+// erreur).
 
 export interface Zone {
   id: string;
@@ -14,7 +15,7 @@ export interface Level {
   /** Position dans l'aventure, à partir de 0. */
   index: number;
   zone: number;
-  /** Position dans la zone (0 : rencontre, 4 : boss). */
+  /** Position dans la zone (0 : rencontre, 11 : boss) : c'est aussi l'évolution qu'il fait atteindre. */
   step: number;
   tables: number[];
   /** Bonnes réponses à donner avant la fin du compteur. */
@@ -33,31 +34,60 @@ export const ZONES: readonly Zone[] = [
   { id: 'cosmos', name: 'La Nébuleuse', multimonId: 'nebulo' },
 ];
 
-const ALL = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+/** Niveaux par zone : un par évolution du multimon de la zone. */
+export const LEVELS_PER_ZONE = 12;
 
-/** Tables de chaque niveau : d'abord une table seule, puis on mélange avec celles déjà vues. */
-const TABLES: number[][][] = [
-  [[2], [10], [5], [2, 5, 10], [2, 5, 10]],
-  [[3], [4], [3, 4], [2, 3, 4, 5], [2, 3, 4, 5, 10]],
-  [[6], [9], [6, 9], [3, 6, 9], [2, 3, 4, 5, 6, 9, 10]],
-  [[7], [8], [7, 8], [6, 7, 8, 9], [2, 3, 4, 5, 6, 7, 8, 9, 10]],
-  [[11], [12], [11, 12], [7, 8, 11, 12], ALL],
-  [[6, 7, 8], [7, 8, 9], [3, 4, 6, 7, 8, 9], [6, 7, 8, 9, 11, 12], ALL],
+/** Tables travaillées dans chaque zone, de la plus simple à la plus dure. */
+const FOCUS: number[][] = [
+  [2, 10, 5],
+  [3, 4],
+  [6, 9],
+  [7, 8],
+  [11, 12],
+  [7, 8, 9, 6, 12],
 ];
 
-/** Évolution du multimon de la zone après chaque niveau gagné de sa zone (bébé à la rencontre). */
-export const ZONE_STAGES = [0, 3, 6, 9, 11] as const;
+const uniq = (tables: number[]) => [...new Set(tables)].sort((a, b) => a - b);
 
-export const LEVELS: readonly Level[] = TABLES.flatMap((zoneTables, zone) =>
-  zoneTables.map((tables, step) => {
-    const boss = step === zoneTables.length - 1;
+/**
+ * Tables des 12 niveaux d'une zone : chaque table travaillée seule, puis ensemble, puis mélangées petit à
+ * petit avec celles des zones d'avant (les dernières vues d'abord), jusqu'au boss qui reprend tout.
+ */
+export function zoneTables(zone: number): number[][] {
+  const focus = FOCUS[zone]!;
+  // tables des zones d'avant, dans l'ordre où on les a rencontrées
+  const before = [...new Set(FOCUS.slice(0, zone).flat())];
+  const recent = (n: number) => before.slice(-n);
+  const at = (i: number) => [focus[i % focus.length]!];
+  return [
+    at(0),
+    at(1),
+    uniq(focus.slice(0, 2)),
+    at(2),
+    uniq(focus),
+    uniq([...at(0), ...recent(1)]),
+    uniq([...focus, ...recent(1)]),
+    uniq([...at(1), ...recent(2)]),
+    uniq([...focus, ...recent(2)]),
+    uniq([...focus, ...recent(3)]),
+    uniq([...focus, ...before]),
+    uniq([...focus, ...before]),
+  ].map((t) => (t.length ? t : focus));
+}
+
+export const LEVELS: readonly Level[] = ZONES.flatMap((_, zone) =>
+  zoneTables(zone).map((tables, step) => {
+    const index = zone * LEVELS_PER_ZONE + step;
+    const boss = step === LEVELS_PER_ZONE - 1;
     return {
-      index: zone * zoneTables.length + step,
+      index,
       zone,
       step,
       tables,
-      goal: 8 + zone * 2 + step + (boss ? 3 : 0),
-      timeMs: 30000 - zone * 1500 - (boss ? 3000 : 0),
+      // de 8 bonnes réponses au premier niveau à 25 au dernier ; le boss en demande 3 de plus
+      goal: 8 + Math.round((index * 14) / (ZONES.length * LEVELS_PER_ZONE - 1)) + (boss ? 3 : 0),
+      // de 30 s à 21 s au départ du chrono ; 3 s de moins pour le boss
+      timeMs: 30000 - Math.round((index * 9000) / (ZONES.length * LEVELS_PER_ZONE - 1) / 500) * 500 - (boss ? 3000 : 0),
       boss,
     };
   }),
@@ -79,7 +109,7 @@ export function adventureStage(stars: readonly number[], multimonId: string): nu
   const zone = ZONES.findIndex((z) => z.multimonId === multimonId);
   if (zone < 0) return -1;
   let stage = -1;
-  for (const l of LEVELS) if (l.zone === zone && stars[l.index]! > 0) stage = Math.max(stage, ZONE_STAGES[l.step]!);
+  for (const l of LEVELS) if (l.zone === zone && stars[l.index]! > 0) stage = Math.max(stage, l.step);
   return stage;
 }
 

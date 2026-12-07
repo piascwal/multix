@@ -18,6 +18,8 @@ interface SoloHubProps {
 export function SoloHub({ onAdventure, onDojo, onBack }: SoloHubProps) {
   const [settings, setSettings] = useState<DecaySettings>(loadDecaySettings);
   const [editing, setEditing] = useState(false);
+  // relit l'aventure et le dojo après une remise à zéro dans les réglages
+  const [, setRevision] = useState(0);
   const now = Date.now();
   const dojo = loadDojo(now);
   const { stars } = loadAdventure();
@@ -58,7 +60,7 @@ export function SoloHub({ onAdventure, onDojo, onBack }: SoloHubProps) {
         <button type="button" class="btn-secondary btn-icon-text" onClick={onBack}>
           <Icon name="caret-left" /> Menu
         </button>
-        <button type="button" class="btn-secondary btn-icon-text" onClick={() => setEditing(true)} aria-label="Réglages du dojo">
+        <button type="button" class="btn-secondary btn-icon-text" onClick={() => setEditing(true)} aria-label="Réglages du solo">
           <Icon name="gear-six" /> Réglages
         </button>
       </div>
@@ -67,6 +69,7 @@ export function SoloHub({ onAdventure, onDojo, onBack }: SoloHubProps) {
         <DojoSettingsPanel
           settings={settings}
           onChange={setSettings}
+          onReset={() => setRevision((r) => r + 1)}
           onClose={() => setEditing(false)}
         />
       )}

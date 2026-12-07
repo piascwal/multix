@@ -58,6 +58,14 @@ import personSimpleHike from '@phosphor-icons/core/assets/duotone/person-simple-
 import heart from '@phosphor-icons/core/assets/duotone/heart-duotone.svg?raw';
 import footprints from '@phosphor-icons/core/assets/duotone/footprints-duotone.svg?raw';
 import starFill from '@phosphor-icons/core/assets/fill/star-fill.svg?raw';
+import cookie from '@phosphor-icons/core/assets/duotone/cookie-duotone.svg?raw';
+import musicNotes from '@phosphor-icons/core/assets/duotone/music-notes-duotone.svg?raw';
+import moonStars from '@phosphor-icons/core/assets/duotone/moon-stars-duotone.svg?raw';
+import butterfly from '@phosphor-icons/core/assets/duotone/butterfly-duotone.svg?raw';
+import soccerBall from '@phosphor-icons/core/assets/duotone/soccer-ball-duotone.svg?raw';
+import flowerTulip from '@phosphor-icons/core/assets/duotone/flower-tulip-duotone.svg?raw';
+import campfire from '@phosphor-icons/core/assets/duotone/campfire-duotone.svg?raw';
+import shootingStar from '@phosphor-icons/core/assets/duotone/shooting-star-duotone.svg?raw';
 import x from '@phosphor-icons/core/assets/duotone/x-duotone.svg?raw';
 
 const ICONS = {
@@ -119,6 +127,14 @@ const ICONS = {
   'heart': heart,
   'footprints': footprints,
   'star-fill': starFill,
+  'cookie': cookie,
+  'music-notes': musicNotes,
+  'moon-stars': moonStars,
+  'butterfly': butterfly,
+  'soccer-ball': soccerBall,
+  'flower-tulip': flowerTulip,
+  'campfire': campfire,
+  'shooting-star': shootingStar,
   'x': x,
 } as const;
 
