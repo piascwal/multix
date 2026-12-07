@@ -1,6 +1,7 @@
 /* Récupère les images des multimon dans la banque de sprites (piascwal/sprite-bank) :
    la plus récente version du numéro majeur demandé dans sprites.json (« v2 » = le plus récent v2.x),
-   puis copie les multimon demandés par ce jeu (games/multix.json de la banque) dans src/assets/multimons/.
+   puis copie les multimon demandés par ce jeu (games/multix.json de la banque) dans src/assets/multimons/,
+   et les éléments du monde (dresseur, gardiens, œuf…) dans src/assets/monde/.
    En cas d'échec (hors ligne, banque sans multimon), le jeu dessine des multimon de remplacement :
    le script prévient sans faire échouer la construction.
      npm run sprites */
@@ -11,6 +12,7 @@ import { join } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const DEST = join(ROOT, 'src/assets/multimons');
+const MONDE = join(ROOT, 'src/assets/monde');
 const { repo, game, version } = JSON.parse(readFileSync(join(ROOT, 'sprites.json'), 'utf8'));
 
 /** Versions publiées de la banque (git ls-remote : sans jeton ni limite de l'API GitHub). */
@@ -39,10 +41,10 @@ async function main() {
     if (!existsSync(join(work, 'multimons'))) throw new Error(`la version ${tag} n'a pas encore de multimon`);
     execFileSync(
       'node',
-      [join(work, 'scripts/copy-for-game.mjs'), game, join(work, 'out-c'), join(work, 'out-p'), join(work, 'out-n'), DEST],
+      [join(work, 'scripts/copy-for-game.mjs'), game, join(work, 'out-c'), join(work, 'out-p'), join(work, 'out-n'), DEST, MONDE],
       { stdio: 'inherit' },
     );
-    console.log(`multimon copiés depuis ${repo} ${tag} dans src/assets/multimons/`);
+    console.log(`multimon et monde copiés depuis ${repo} ${tag} dans src/assets/multimons/ et src/assets/monde/`);
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

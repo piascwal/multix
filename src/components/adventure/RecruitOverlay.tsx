@@ -4,6 +4,7 @@ import { playChargeSound, playEvolveSound } from '../../game/audio';
 import type { MultimonInfo } from '../../game/multimon/roster';
 import { MultimonAvatar } from '../multimon/MultimonAvatar';
 import { burstFx, convergeFx, fxKindOf } from '../multimon/typeFx';
+import { Egg, eggImage } from './WorldArt';
 import '../multimon/reveal.css';
 
 type Phase = 'shadow' | 'charge' | 'burst';
@@ -16,6 +17,7 @@ export function RecruitOverlay({ multimon, onClose }: { multimon: MultimonInfo; 
   const [phase, setPhase] = useState<Phase>('shadow');
   const centerRef = useRef<HTMLDivElement>(null);
   const kind = fxKindOf(multimon.id);
+  const hasEgg = eggImage('whole') !== undefined;
 
   useEffect(() => {
     const box = centerRef.current?.getBoundingClientRect();
@@ -50,8 +52,13 @@ export function RecruitOverlay({ multimon, onClose }: { multimon: MultimonInfo; 
       <div class="mm-ov-counter">{phase === 'burst' ? 'Nouveau multimon' : 'Qui est-ce ?'}</div>
       <div class="mm-ov-stage" ref={centerRef}>
         {phase === 'charge' && <div class="mm-ov-charge" />}
+        {hasEgg && phase === 'burst' && <Egg state="open" class="recruit-shell" />}
         <div key={phase === 'burst' ? 'b' : 's'} class={`mm-ov-avatar${phase === 'charge' ? ' charging' : phase === 'burst' ? ' born' : ' recruit-shadow'}`}>
-          <MultimonAvatar multimon={multimon} stage={0} hidden={phase !== 'burst'} />
+          {hasEgg && phase !== 'burst' ? (
+            <Egg state={phase === 'charge' ? 'cracked' : 'whole'} />
+          ) : (
+            <MultimonAvatar multimon={multimon} stage={0} hidden={phase !== 'burst'} />
+          )}
         </div>
       </div>
       <div key={phase} class={`mm-ov-name${phase === 'burst' ? ' slam' : ''}`}>{phase === 'burst' ? multimon.name : '???'}</div>

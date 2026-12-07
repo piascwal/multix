@@ -3,6 +3,7 @@ import { useEffect } from 'preact/hooks';
 import type { MultimonInfo } from '../../game/multimon/roster';
 import { Icon, type IconName } from '../Icon';
 import { MultimonAvatar } from '../multimon/MultimonAvatar';
+import { Party } from './WorldArt';
 import './life.css';
 
 /** Une petite scène de vie : ce que fait le compagnon, l'objet qui l'accompagne, et la phrase. */
@@ -65,7 +66,7 @@ export function LifeScene({ scene, multimon, stage, text, onDone }: LifeScenePro
         </div>
         <div class="life-ground" />
         <div class="life-actor">
-          {multimon ? <MultimonAvatar multimon={multimon} stage={stage} /> : <Icon name="person-simple-hike" class="life-hiker" />}
+          <Party class="life-hiker" companion={multimon && <MultimonAvatar multimon={multimon} stage={stage} />} />
         </div>
         <div class="life-prop">
           <Icon name={scene.icon} />

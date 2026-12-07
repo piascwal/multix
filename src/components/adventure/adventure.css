@@ -200,3 +200,30 @@
   .adv-zone::before, .adv-token > *, .adv-node.current .adv-node-disc, .outcome-burst{animation:none;}
   .adv-token{transition:none;}
 }
+
+/* ---------- Images du monde (banque de sprites) : dresseur, gardiens, œuf ---------- */
+.world-art{display:block; height:100%; width:auto; max-width:100%; object-fit:contain; margin:0 auto; -webkit-user-drag:none;}
+.world-party{position:relative; display:block; width:100%; height:100%;}
+.world-party .trainer{position:absolute; left:50%; bottom:0; height:100%; max-width:none; transform:translateX(-50%);}
+.world-party.with-buddy .trainer{left:4%; height:96%; transform:none;}
+.world-buddy{position:absolute; right:-10%; bottom:-4%; width:64%; height:64%;}
+.world-buddy > *{width:100%; height:100%;}
+.level-boss-icon.world-art{filter:drop-shadow(0 0 12px rgba(255,210,63,.55));}
+.level-vs-side > .world-art, .level-vs-side > .world-party{height:110px;}
+.world-egg{position:relative; display:block; width:100%; height:100%;}
+.world-egg img{display:block; width:100%; height:100%; object-fit:contain;}
+/* les taches grises de la coquille prennent la couleur du type ; le blanc reste blanc */
+.world-egg-tint{
+  position:absolute; inset:0; background:var(--mm-color); mix-blend-mode:color; opacity:.8;
+  -webkit-mask:var(--egg) center / contain no-repeat; mask:var(--egg) center / contain no-repeat;
+}
+.level-vs-side.wild .world-egg{animation:wildShake 1.6s ease-in-out infinite; transform-origin:50% 90%;}
+.mm-ov-avatar .world-egg{width:72%; height:72%; margin:14% auto 0; transform-origin:50% 90%; animation:eggWobble 1.3s ease-in-out infinite;}
+.mm-ov-avatar.charging .world-egg{animation:mmShake .08s linear infinite;}
+.mm-ov-avatar.recruit-shadow:has(.world-egg){filter:drop-shadow(0 0 18px var(--mm-color));}
+@keyframes eggWobble{0%,60%,100%{transform:none;} 68%{transform:rotate(-9deg);} 76%{transform:rotate(8deg);} 84%{transform:rotate(-5deg);} 92%{transform:rotate(3deg);}}
+.recruit-shell{position:absolute; left:14%; right:14%; top:14%; bottom:0; width:auto; height:auto; animation:shellOpen 1.6s ease-out forwards;}
+@keyframes shellOpen{0%{transform:scale(1.05); opacity:1;} 60%{opacity:.9;} 100%{transform:translateY(12%) scale(.9); opacity:0;}}
+@media (prefers-reduced-motion: reduce){
+  .level-vs-side.wild .world-egg, .mm-ov-avatar .world-egg, .recruit-shell{animation:none;}
+}

@@ -4,6 +4,7 @@ import { multimonById } from '../../game/multimon/roster';
 import { playCorrectSound } from '../../game/audio';
 import { Icon } from '../Icon';
 import { MultimonAvatar } from '../multimon/MultimonAvatar';
+import { Egg, Guardian, Party, eggImage } from './WorldArt';
 
 interface LevelIntroProps {
   level: Level;
@@ -54,13 +55,17 @@ export function LevelIntro({ level, stars, onPlay, onClose }: LevelIntroProps) {
 
           <div class="level-vs">
             <div class="level-vs-side">
-              {buddy ? <MultimonAvatar multimon={buddy} stage={companion!.stage} /> : <Icon name="person-simple-hike" class="level-hiker" />}
+              <Party class="level-hiker" companion={buddy && <MultimonAvatar multimon={buddy} stage={companion!.stage} />} />
             </div>
             {(encounter || level.boss) && (
               <>
                 <span class="level-vs-mark">{encounter ? '?' : 'VS'}</span>
                 <div class={`level-vs-side foe${encounter ? ' wild' : ''}`}>
-                  {encounter ? <MultimonAvatar multimon={wild} stage={0} hidden /> : <Icon name="castle-turret" class="level-boss-icon" />}
+                  {encounter ? (
+                    eggImage('whole') ? <Egg /> : <MultimonAvatar multimon={wild} stage={0} hidden />
+                  ) : (
+                    <Guardian zoneId={zone.id} class="level-boss-icon" />
+                  )}
                 </div>
               </>
             )}
