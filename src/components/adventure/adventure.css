@@ -205,10 +205,14 @@
 .world-art{display:block; height:100%; width:auto; max-width:100%; object-fit:contain; margin:0 auto; -webkit-user-drag:none;}
 .world-party{position:relative; display:block; width:100%; height:100%;}
 .world-party .trainer{position:absolute; left:50%; bottom:0; height:100%; max-width:none; transform:translateX(-50%);}
-.world-party.with-buddy .trainer{left:4%; height:96%; transform:none;}
-.world-buddy{position:absolute; right:-10%; bottom:-4%; width:64%; height:64%;}
+/* avec le compagnon : les deux sur le même sol, à leur taille relative (--th dresseur, --bh compagnon) */
+.world-party.with-buddy{display:flex; align-items:flex-end; justify-content:center;}
+.world-party.with-buddy .trainer{position:static; flex:none; width:auto; height:var(--th); transform:none;}
+.world-buddy{position:relative; flex:none; height:var(--bh); aspect-ratio:1; margin-left:-4%; transition:height .8s cubic-bezier(.2,1.4,.4,1);}
 .world-buddy > *{width:100%; height:100%;}
-.level-boss-icon.world-art{filter:drop-shadow(0 0 12px rgba(255,210,63,.55));}
+/* sur la carte, le duo déborde du côté opposé au niveau, pour ne pas le cacher */
+.adv-token.side-left .world-party.with-buddy{justify-content:flex-end;}
+.adv-token.side-right .world-party.with-buddy{justify-content:flex-start;}
 .level-vs-side > .world-art, .level-vs-side > .world-party{height:110px;}
 .world-egg{position:relative; display:block; width:100%; height:100%;}
 .world-egg img{display:block; width:100%; height:100%; object-fit:contain;}

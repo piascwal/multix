@@ -37,42 +37,30 @@ export const ZONES: readonly Zone[] = [
 /** Niveaux par zone : un par évolution du multimon de la zone. */
 export const LEVELS_PER_ZONE = 12;
 
-/** Tables travaillées dans chaque zone, de la plus simple à la plus dure. */
-const FOCUS: number[][] = [
-  [2, 10, 5],
-  [3, 4],
-  [6, 9],
-  [7, 8],
-  [11, 12],
-  [7, 8, 9, 6, 12],
+/**
+ * Tables de chaque niveau, zone par zone (le dernier est le boss). Chaque table est d'abord découverte seule,
+ * de la plus simple à la plus dure (10, 2, 5, 11, 3, 4, puis 9, 6, 12, 8 et enfin 7), une seule fois. Ensuite
+ * on la mélange avec d'autres, de plus en plus dures : les tables simples ne reviennent qu'en renfort, les
+ * tables difficiles (6, 7, 8, 9, 12) reviennent souvent.
+ */
+const ZONE_TABLES: readonly (readonly number[])[][] = [
+  // la Prairie : découverte des tables simples, puis 3 et 4
+  [[10], [2], [5], [2, 5, 10], [11], [3], [2, 3], [3, 5, 11], [4], [3, 4], [2, 4, 10, 11], [2, 3, 4, 5, 10, 11]],
+  // le Lagon : découverte de 9 et 6, mélangées aux tables moyennes
+  [[9], [3, 9], [6], [4, 6], [6, 9], [3, 6, 9], [4, 6, 9], [5, 6, 9, 11], [3, 4, 6, 9], [2, 4, 6, 9], [3, 4, 5, 6, 9], [2, 3, 4, 5, 6, 9, 10, 11]],
+  // le Volcan : découverte de 12 et 8
+  [[12], [6, 12], [8], [4, 8], [8, 12], [3, 6, 12], [4, 8, 9], [6, 8], [8, 9, 12], [3, 4, 6, 8], [6, 8, 9, 12], [3, 4, 6, 8, 9, 12]],
+  // les Pics Orageux : découverte de 7, la plus dure
+  [[7], [3, 7], [7, 9], [6, 7], [7, 8], [4, 7, 8], [6, 7, 9], [7, 12], [6, 7, 8], [7, 8, 9], [6, 7, 8, 12], [3, 4, 6, 7, 8, 9, 12]],
+  // le Glacier : les tables difficiles, par deux puis par trois
+  [[6, 8], [7, 9], [8, 12], [6, 7, 9], [4, 8, 12], [7, 8, 9], [6, 9, 12], [3, 7, 8, 12], [6, 7, 8, 9], [7, 8, 9, 12], [4, 6, 7, 8, 9, 12], [3, 4, 6, 7, 8, 9, 11, 12]],
+  // la Nébuleuse : grands mélanges, jusqu'à toutes les tables au boss final
+  [[7, 8], [6, 7, 12], [8, 9, 12], [6, 7, 8, 9], [7, 8, 12], [3, 6, 7, 8, 9], [6, 7, 8, 9, 12], [4, 7, 8, 9, 12], [3, 4, 6, 7, 8, 9, 11, 12], [6, 7, 8, 9, 12], [3, 4, 6, 7, 8, 9, 12], [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]],
 ];
 
-const uniq = (tables: number[]) => [...new Set(tables)].sort((a, b) => a - b);
-
-/**
- * Tables des 12 niveaux d'une zone : chaque table travaillée seule, puis ensemble, puis mélangées petit à
- * petit avec celles des zones d'avant (les dernières vues d'abord), jusqu'au boss qui reprend tout.
- */
+/** Tables des 12 niveaux d'une zone. */
 export function zoneTables(zone: number): number[][] {
-  const focus = FOCUS[zone]!;
-  // tables des zones d'avant, dans l'ordre où on les a rencontrées
-  const before = [...new Set(FOCUS.slice(0, zone).flat())];
-  const recent = (n: number) => before.slice(-n);
-  const at = (i: number) => [focus[i % focus.length]!];
-  return [
-    at(0),
-    at(1),
-    uniq(focus.slice(0, 2)),
-    at(2),
-    uniq(focus),
-    uniq([...at(0), ...recent(1)]),
-    uniq([...focus, ...recent(1)]),
-    uniq([...at(1), ...recent(2)]),
-    uniq([...focus, ...recent(2)]),
-    uniq([...focus, ...recent(3)]),
-    uniq([...focus, ...before]),
-    uniq([...focus, ...before]),
-  ].map((t) => (t.length ? t : focus));
+  return ZONE_TABLES[zone]!.map((tables) => [...tables].sort((a, b) => a - b));
 }
 
 export const LEVELS: readonly Level[] = ZONES.flatMap((_, zone) =>
@@ -84,8 +72,8 @@ export const LEVELS: readonly Level[] = ZONES.flatMap((_, zone) =>
       zone,
       step,
       tables,
-      // de 8 bonnes réponses au premier niveau à 25 au dernier ; le boss en demande 3 de plus
-      goal: 8 + Math.round((index * 14) / (ZONES.length * LEVELS_PER_ZONE - 1)) + (boss ? 3 : 0),
+      // de 10 bonnes réponses au premier niveau à 25 au dernier ; le boss en demande 3 de plus
+      goal: 10 + Math.round((index * 15) / (ZONES.length * LEVELS_PER_ZONE - 1)) + (boss ? 3 : 0),
       // de 30 s à 21 s au départ du chrono ; 3 s de moins pour le boss
       timeMs: 30000 - Math.round((index * 9000) / (ZONES.length * LEVELS_PER_ZONE - 1) / 500) * 500 - (boss ? 3000 : 0),
       boss,
