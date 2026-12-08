@@ -3,6 +3,7 @@ import { useEffect } from 'preact/hooks';
 import type { MultimonInfo } from '../../game/multimon/roster';
 import { Icon, type IconName } from '../Icon';
 import { MultimonAvatar } from '../multimon/MultimonAvatar';
+import { growthScale } from '../../game/multimon/growth';
 import { Party } from './WorldArt';
 import './life.css';
 
@@ -66,7 +67,7 @@ export function LifeScene({ scene, multimon, stage, text, onDone }: LifeScenePro
         </div>
         <div class="life-ground" />
         <div class="life-actor">
-          <Party class="life-hiker" companion={multimon && <MultimonAvatar multimon={multimon} stage={stage} />} />
+          <Party class="life-hiker" size={multimon ? growthScale(multimon.id, stage) : undefined} companion={multimon && <MultimonAvatar multimon={multimon} stage={stage} />} />
         </div>
         <div class="life-prop">
           <Icon name={scene.icon} />

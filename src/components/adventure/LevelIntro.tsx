@@ -4,6 +4,7 @@ import { multimonById } from '../../game/multimon/roster';
 import { playCorrectSound } from '../../game/audio';
 import { Icon } from '../Icon';
 import { MultimonAvatar } from '../multimon/MultimonAvatar';
+import { growthScale } from '../../game/multimon/growth';
 import { Egg, Guardian, Party, eggImage } from './WorldArt';
 
 interface LevelIntroProps {
@@ -14,7 +15,7 @@ interface LevelIntroProps {
 }
 
 const tablesText = (tables: readonly number[]) =>
-  tables.length > 6 ? 'Toutes les tables' : `Table${tables.length > 1 ? 's' : ''} de ${tables.join(', ')}`;
+  tables.length >= 11 ? 'Toutes les tables' : `Table${tables.length > 1 ? 's' : ''} de ${tables.join(', ')}`;
 
 /**
  * Présentation d'un niveau, par-dessus la carte : la zone, l'adversaire ou le multimon sauvage à
@@ -55,7 +56,7 @@ export function LevelIntro({ level, stars, onPlay, onClose }: LevelIntroProps) {
 
           <div class="level-vs">
             <div class="level-vs-side">
-              <Party class="level-hiker" companion={buddy && <MultimonAvatar multimon={buddy} stage={companion!.stage} />} />
+              <Party class="level-hiker" size={companion ? growthScale(companion.multimonId, companion.stage) : undefined} companion={buddy && <MultimonAvatar multimon={buddy} stage={companion!.stage} />} />
             </div>
             {(encounter || level.boss) && (
               <>

@@ -30,10 +30,24 @@ describe('niveaux de l’aventure', () => {
 });
 
 describe('tables de chaque zone', () => {
-  it('commence par une table seule et finit par tout mélanger avec les zones d’avant', () => {
-    expect(zoneTables(1)[0]).toEqual([3]);
-    expect(zoneTables(2)[5]).toEqual([4, 6]);
-    expect(zoneTables(3)[11]).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  const alone = (t: number) => LEVELS.filter((l) => l.tables.length === 1 && l.tables[0] === t).length;
+
+  it('fait découvrir chaque table seule avant de la mélanger', () => {
+    for (let t = 2; t <= 12; t++) {
+      const first = LEVELS.find((l) => l.tables.includes(t))!;
+      expect(first.tables).toEqual([t]);
+    }
+  });
+
+  it('ne repropose pas seules les tables simples', () => {
+    for (const t of [2, 3, 4, 5, 10, 11]) expect(alone(t)).toBe(1);
+  });
+
+  it('va des tables simples aux plus dures, jusqu’à toutes au boss final', () => {
+    expect(zoneTables(0)[0]).toEqual([10]);
+    expect(zoneTables(3)[0]).toEqual([7]);
+    expect(LEVELS[LEVELS.length - 1]!.tables).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(LEVELS.every((l) => new Set(l.tables).size === l.tables.length)).toBe(true);
   });
 });
 

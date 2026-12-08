@@ -81,23 +81,29 @@ export function Egg({
 }
 
 /**
- * Le dresseur et son compagnon côte à côte (le compagnon devant, en bas à droite). Sans image du
- * dresseur, seul le compagnon s'affiche, ou le randonneur quand on est encore seul.
+ * Le dresseur et son compagnon côte à côte, posés sur le même sol. `size` est la taille du compagnon par
+ * rapport au dresseur (voir growthScale) : un bébé lui arrive aux genoux, une forme ultime le dépasse. Le
+ * plus grand des deux occupe toute la hauteur. Sans image du dresseur, seul le compagnon s'affiche, ou le
+ * randonneur quand on est encore seul.
  */
 export function Party({
   companion,
-  mood = "idle",
-  class: cls = "",
+  size,
+  mood = 'idle',
+  class: cls = '',
 }: {
   companion?: ComponentChildren;
+  size?: number | undefined;
   mood?: Mood;
   class?: string;
 }) {
-  const hasTrainer = worldImage("dresseur") !== undefined;
-  if (!hasTrainer)
-    return <>{companion ?? <Icon name="person-simple-hike" class={cls} />}</>;
+  const hasTrainer = worldImage('dresseur') !== undefined;
+  if (!hasTrainer) return <>{companion ?? <Icon name="person-simple-hike" class={cls} />}</>;
+  const scale = size ?? 0.5;
+  const tallest = Math.max(1, scale);
+  const style = { '--th': `${100 / tallest}%`, '--bh': `${(100 * scale) / tallest}%` };
   return (
-    <span class={`world-party${companion ? " with-buddy" : ""} mood-${mood}`}>
+    <span class={`world-party${companion ? ' with-buddy' : ''} mood-${mood}`} style={companion ? style : undefined}>
       <Trainer mood={mood} />
       {companion && <span class="world-buddy">{companion}</span>}
     </span>

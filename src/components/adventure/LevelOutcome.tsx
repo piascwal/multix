@@ -10,6 +10,7 @@ import type { GameResult } from '../../game/types';
 import { Icon } from '../Icon';
 import { RevealOverlay } from '../multimon/RevealOverlay';
 import { RecruitOverlay } from './RecruitOverlay';
+import { growthScale } from '../../game/multimon/growth';
 import { Guardian, Party, ZoneBadge } from './WorldArt';
 
 interface LevelOutcomeProps {
@@ -38,6 +39,8 @@ export function LevelOutcome({ level, result, stars, firstWin, previousBest, onC
   const heroInfo = hero ? multimonById(hero.multimonId) : undefined;
   // pas de surprise gâchée : la rencontre ou l'évolution ne se voit qu'après son animation
   const pending = firstWin && show !== 'done';
+  // avant la révélation, le compagnon garde la taille et l'allure de sa forme d'avant
+  const heroStage = pending && level.step > 0 ? level.step - 1 : (hero?.stage ?? 0);
 
   useEffect(() => {
     if (!won) return;
@@ -86,11 +89,8 @@ export function LevelOutcome({ level, result, stars, firstWin, previousBest, onC
         <Party
           class="adv-hiker"
           mood={won ? 'joy' : 'sad'}
-          companion={
-            heroInfo && (
-              <MultimonAvatar multimon={heroInfo} stage={pending && level.step > 0 ? level.step - 1 : hero!.stage} hidden={pending && level.step === 0} />
-            )
-          }
+          size={hero ? growthScale(hero.multimonId, heroStage) : undefined}
+          companion={heroInfo && <MultimonAvatar multimon={heroInfo} stage={heroStage} hidden={pending && level.step === 0} />}
         />
       </div>
 

@@ -7,6 +7,7 @@ import { MultimonAvatar } from '../multimon/MultimonAvatar';
 import { MAP_HEIGHT, nodePosition, pathThrough, range, tokenSide, zoneBand } from './mapLayout';
 import { ZoneBanner } from './ZoneBanner';
 import { LifeScene, SCENES, sceneFor } from './LifeScene';
+import { growthScale } from '../../game/multimon/growth';
 import { Party, ZoneBadge } from './WorldArt';
 import './adventure.css';
 
@@ -192,7 +193,7 @@ export function AdventureMap({ stars, answerMode, celebration, onAnswerModeChang
           style={{ left: `${pos.x}%`, top: `${pos.y}px`, '--mm-color': companionInfo?.color ?? 'var(--cyan)' }}
           aria-hidden="true"
         >
-          <Party class="adv-hiker" companion={companionInfo && <MultimonAvatar multimon={companionInfo} stage={companion!.stage} />} />
+          <Party class="adv-hiker" size={companion ? growthScale(companion.multimonId, companion.stage) : undefined} companion={companionInfo && <MultimonAvatar multimon={companionInfo} stage={companion!.stage} />} />
         </div>
       </div>
 
