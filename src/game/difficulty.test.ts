@@ -10,7 +10,7 @@ describe('tableDifficultyInfo', () => {
     expect(tableDifficultyInfo(t)).toEqual({ tier: 'hard', label: 'Difficile', mult: 1.5 });
   });
 
-  it.each([3, 4, 6, 11])('table %i est moyenne (x1.2)', (t) => {
+  it.each([3, 4, 6])('table %i est moyenne (x1.2)', (t) => {
     expect(tableDifficultyInfo(t)).toEqual({ tier: 'medium', label: 'Moyen', mult: 1.2 });
   });
 });
@@ -27,6 +27,6 @@ describe('diversityMultiplierFor', () => {
     expect(diversityMultiplierFor(4)).toBe(1.3);
     expect(diversityMultiplierFor(6)).toBe(1.3);
     expect(diversityMultiplierFor(7)).toBe(1.5);
-    expect(diversityMultiplierFor(11)).toBe(1.5);
+    expect(diversityMultiplierFor(9)).toBe(1.5);
   });
 });

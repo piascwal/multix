@@ -1,16 +1,15 @@
 import { tableDifficultyInfo } from '../game/difficulty';
+import { ALL_TABLES } from '../game/tables';
 
 interface TablesGridProps {
   selected: ReadonlySet<number>;
   onToggle: (table: number) => void;
 }
 
-const TABLES = Array.from({ length: 11 }, (_, i) => i + 2); // 2..12
-
 export function TablesGrid({ selected, onToggle }: TablesGridProps) {
   return (
     <div class="tables-grid">
-      {TABLES.map((table) => {
+      {ALL_TABLES.map((table) => {
         const diff = tableDifficultyInfo(table);
         const isSelected = selected.has(table);
         return (

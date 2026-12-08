@@ -4,6 +4,7 @@ import { getLeaderboardKey, loadLeaderboard } from '../game/leaderboard';
 import type { GameMode, LeaderboardScope } from '../game/types';
 import { LeaderboardTable } from './LeaderboardTable';
 import { Icon } from './Icon';
+import { ALL_TABLES } from '../game/tables';
 
 interface LeaderboardMenuScreenProps {
   initialScope: LeaderboardScope;
@@ -35,7 +36,7 @@ export function LeaderboardMenuScreen({ initialScope, onBack }: LeaderboardMenuS
           }}
         >
           <option value="general">Général (toutes tables mélangées)</option>
-          {Array.from({ length: 11 }, (_, i) => i + 2).map((t) => {
+          {ALL_TABLES.map((t) => {
             const diff = tableDifficultyInfo(t);
             return (
               <option key={t} value={t}>

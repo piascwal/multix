@@ -90,7 +90,7 @@ input{font-family:inherit;}
 /* ---- Badges tables ---- */
 .tables-grid{
   display:grid;
-  grid-template-columns:repeat(auto-fill, minmax(58px,1fr));
+  grid-template-columns:repeat(5,1fr); /* tables de 2 à 10 : 5 + 4 */
   gap:10px;
   margin-bottom:12px;
 }
@@ -488,7 +488,7 @@ table.lb-table tr.current-entry{
 .btn-secondary:active, .btn-primary:active{transform:scale(.95);}
 
 @media (min-width:520px){
-  .tables-grid{grid-template-columns:repeat(6,1fr);}
+  .tables-grid{grid-template-columns:repeat(9,1fr);}
 }
 
 /* ============================================================

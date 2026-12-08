@@ -18,6 +18,7 @@ import { rankingOf } from '../game/arena/engine';
 import { loadDuelSettings, saveDuelSettings } from '../game/arena/settingsStore';
 import type { MultimonInfo } from '../game/multimon/roster';
 import type { NetGameState } from '../net/useNetDuel';
+import { ALL_TABLES } from '../game/tables';
 
 interface Effects {
   flashScreen: (color: 'green' | 'red') => void;
@@ -55,7 +56,6 @@ type Session =
   | { k: 'host'; room: HostRoom; code: string | null; tables: number[] }
   | { k: 'guest'; link: NetLink };
 
-const ALL_TABLES = Array.from({ length: 11 }, (_, i) => i + 2);
 
 /** Latence affichée, rafraîchie chaque seconde (la veille de lan-kit la mesure en continu). */
 function useLatency(link: NetLink): number | null {

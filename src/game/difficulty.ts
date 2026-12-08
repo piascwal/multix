@@ -1,8 +1,8 @@
 import type { DifficultyInfo } from './types';
 
 export const EASY_TABLES = [2, 5, 10];
-export const HARD_TABLES = [7, 8, 9, 12];
-// tables medium = tout le reste (3,4,6,11)
+export const HARD_TABLES = [7, 8, 9];
+// tables medium = tout le reste (3, 4, 6)
 
 export function tableDifficultyInfo(table: number): DifficultyInfo {
   if (EASY_TABLES.includes(table)) return { tier: 'easy', label: 'Facile', mult: 1 };

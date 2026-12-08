@@ -29,6 +29,7 @@ import type { GameEvolution } from './components/Results';
 import { SoloHub } from './components/solo/SoloHub';
 import { RegressionOverlay, type Regression } from './components/solo/RegressionOverlay';
 import { AdventureFlow } from './components/adventure/AdventureFlow';
+import { ALL_TABLES } from './game/tables';
 
 type Screen =
   | 'mode-select'
@@ -43,7 +44,6 @@ type Screen =
   | 'duel-results'
   | 'duel-net';
 
-const ALL_TABLES = new Set(Array.from({ length: 11 }, (_, i) => i + 2));
 
 /** Évolution actuelle et forme de chaque multimon du dojo. */
 function dojoStatuses(): Record<string, DojoStatus> {

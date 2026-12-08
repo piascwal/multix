@@ -62,6 +62,8 @@ describe('parseHostMessage', () => {
     expect(parseHostMessage({ ...question, options: [49, 63, 65, 64] })).toBeNull();
     expect(parseHostMessage({ ...question, options: [56, 56, 63] })).toBeNull();
     expect(parseHostMessage({ ...question, multiplier: 11 })).toBeNull();
+    // les tables de 11 et 12 ne sont plus jouées
+    expect(parseHostMessage({ ...question, table: 11, options: [88, 77, 99, 66] })).toBeNull();
   });
 
   it('accepte la liste des joueurs, le début de partie et le résultat de manche à plusieurs', () => {

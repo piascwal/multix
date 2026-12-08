@@ -2,6 +2,7 @@
 // Sert au niveau bonus proposé dans le bilan : on y rejoue seulement ces calculs, dans les deux sens.
 import type { AnswerRecord } from './review';
 import type { Question } from './types';
+import { MAX_TABLE } from './tables';
 
 /** Un calcul, rangé avec le plus petit facteur en premier (3 × 7 pour 7 × 3). */
 export interface Fact {
@@ -53,7 +54,8 @@ export function factsToTrain(answers: readonly AnswerRecord[], previous: readonl
   }
 
   return [...weight.values()]
-    .filter((e) => e.fact.a > 1)
+    // pas de table de 1, ni de calculs des anciennes tables de 11 et 12 restés dans l'historique
+    .filter((e) => e.fact.a > 1 && e.fact.b <= MAX_TABLE)
     .sort((x, y) => y.w - x.w || x.fact.a - y.fact.a || x.fact.b - y.fact.b)
     .slice(0, MAX_BONUS_FACTS)
     .map((e) => e.fact);
