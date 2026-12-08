@@ -1,8 +1,9 @@
 import { diversityMultiplierFor, tableDifficultyInfo } from '../../game/difficulty';
 import { Icon } from '../Icon';
 import { TablesGrid } from '../TablesGrid';
+import { ALL_TABLES } from '../../game/tables';
 
-const ALL_TABLES_COUNT = 11;
+const ALL_TABLES_COUNT = ALL_TABLES.length;
 
 interface StepTablesProps {
   tables: ReadonlySet<number>;

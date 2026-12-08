@@ -28,9 +28,9 @@ describe('analyse de la partie', () => {
   });
 
   it('classe les erreurs avant les hésitations', () => {
-    const review = analyzeAnswers([ok(2, 2, 300), ok(2, 3, 300), ok(8, 2, 3100), ok(8, 3, 3100), ko(7, 9, 56), ko(7, 8, 49), ok(12, 2), ko(12, 7, 77), ok(12, 3)]);
-    // 7 × 8 raté compte aussi pour la table de 8, et 12 × 7 pour la table de 7
-    expect(review.weak.map((w) => w.table)).toEqual([7, 8, 12]);
+    const review = analyzeAnswers([ok(2, 2, 300), ok(2, 3, 300), ok(8, 2, 3100), ok(8, 3, 3100), ko(7, 9, 56), ko(7, 8, 49), ok(9, 2), ko(9, 7, 77), ok(9, 3)]);
+    // 7 × 9 raté compte aussi pour la table de 9 (2 erreurs), 7 × 8 pour la table de 8, et 9 × 7 pour la table de 7
+    expect(review.weak.map((w) => w.table)).toEqual([7, 9, 8]);
     expect(tableToTrain(review, [])).toBe(7);
     expect(reviewLines(review, [])[0]?.text).toBe('Table de 7 : 3 erreurs sur 3. C’est la table à réviser en premier.');
   });

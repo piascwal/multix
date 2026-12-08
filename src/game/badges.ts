@@ -47,7 +47,7 @@ export function computeBadges(input: BadgesInput): Badge[] {
     badges.push({ icon: 'globe-hemisphere-west', name: 'Explorateur', desc: '8 tables ou plus dans la même partie' });
   }
 
-  // Valorise le choix des tables difficiles (7, 8, 9, 12)
+  // Valorise le choix des tables difficiles (7, 8, 9)
   const hardCount = input.selectedTables.filter((t) => HARD_TABLES.includes(t)).length;
   if (hardCount >= 3 && input.questionsTotal >= 10 && input.questionsCorrect / input.questionsTotal >= 0.7) {
     badges.push({ icon: 'target', name: 'Chasseur de Défi', desc: 'Réussite sur au moins 3 tables difficiles' });

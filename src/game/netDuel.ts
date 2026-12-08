@@ -1,5 +1,6 @@
 import { DEFAULT_SETTINGS, parseSettings, type DuelSettings } from './arena/settings';
 import { parseArenaHost, parseArenaGuest, type ArenaGuestMessage, type ArenaHostMessage, type MonPick, parseMons } from './arena/netArena';
+import { MAX_TABLE, MIN_TABLE } from './tables';
 
 /**
  * Partie multi en réseau (deux joueurs ou plus) : protocole et arbitrage,
@@ -13,8 +14,6 @@ import { parseArenaHost, parseArenaGuest, type ArenaGuestMessage, type ArenaHost
 
 /** Pseudo « sûr » de lan-kit (`TEXTE_SUR`) : majuscules, chiffres, espaces, 14 caractères. */
 const SAFE_NAME = /^[A-Z0-9 ]{1,14}$/;
-const MIN_TABLE = 2;
-const MAX_TABLE = 12;
 const MAX_MULTIPLIER = 10;
 const MAX_ROUND = 1_000_000;
 /** Au-delà, une réponse n'a plus de sens (manche figée, onglet en arrière-plan). */

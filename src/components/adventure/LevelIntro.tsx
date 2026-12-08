@@ -6,6 +6,7 @@ import { Icon } from '../Icon';
 import { MultimonAvatar } from '../multimon/MultimonAvatar';
 import { growthScale } from '../../game/multimon/growth';
 import { Egg, Guardian, Party, eggImage } from './WorldArt';
+import { ALL_TABLES } from '../../game/tables';
 
 interface LevelIntroProps {
   level: Level;
@@ -15,7 +16,7 @@ interface LevelIntroProps {
 }
 
 const tablesText = (tables: readonly number[]) =>
-  tables.length >= 11 ? 'Toutes les tables' : `Table${tables.length > 1 ? 's' : ''} de ${tables.join(', ')}`;
+  tables.length >= ALL_TABLES.length ? 'Toutes les tables' : `Table${tables.length > 1 ? 's' : ''} de ${tables.join(', ')}`;
 
 /**
  * Présentation d'un niveau, par-dessus la carte : la zone, l'adversaire ou le multimon sauvage à

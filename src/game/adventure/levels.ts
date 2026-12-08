@@ -39,23 +39,23 @@ export const LEVELS_PER_ZONE = 12;
 
 /**
  * Tables de chaque niveau, zone par zone (le dernier est le boss). Chaque table est d'abord découverte seule,
- * de la plus simple à la plus dure (10, 2, 5, 11, 3, 4, puis 9, 6, 12, 8 et enfin 7), une seule fois. Ensuite
- * on la mélange avec d'autres, de plus en plus dures : les tables simples ne reviennent qu'en renfort, les
- * tables difficiles (6, 7, 8, 9, 12) reviennent souvent.
+ * de la plus simple à la plus dure (10, 2, 5, 3, 4, puis 9, 6, 8 et enfin 7), une seule fois. Ensuite on la
+ * mélange avec d'autres, de plus en plus dures : les tables simples ne reviennent qu'en renfort, les tables
+ * difficiles (6, 7, 8, 9) reviennent souvent.
  */
 const ZONE_TABLES: readonly (readonly number[])[][] = [
   // la Prairie : découverte des tables simples, puis 3 et 4
-  [[10], [2], [5], [2, 5, 10], [11], [3], [2, 3], [3, 5, 11], [4], [3, 4], [2, 4, 10, 11], [2, 3, 4, 5, 10, 11]],
+  [[10], [2], [5], [2, 5, 10], [3], [2, 3], [3, 5, 10], [4], [3, 4], [2, 4, 5], [3, 4, 10], [2, 3, 4, 5, 10]],
   // le Lagon : découverte de 9 et 6, mélangées aux tables moyennes
-  [[9], [3, 9], [6], [4, 6], [6, 9], [3, 6, 9], [4, 6, 9], [5, 6, 9, 11], [3, 4, 6, 9], [2, 4, 6, 9], [3, 4, 5, 6, 9], [2, 3, 4, 5, 6, 9, 10, 11]],
-  // le Volcan : découverte de 12 et 8
-  [[12], [6, 12], [8], [4, 8], [8, 12], [3, 6, 12], [4, 8, 9], [6, 8], [8, 9, 12], [3, 4, 6, 8], [6, 8, 9, 12], [3, 4, 6, 8, 9, 12]],
+  [[9], [3, 9], [6], [4, 6], [6, 9], [3, 6, 9], [4, 6, 9], [5, 6, 9], [3, 4, 6, 9], [2, 4, 6, 9], [3, 4, 5, 6, 9], [2, 3, 4, 5, 6, 9, 10]],
+  // le Volcan : découverte de 8
+  [[8], [4, 8], [6, 8], [8, 9], [3, 6, 8], [4, 8, 9], [6, 8, 9], [3, 4, 8], [4, 6, 8, 9], [3, 8, 9], [3, 4, 6, 8, 9], [2, 3, 4, 5, 6, 8, 9, 10]],
   // les Pics Orageux : découverte de 7, la plus dure
-  [[7], [3, 7], [7, 9], [6, 7], [7, 8], [4, 7, 8], [6, 7, 9], [7, 12], [6, 7, 8], [7, 8, 9], [6, 7, 8, 12], [3, 4, 6, 7, 8, 9, 12]],
+  [[7], [3, 7], [7, 9], [6, 7], [7, 8], [4, 7, 8], [6, 7, 9], [3, 7, 8], [6, 7, 8], [7, 8, 9], [4, 6, 7, 8, 9], [3, 4, 6, 7, 8, 9]],
   // le Glacier : les tables difficiles, par deux puis par trois
-  [[6, 8], [7, 9], [8, 12], [6, 7, 9], [4, 8, 12], [7, 8, 9], [6, 9, 12], [3, 7, 8, 12], [6, 7, 8, 9], [7, 8, 9, 12], [4, 6, 7, 8, 9, 12], [3, 4, 6, 7, 8, 9, 11, 12]],
+  [[6, 8], [7, 9], [8, 9], [6, 7, 9], [4, 7, 8], [7, 8, 9], [6, 8, 9], [3, 6, 7, 8], [6, 7, 8, 9], [4, 7, 8, 9], [3, 4, 6, 7, 8, 9], [2, 3, 4, 6, 7, 8, 9]],
   // la Nébuleuse : grands mélanges, jusqu'à toutes les tables au boss final
-  [[7, 8], [6, 7, 12], [8, 9, 12], [6, 7, 8, 9], [7, 8, 12], [3, 6, 7, 8, 9], [6, 7, 8, 9, 12], [4, 7, 8, 9, 12], [3, 4, 6, 7, 8, 9, 11, 12], [6, 7, 8, 9, 12], [3, 4, 6, 7, 8, 9, 12], [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]],
+  [[7, 8], [6, 7, 9], [6, 8, 9], [6, 7, 8, 9], [4, 7, 8], [3, 6, 7, 8, 9], [4, 6, 7, 8, 9], [7, 8, 9], [3, 4, 6, 7, 8, 9], [6, 7, 8, 9], [3, 4, 5, 6, 7, 8, 9], [2, 3, 4, 5, 6, 7, 8, 9, 10]],
 ];
 
 /** Tables des 12 niveaux d'une zone. */

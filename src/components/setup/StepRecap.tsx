@@ -1,6 +1,7 @@
 import type { SetupStepId } from '../../game/setupSteps';
 import { Icon, type IconName } from '../Icon';
 import type { ChoiceOption } from './StepChoice';
+import { ALL_TABLES, MAX_TABLE, MIN_TABLE } from '../../game/tables';
 
 export interface RecapRow {
   step: SetupStepId;
@@ -28,7 +29,7 @@ export function choiceRow<T extends string>(
 }
 
 export function tablesLabel(tables: ReadonlySet<number>): string {
-  if (tables.size === 11) return 'Toutes (2 à 12)';
+  if (tables.size === ALL_TABLES.length) return `Toutes (${MIN_TABLE} à ${MAX_TABLE})`;
   return Array.from(tables)
     .sort((a, b) => a - b)
     .join(' · ');
