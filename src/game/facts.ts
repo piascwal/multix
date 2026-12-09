@@ -3,6 +3,7 @@
 import type { AnswerRecord } from './review';
 import type { Question } from './types';
 import { MAX_TABLE } from './tables';
+import { POINTS_PER_EVOLUTION } from './multimon/evolution';
 
 /** Un calcul, rangé avec le plus petit facteur en premier (3 × 7 pour 7 × 3). */
 export interface Fact {
@@ -15,6 +16,13 @@ export const factKey = (f: Fact) => `${f.a}x${f.b}`;
 
 /** Nombre de calculs au plus dans un niveau bonus. */
 export const MAX_BONUS_FACTS = 6;
+/** Points d'évolution doublés pendant un niveau bonus. */
+export const BONUS_MULTIPLIER = 2;
+/** Gain maximal d'un niveau bonus : deux évolutions, quel que soit le score. */
+export const BONUS_MAX_GAIN = 2 * POINTS_PER_EVOLUTION;
+/** Bonnes réponses qui terminent un niveau bonus : chaque calcul deux fois dans chaque sens, entre ces bornes. */
+const BONUS_MIN_GOAL = 8;
+const BONUS_MAX_GOAL = 20;
 /** Hésitation : au moins ce rapport avec le temps moyen du joueur, et au moins ce temps. */
 const SLOW_RATIO = 1.5;
 const SLOW_MIN_MS = 2500;
@@ -74,4 +82,13 @@ export function bonusQuestions(facts: readonly Fact[]): Question[] {
 /** Tables concernées par ces calculs (les deux facteurs de chacun). */
 export function tablesOf(facts: readonly Fact[]): number[] {
   return [...new Set(facts.flatMap((f) => [f.a, f.b]))].filter((t) => t > 1).sort((x, y) => x - y);
+}
+
+/**
+ * Bonnes réponses à donner pour finir un niveau bonus : deux passages sur ses questions, entre 8 et 20.
+ * Sans ce but, le chrono du Time Attack se rallonge à chaque bonne réponse et le niveau ne finit jamais.
+ */
+export function bonusGoal(facts: readonly Fact[]): number {
+  const n = bonusQuestions(facts).length;
+  return Math.min(BONUS_MAX_GOAL, Math.max(BONUS_MIN_GOAL, 2 * n));
 }
