@@ -39,6 +39,11 @@ describe('dojo : évolutions gardées', () => {
     loadDojo(T0);
     expect(recordDojoGame('givrou', 600, T0, settings, 2).after).toBe(1200);
   });
+
+  it('plafonne le gain d’un niveau bonus à deux évolutions', () => {
+    loadDojo(T0);
+    expect(recordDojoGame('voltik', 1788, T0, settings, 2, 1000)).toMatchObject({ before: 0, after: 1000, to: 2 });
+  });
 });
 
 describe('dojo : régression', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bonusQuestions, factsToTrain, tablesOf } from './facts';
+import { bonusGoal, bonusQuestions, factsToTrain, tablesOf } from './facts';
 import type { AnswerRecord } from './review';
 
 const ok = (table: number, multiplier: number, timeMs = 1500): AnswerRecord => ({ table, multiplier, correct: true, timeMs, given: null });
@@ -35,5 +35,15 @@ describe('calculs à travailler', () => {
       { table: 6, multiplier: 6 },
     ]);
     expect(tablesOf([{ a: 3, b: 7 }, { a: 1, b: 7 }])).toEqual([3, 7]);
+  });
+});
+
+describe('fin du niveau bonus', () => {
+  it('finit après deux passages sur ses questions, entre 8 et 20 bonnes réponses', () => {
+    // 4 × 6 et 6 × 6 : trois questions (4 × 6, 6 × 4, 6 × 6)
+    expect(bonusGoal([{ a: 4, b: 6 }, { a: 6, b: 6 }])).toBe(8);
+    expect(bonusGoal([{ a: 3, b: 7 }, { a: 4, b: 8 }, { a: 6, b: 9 }, { a: 7, b: 8 }])).toBe(16);
+    const six = [3, 4, 5, 6, 7, 8].map((a) => ({ a, b: 9 }));
+    expect(bonusGoal(six)).toBe(20);
   });
 });

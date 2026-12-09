@@ -24,7 +24,7 @@ import { demanderPleinEcran } from './fullscreen';
 import { chooseMultimon, loadCollection, recordStage } from './game/multimon/collection';
 import { dojoStatus, loadDecaySettings, loadDojo, markSeen, recordDojoGame, type DojoStatus } from './game/multimon/dojo';
 import { MULTIMONS, multimonById, type MultimonInfo } from './game/multimon/roster';
-import { bonusQuestions, type Fact } from './game/facts';
+import { BONUS_MAX_GAIN, BONUS_MULTIPLIER, bonusGoal, bonusQuestions, type Fact } from './game/facts';
 import type { GameEvolution } from './components/Results';
 import { SoloHub } from './components/solo/SoloHub';
 import { RegressionOverlay, type Regression } from './components/solo/RegressionOverlay';
@@ -61,9 +61,6 @@ function regressionsOf(statuses: Record<string, DojoStatus>): Regression[] {
     to: statuses[m.id]!.stage,
   }));
 }
-
-/** Points d'évolution doublés pendant un niveau bonus. */
-const BONUS_MULTIPLIER = 2;
 
 /** Un lien d'invitation (`#salon=CODE`) ouvre directement le duel en réseau sur ce salon. */
 function readInviteCode(): string | null {
@@ -162,7 +159,9 @@ export function App() {
   }
 
   function handleGameEnd(result: GameResult): void {
-    const gain = recordDojoGame(multimon.id, result.score, Date.now(), loadDecaySettings(), bonusFacts ? BONUS_MULTIPLIER : 1);
+    const gain = bonusFacts
+      ? recordDojoGame(multimon.id, result.score, Date.now(), loadDecaySettings(), BONUS_MULTIPLIER, BONUS_MAX_GAIN)
+      : recordDojoGame(multimon.id, result.score, Date.now(), loadDecaySettings());
     const previousBest = recordStage(multimon.id, gain.to);
     setEvolution({ multimon, from: gain.from, reached: gain.to, points: gain.after, gained: gain.after - gain.before, previousBest });
     setLastResult(result);
@@ -245,6 +244,7 @@ export function App() {
             multimon={multimon}
             baseScore={dojo[multimon.id]?.xp ?? 0}
             questions={bonusFacts ? bonusQuestions(bonusFacts) : null}
+            goal={bonusFacts ? { correct: bonusGoal(bonusFacts), timeMs: gameMode === 'classic' ? 60000 : 30000 } : null}
             tag={bonusFacts ? `Niveau bonus · évolution x${BONUS_MULTIPLIER}` : undefined}
             effects={effectsLayer}
             onGameEnd={handleGameEnd}
@@ -265,7 +265,8 @@ export function App() {
             team={dojoStatuses()}
             onMenu={() => setScreen('solo-hub')}
             onReplay={(m) => startDojoGame(null, m ?? multimon)}
-            onBonus={(facts) => startDojoGame(facts)}
+            // pas de niveau bonus enchaîné sur un niveau bonus
+            onBonus={bonusFacts ? undefined : (facts) => startDojoGame(facts)}
             onTrain={(table) => {
               setTables(new Set([table]));
               startDojoGame(null);

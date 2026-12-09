@@ -158,13 +158,20 @@ export interface DojoGain {
 }
 
 /**
- * Fin de partie : le multimon gagne les points de la partie (multipliés pendant un niveau bonus), et son
- * repos repart de zéro.
+ * Fin de partie : le multimon gagne les points de la partie (multipliés pendant un niveau bonus, et plafonnés
+ * à `maxGain`), et son repos repart de zéro.
  */
-export function recordDojoGame(id: string, score: number, now: number, settings: DecaySettings, multiplier = 1): DojoGain {
+export function recordDojoGame(
+  id: string,
+  score: number,
+  now: number,
+  settings: DecaySettings,
+  multiplier = 1,
+  maxGain = Number.POSITIVE_INFINITY
+): DojoGain {
   const state = loadDojo(now);
   const before = decayedXp(entryOf(state, id, now), now, settings);
-  const after = before + Math.max(0, Math.round(score * multiplier));
+  const after = before + Math.min(maxGain, Math.max(0, Math.round(score * multiplier)));
   const to = stageForScore(after, STAGES);
   write(STORAGE_KEY, { ...state, [id]: { xp: after, last: now, seen: to } });
   return { before, after, from: stageForScore(before, STAGES), to };

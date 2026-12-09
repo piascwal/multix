@@ -37,8 +37,8 @@ interface ResultsProps {
   onMenu: () => void;
   /** Rejoue (avec un autre multimon si on en choisit un). */
   onReplay: (multimon?: MultimonInfo) => void;
-  /** Niveau bonus sur les calculs à travailler, proposé par le bilan. */
-  onBonus: (facts: Fact[]) => void;
+  /** Niveau bonus sur les calculs à travailler, proposé par le bilan (absent après un niveau bonus). */
+  onBonus?: ((facts: Fact[]) => void) | undefined;
   /** Rejoue sur une seule table, proposée par le bilan. */
   onTrain: (table: number) => void;
 }
@@ -120,7 +120,7 @@ export function Results(props: ResultsProps) {
         />
       )}
 
-      <ReviewPanel answers={result.answers} onTrain={onTrain} onBonus={onBonus} />
+      <ReviewPanel answers={result.answers} onTrain={onTrain} {...(onBonus ? { onBonus } : {})} />
 
       {result.badges.length > 0 && (
         <div class="panel">
