@@ -17,7 +17,7 @@
   --display:'Titan One','Baloo 2 Variable',sans-serif;
   --body:'Baloo 2 Variable','Segoe UI',system-ui,sans-serif;
 }
-body{font-family:var(--body); background:linear-gradient(180deg,#3b2478,#24154d);}
+body{font-family:var(--body); background:linear-gradient(180deg,#3b2478,#24154d) fixed;}
 .full-scene{position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none;}
 .scene{display:block; width:100%; height:100%;}
 
@@ -114,7 +114,7 @@ body{font-family:var(--body); background:linear-gradient(180deg,#3b2478,#24154d)
 .adv-zone.closed{filter:saturate(.45) brightness(.72);}
 .map-zone{position:absolute; left:0; top:-60px; display:block;}
 .adv-mist{position:absolute; left:0; z-index:12; pointer-events:none;}
-.adv-mist svg{display:block; animation:mistDrift 7s ease-in-out infinite alternate;}
+.adv-mist svg{display:block; will-change:transform; animation:mistDrift 7s ease-in-out infinite alternate;}
 @keyframes mistDrift{to{transform:translateX(10px);}}
 .adv-zone-name{left:auto; right:14px; top:40px; width:47%; text-align:right; font-size:31px; line-height:1; z-index:1;}
 .adv-zone-name small{font-family:var(--body); font-weight:800; font-size:14px; letter-spacing:.5px; opacity:1; text-transform:none; -webkit-text-stroke:4px var(--ink);}
@@ -167,7 +167,7 @@ body{font-family:var(--body); background:linear-gradient(180deg,#3b2478,#24154d)
 /* ---------- Fin de niveau ---------- */
 #app:has(> .level-outcome.active){padding:0;}
 .level-outcome.active{animation:none; height:100dvh; padding:max(38px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); gap:10px;}
-.outcome-title{font-size:clamp(38px, 11.500vw, 54px); line-height:1;}
+.outcome-title{font-size:clamp(30px, 10.200vw, 54px); line-height:1;}
 .lose .outcome-title{color:var(--sun); text-shadow:0 .11em 0 var(--ink);}
 .outcome-burst{top:47%; background:repeating-conic-gradient(rgba(255,255,255,.2) 0deg 9deg, transparent 9deg 24deg);}
 .outcome-stars{font-size:86px; gap:2px; margin-top:6px;}

@@ -1,3 +1,4 @@
+import { EndHero } from './EndHero';
 import type { DuelResult } from '../game/duel';
 import { Icon } from './Icon';
 
@@ -12,7 +13,7 @@ export function DuelResults({ result, onMenu, onReplay }: DuelResultsProps) {
   const winnerName = result.winner === 1 ? result.player1Name : result.player2Name;
 
   return (
-    <section class="screen active">
+    <section class="screen active duel-end">
       <div class="result-header">
         <h2><Icon name="sword" /> Duel terminé !</h2>
         <div class="final-score"><Icon name="trophy" /> {winnerName}</div>
@@ -27,6 +28,8 @@ export function DuelResults({ result, onMenu, onReplay }: DuelResultsProps) {
           </div>
         </div>
       </div>
+
+      <EndHero />
 
       <div class="result-actions">
         <button type="button" class="btn-secondary" onClick={onMenu}>

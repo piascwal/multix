@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { LEVELS, ZONES, companionFor, starsFor, type Level } from '../../game/adventure/levels';
+import { LEVELS, ZONES, companionFor, starsFor } from '../../game/adventure/levels';
 import { loadAdventure, saveAdventure, winLevel, type AdventureProgress } from '../../game/adventure/progress';
 import { unlockAudio } from '../../game/audio';
 import { recordStage } from '../../game/multimon/collection';
@@ -8,9 +8,7 @@ import { Game, type GameEffects } from '../Game';
 import { AdventureMap, type Celebration } from './AdventureMap';
 import { LevelIntro } from './LevelIntro';
 import { LevelOutcome, bestBefore } from './LevelOutcome';
-import { Party } from './WorldArt';
-import { MultimonAvatar } from '../multimon/MultimonAvatar';
-import { growthScale } from '../../game/multimon/growth';
+import { Team } from './Team';
 import { multimonById } from '../../game/multimon/roster';
 
 interface AdventureFlowProps {
@@ -18,17 +16,6 @@ interface AdventureFlowProps {
   /** Passe en plein écran au lancement d'un niveau. */
   onPlay: () => void;
   onExit: () => void;
-}
-
-/** Le dresseur et son compagnon, présents pendant la partie. */
-function Team({ level, stars }: { level: Level; stars: readonly number[] }) {
-  const buddy = companionFor(stars, level);
-  return (
-    <Party
-      size={buddy ? growthScale(buddy.multimonId, buddy.stage) : undefined}
-      companion={buddy && <MultimonAvatar multimon={multimonById(buddy.multimonId)!} stage={buddy.stage} />}
-    />
-  );
 }
 
 interface Played {
@@ -50,6 +37,7 @@ export function AdventureFlow({ effects, onPlay, onExit }: AdventureFlowProps) {
   const [played, setPlayed] = useState<Played | null>(null);
   const [celebration, setCelebration] = useState<Celebration | null>(null);
   const level = picked === null ? null : LEVELS[picked]!;
+  const buddy = level && companionFor(progress.stars, level);
 
   function update(next: AdventureProgress): void {
     setProgress(next);
@@ -92,7 +80,7 @@ export function AdventureFlow({ effects, onPlay, onExit }: AdventureFlowProps) {
         goal={{ correct: level.goal, timeMs: level.timeMs }}
         effects={effects}
         zoneId={ZONES[level.zone]!.id}
-        team={<Team level={level} stars={progress.stars} />}
+        team={<Team multimon={multimonById(buddy?.multimonId)} stage={buddy?.stage} />}
         onGameEnd={finish}
       />
     );

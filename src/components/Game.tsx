@@ -13,7 +13,8 @@ import { QcmAnswers } from './QcmAnswers';
 import { MultimonLive } from './multimon/MultimonLive';
 import type { MultimonInfo } from '../game/multimon/roster';
 import type { ComponentChildren } from 'preact';
-import { Scene } from './scene/Scene';
+import { Backdrop } from './scene/Backdrop';
+import { Calcul } from './Calcul';
 
 const ENCOURAGEMENTS = ['Incroyable !', 'En Feu !', 'Génie !', 'Fantastique !', 'Imbattable !', 'Trop fort !', 'Éclair !', 'Machine de guerre !'];
 
@@ -67,7 +68,7 @@ function updateTimerDom(timerEl: HTMLElement | null, fillEl: HTMLElement | null,
   if (fillEl) {
     const ratio = Math.max(0, timeLeftMs / totalMs);
     fillEl.style.width = Math.min(ratio, 1) * 100 + '%';
-    fillEl.style.background = seconds <= 5 ? 'linear-gradient(90deg,#ff3b5c,#ff9d2e)' : 'linear-gradient(90deg,var(--green),var(--cyan))';
+    fillEl.style.background = seconds <= 5 ? 'var(--red)' : 'var(--leaf)';
   }
 }
 
@@ -370,9 +371,7 @@ export function Game({ tables, answerMode, gameMode, multimon = null, baseScore 
 
   return (
     <>
-      <div class="full-scene">
-        <Scene zone={zoneId} height={720} horizon={0.36} />
-      </div>
+      <Backdrop zone={zoneId} horizon={0.36} />
     <section id="screen-game" class={classes.join(' ')}>
       <div class="hud">
         <div class="hud-box">
@@ -414,7 +413,7 @@ export function Game({ tables, answerMode, gameMode, multimon = null, baseScore 
 
       <div class="panel question-box">
         <div key={questionKey} class="question-display pop">
-          {questionText.split('×').map((part, i) => (i ? [<i key="x">×</i>, part] : part))}
+          <Calcul text={questionText} />
         </div>
         <div class={`difficulty-tag ${tag ? 'diff-bonus' : `diff-${difficultyTag.tier}`}`}>{difficultyTag.text}</div>
       </div>

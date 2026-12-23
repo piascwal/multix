@@ -16,7 +16,7 @@ export function spawnSparks(): void {
     spark.className = 'spark';
     spark.style.left = rand(10, 90) + 'vw';
     spark.style.top = rand(30, 70) + 'vh';
-    spark.style.background = pick(['#ff9d2e', '#ffd23f', '#ff2fd0']);
+    spark.style.background = pick(['#ff9d2e', '#ffd23f', '#f2578c']);
     document.body.appendChild(spark);
     spark.addEventListener('animationend', () => spark.remove());
   }
@@ -31,7 +31,7 @@ export function showToast(container: HTMLElement, text: string): void {
 }
 
 export function launchConfetti(container: HTMLElement): void {
-  const colors = ['#b967ff', '#00f0ff', '#39ff14', '#ff2fd0', '#ff9d2e', '#ffd23f'];
+  const colors = ['#7c52dd', '#2fb4f0', '#4fcb52', '#f2578c', '#ff9f38', '#ffc933'];
   for (let i = 0; i < 80; i++) {
     const piece = document.createElement('div');
     piece.className = 'confetti-piece';

@@ -1,0 +1,148 @@
+/* ============================================================
+   MENUS, BILANS, CLASSEMENT : des fiches en papier blanc posées dans le décor.
+   Sur le papier, les couleurs s'assombrissent pour rester lisibles.
+   ============================================================ */
+.screen.active{animation:screenIn .3s ease;}
+@keyframes screenIn{from{opacity:0;}}
+
+#app .panel, .mm-card, .recap-row, .choice-card, .mm-dex, .race-track, .arena-rivals, .arena-rank, .net-score, .duel-question-bar{
+  --text:var(--ink); --cyan:#1168ad; --green:#23853a; --gold:#a96500; --orange:#b95a00; --red:#c92549; --pink:#b32a68; --violet:#5b36b8;
+  --panel-border:#d9d3ee;
+  color:var(--ink); background:var(--paper);
+}
+#app .panel{border-radius:24px; padding:14px 16px 16px; margin-bottom:12px;}
+#app .play-screen .panel{margin-bottom:0;}
+#app #qcm-panel, #app #keyboard-panel{background:none; padding:0;}
+
+.neon-title{
+  font-family:var(--display); font-weight:400; font-size:clamp(30px,9vw,46px) !important; letter-spacing:.5px; color:#fff; background:none; filter:none; animation:none; margin-bottom:12px;
+  -webkit-text-stroke:.2em var(--ink); paint-order:stroke fill; text-shadow:0 .11em 0 var(--ink);
+}
+.neon-title .icon{color:var(--sun);}
+.neon-title .icon svg, .final-score .icon svg{overflow:visible; stroke:var(--ink); stroke-width:34; paint-order:stroke fill; stroke-linejoin:round;}
+.section-label, .mm-dex summary{font-size:18px; font-weight:800; text-transform:none; letter-spacing:0; color:var(--ink); margin-bottom:10px;}
+.section-label .dot{display:none;}
+.section-label .icon{color:var(--violet);}
+
+/* champs et petits choix */
+.text-input, .theme-select, .lb-name-input{background-color:#f1edfb; border:3px solid var(--ink); border-radius:16px; color:var(--ink); font-weight:700;}
+.text-input::placeholder{color:#75689c;}
+.text-input:focus, .theme-select:focus{border-color:var(--grape); box-shadow:none;}
+.text-input--error{border-color:var(--red); box-shadow:none;}
+.theme-select option{background:#fff; color:var(--ink);}
+.table-badge, .seg-btn, .chip, .lb-tab, .net-stepper button, .chip-all{
+  background:#f1edfb; color:var(--ink); border:3px solid var(--ink); border-radius:16px; box-shadow:inset 0 -4px 0 #cfc7ea; font-weight:800;
+}
+.table-badge{font-family:var(--display); font-weight:400; font-size:26px; padding-bottom:4px;}
+.table-badge.diff-easy{background:#d8f5d4; box-shadow:inset 0 -5px 0 #a5dba2; border-color:var(--ink);}
+.table-badge.diff-medium{background:#ffe9c4; box-shadow:inset 0 -5px 0 #f0c581; border-color:var(--ink);}
+.table-badge.diff-hard{background:#ffd9de; box-shadow:inset 0 -5px 0 #f0a5b1; border-color:var(--ink);}
+.table-badge.selected{color:#fff; border-color:var(--ink); -webkit-text-stroke:5px var(--ink); paint-order:stroke fill; transform:translateY(-2px);}
+.table-badge.selected.diff-easy{background:var(--leaf); box-shadow:inset 0 -5px 0 var(--leaf-dark);}
+.table-badge.selected.diff-medium{background:#ff9f38; box-shadow:inset 0 -5px 0 #d06a12;}
+.table-badge.selected.diff-hard{background:#ff5468; box-shadow:inset 0 -5px 0 #b3264a;}
+.seg-btn.selected, .chip.active, .lb-tab.active, .chip-all.on{background:var(--grape); border-color:var(--ink); color:#fff; box-shadow:inset 0 -4px 0 var(--grape-dark);}
+.difficulty-legend{font-size:14px; opacity:1; font-weight:600;}
+.rules-hint, .net-hint, .sheet-note, .sheet-label{font-size:14px; opacity:1;}
+#app .panel .bonus-pill{background:#fff0c9; border-color:var(--sun-dark); color:var(--ink);}
+.selection-info, .net-hint, .hint-error:not(:empty){background:var(--ink); color:#fff; border:none; border-radius:14px; font-weight:600; opacity:1; padding:8px 12px; margin:8px 0;}
+.net-waiting{opacity:1; font-weight:700;}
+:is(.net-footer, .result-actions) > .net-waiting{flex:1; background:var(--ink); color:#fff; border-radius:16px; padding:12px;}
+
+/* étapes du dojo */
+.setup-progress{background:var(--ink); border-radius:22px; padding:9px 4px 7px;}
+.setup-progress-dot{background:#4a3488; border:3px solid #6b52b0; color:#fff;}
+.setup-progress-step::before{background:#4a3488;}
+.setup-progress-step.done::before, .setup-progress-step.current::before{background:var(--sun); box-shadow:none;}
+.setup-progress-step.done .setup-progress-dot, .setup-progress-step.current .setup-progress-dot{background:var(--sun); border-color:var(--sun); color:var(--ink); box-shadow:none;}
+.setup-progress-label, .setup-progress-step.current .setup-progress-label{font-size:12px; text-transform:none; letter-spacing:0; opacity:1; color:#fff;}
+.setup-title{font-size:clamp(27px,8vw,38px); margin:14px 0;}
+.choice-card, .recap-row, .mm-card, .mm-dex{border:3px solid var(--ink); border-radius:22px; box-shadow:inset 0 -6px 0 #d9d3ee, 0 4px 0 rgba(35,20,63,.35);}
+.choice-card-title, .recap-value, .mm-card-name{font-weight:800;}
+.choice-card-title{font-family:var(--display); font-weight:400; letter-spacing:0; font-size:24px;}
+.choice-card-hint, .recap-label{opacity:1; font-size:15px; text-transform:none; letter-spacing:0;}
+.choice-card-check{border:3px solid var(--ink);}
+.choice-card.active{color:var(--ink); border-color:var(--ink); background:var(--sun) !important; box-shadow:inset 0 -6px 0 var(--sun-dark), 0 4px 0 rgba(35,20,63,.35) !important;}
+.choice-card.active .choice-card-check{background:var(--ink); color:var(--sun);}
+.recap-row{padding:14px 14px 18px;}
+.recap-icon{color:var(--grape);}
+.mm-card{padding:8px 4px 13px;}
+.mm-card .mm-avatar{width:88px; height:88px;}
+.mm-card .mm-card-name{font-size:15px;}
+.mm-card.selected{background:color-mix(in srgb, var(--mm-color) 45%, #fff); border-color:var(--ink); box-shadow:inset 0 -6px 0 color-mix(in srgb, var(--mm-color) 80%, var(--ink)), 0 4px 0 rgba(35,20,63,.35);}
+.mm-energy{height:9px; border:2px solid var(--ink); background:#fff;}
+.mm-mood{font-size:13px;}
+.mm-type{color:var(--ink); font-size:13px;}
+.mm-dex{padding:10px 14px 14px;}
+.mm-dex summary{margin:0;}
+.mm-dex-cell{font-size:12px;}
+.mm-dex-cell.locked span{opacity:1;}
+#app:has(> .setup.active){padding-top:max(14px, env(safe-area-inset-top));}
+
+/* feuille de réglages */
+#app .sheet{border-radius:28px 28px 0 0; border-bottom:none;}
+.sheet-backdrop{background:rgba(35,20,63,.6);}
+
+/* classement */
+.lb-scroll{border-radius:0;}
+table.lb-table{font-size:16px;}
+table.lb-table th{background:var(--paper); color:var(--violet); font-size:14px; text-transform:none; letter-spacing:0; border-bottom:3px solid var(--ink);}
+table.lb-table td{border-bottom:2px solid #ece7f8;}
+table.lb-table tr.current-entry{outline:none;}
+.lb-name-btn{border-color:var(--gold);}
+
+/* fin de partie du dojo */
+.result-header h2, .final-score{font-family:var(--display); font-weight:400; color:#fff; -webkit-text-stroke:.2em var(--ink); paint-order:stroke fill; text-shadow:0 .1em 0 var(--ink); background:none; letter-spacing:0;}
+.result-header h2{font-size:clamp(26px,7.500vw,38px);}
+.result-header h2 .icon{display:none;}
+.final-score{font-size:clamp(54px,17vw,84px); line-height:1.15; color:var(--sun);}
+.result-stats{gap:8px; flex-wrap:nowrap; margin:10px 0 16px;}
+.result-stat{flex:1; background:var(--paper); color:var(--ink); border:3px solid var(--ink); border-radius:16px; padding:6px 4px 8px; min-width:0;}
+.result-stat .num{font-family:var(--display); font-weight:400; font-size:25px; color:var(--ink);}
+.result-stat .lbl{font-size:13px; font-weight:700; opacity:1; text-transform:none; letter-spacing:0; line-height:1.1; overflow:hidden; text-overflow:ellipsis;}
+.results .result-actions{background:var(--ink); border-radius:24px 24px 0 0; padding-top:12px;}
+.result-actions > button{padding-bottom:20px;}
+.badge-card, .review-fact{border:3px solid var(--ink); background:#fff0c9;}
+.badge-card .icon{filter:none; color:var(--sun-dark);}
+.badge-card .name{color:var(--ink); font-size:15px;}
+.badge-card .desc{opacity:1; font-size:13px;}
+.review-fact{background:#ffe1e5; font-size:16px;}
+.review-line{font-size:16px;}
+.review-fact small, .review-details, .review-head{font-size:14px; opacity:1; text-transform:none; letter-spacing:0;}
+.review-details summary{opacity:1; font-weight:700;}
+.dot.ok, .dot.ko{box-shadow:none;}
+.review-bonus{background:var(--sun); border:3px solid var(--ink); border-radius:20px; color:var(--ink); box-shadow:inset 0 -6px 0 var(--sun-dark); animation:none; padding-bottom:18px;}
+.review-bonus-head{font-family:var(--display); font-weight:400;}
+.review-bonus-head .icon{color:var(--ink);}
+.review-bonus-x{background:var(--ink); color:var(--sun);}
+.review-bonus-facts span{background:#fff; border:2px solid var(--ink);}
+.team-row-list{display:grid; grid-template-columns:repeat(6,1fr); gap:2px;}
+.team-row-list .hub-mm{width:auto; height:auto; aspect-ratio:1; margin:0; transform:none; border-radius:14px;}
+.btn-next, .setup-actions .btn-start{white-space:nowrap; font-size:clamp(16px,4.800vw,20px);}
+
+/* petits téléphones : tout se resserre pour que les menus tiennent sans défiler */
+@media (max-height:760px){
+  .setup-progress{padding:6px 4px 4px; border-radius:18px;}
+  .setup-progress-dot{width:28px; height:28px; font-size:15px;}
+  .setup-progress-step::before{top:12px;}
+  .setup-title{font-size:23px; margin:8px 0;}
+  .mm-grid{gap:7px; margin-bottom:8px;}
+  .mm-card{padding:4px 4px 10px;}
+  .mm-card .mm-avatar{width:62px; height:62px;}
+  .mm-dex{padding:6px 12px 10px;}
+  .mm-dex summary{font-size:16px;}
+  .recap-list{gap:7px;}
+  .recap-row{padding:7px 12px 12px;}
+  .recap-label{font-size:13px;}
+  .recap-value{font-size:15px; line-height:1.15;}
+  .choice-card{padding:14px 16px 18px;}
+  .setup-footer .btn-prev, .setup-footer .btn-next, .setup-footer .btn-start{padding:11px 8px 15px;}
+  #app .panel{padding:10px 14px 12px; margin-bottom:9px; border-radius:20px;}
+  .section-label{font-size:16px; margin-bottom:6px;}
+  .neon-title{font-size:28px !important; margin-bottom:8px;}
+  .text-input{padding:9px 14px;}
+  .net-wifi .btn-start, .net-footer .btn-start, .btn-secondary{padding:10px 8px 14px;}
+  .net-wifi{gap:7px;}
+  .net-hint{padding:5px 8px; margin:0 0 8px; font-size:12.5px; white-space:nowrap;}
+  .net-wide{margin-top:7px;}
+}

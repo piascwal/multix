@@ -1,3 +1,4 @@
+import { Calcul } from './Calcul';
 import { texteLatence } from '@piascwal/lan-kit';
 import { tableDifficultyInfo } from '../game/difficulty';
 import type { NetGameState } from '../net/useNetDuel';
@@ -54,7 +55,7 @@ export function NetDuelBoard({ state, latencyMs, onAnswer }: NetDuelBoardProps) 
       <div class="duel-arena">
         <div class="duel-question-bar">
           <div key={`q-${q.n}`} class="question-display pop">
-            {q.table} × {q.multiplier}
+            <Calcul text={`${q.table} × ${q.multiplier}`} />
           </div>
           <div class={`difficulty-tag diff-${diff.tier}`}>
             Table {q.table} · {diff.label}

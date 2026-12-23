@@ -2,7 +2,7 @@ import { multimonById } from '../game/multimon/roster';
 import { Trainer } from './adventure/WorldArt';
 import { Icon } from './Icon';
 import { MultimonAvatar } from './multimon/MultimonAvatar';
-import { Scene } from './scene/Scene';
+import { Backdrop } from './scene/Backdrop';
 
 /** La troupe de l'accueil : multimon, évolution et place (en %) autour du dresseur, du fond vers l'avant. */
 const CREW = [
@@ -25,9 +25,7 @@ interface ModeSelectProps {
 export function ModeSelect({ onSelectNet, onSelectSolo, onSelectDuel, onViewLeaderboard }: ModeSelectProps) {
   return (
     <section class="screen active home">
-      <div class="full-scene">
-        <Scene zone="prairie" height={760} horizon={0.5} />
-      </div>
+      <Backdrop zone="prairie" height={760} />
       <h1 class="logo">
         <span>MULTI</span>
         <i aria-hidden="true">×</i>

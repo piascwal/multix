@@ -14,15 +14,15 @@ export default defineConfig({
       manifest: {
         name: 'Multi Fusion - Les Tables en Feu',
         short_name: 'Multi Fusion',
-        description: 'Entraîne-toi aux tables de multiplication en mode arcade neon.',
+        description: 'Entraîne-toi aux tables de multiplication avec tes multimon.',
         start_url: '.',
         scope: '.',
         // Plein écran une fois installée ; repli en « standalone » là où le plein écran n'existe pas (iOS).
         display: 'fullscreen',
         display_override: ['fullscreen', 'standalone'],
         orientation: 'portrait',
-        background_color: '#070713',
-        theme_color: '#0d0d24',
+        background_color: '#38236b',
+        theme_color: '#38236b',
         lang: 'fr',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -31,7 +31,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,webp,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,webp,woff2,webmanifest}'],
       },
     }),
   ],

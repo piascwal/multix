@@ -12,7 +12,7 @@ import { RevealOverlay } from '../multimon/RevealOverlay';
 import { RecruitOverlay } from './RecruitOverlay';
 import { growthScale } from '../../game/multimon/growth';
 import { Guardian, Party, ZoneBadge } from './WorldArt';
-import { Scene } from '../scene/Scene';
+import { Backdrop } from '../scene/Backdrop';
 
 interface LevelOutcomeProps {
   level: Level;
@@ -61,9 +61,7 @@ export function LevelOutcome({ level, result, stars, firstWin, previousBest, onC
 
   return (
     <section class={`screen active level-outcome ${won ? 'win' : 'lose'}`} style={style}>
-      <div class="full-scene">
-        <Scene zone={ZONES[level.zone]!.id} height={780} horizon={0.56} />
-      </div>
+      <Backdrop zone={ZONES[level.zone]!.id} height={780} horizon={0.56} />
       <div class="outcome-burst" aria-hidden="true" />
       <h2 class="outcome-title">{won ? (last ? 'Aventure terminée !' : level.boss ? 'Boss vaincu !' : 'Niveau gagné !') : 'Presque !'}</h2>
 

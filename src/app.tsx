@@ -29,6 +29,9 @@ import type { GameEvolution } from './components/Results';
 import { SoloHub } from './components/solo/SoloHub';
 import { RegressionOverlay, type Regression } from './components/solo/RegressionOverlay';
 import { AdventureFlow } from './components/adventure/AdventureFlow';
+import { Team } from './components/adventure/Team';
+import { Backdrop } from './components/scene/Backdrop';
+import { zoneOf } from './game/adventure/levels';
 import { ALL_TABLES } from './game/tables';
 
 type Screen =
@@ -44,6 +47,15 @@ type Screen =
   | 'duel-results'
   | 'duel-net';
 
+
+/** Décor derrière les écrans qui n'ont pas le leur. */
+const BACKDROPS: Partial<Record<Screen, string>> = {
+  leaderboard: 'prairie',
+  'duel-setup': 'orage',
+  'duel-game': 'orage',
+  'duel-results': 'orage',
+  'duel-net': 'lagon',
+};
 
 /** Évolution actuelle et forme de chaque multimon du dojo. */
 function dojoStatuses(): Record<string, DojoStatus> {
@@ -192,10 +204,13 @@ export function App() {
     saveDuelSettings(settings);
   }
 
+  const backdrop = screen === 'results' || screen === 'solo-home' ? zoneOf(multimon.id) : BACKDROPS[screen];
+
   return (
     <>
       {effectsLayer.layer}
       <div id="app">
+        {backdrop && <Backdrop key={backdrop} zone={backdrop} horizon={0.42} />}
         {screen === 'mode-select' && (
           <ModeSelect
             onSelectNet={() => play('duel-net')}
@@ -246,6 +261,8 @@ export function App() {
             questions={bonusFacts ? bonusQuestions(bonusFacts) : null}
             goal={bonusFacts ? { correct: bonusGoal(bonusFacts), timeMs: gameMode === 'classic' ? 60000 : 30000 } : null}
             tag={bonusFacts ? `Niveau bonus · évolution x${BONUS_MULTIPLIER}` : undefined}
+            zoneId={zoneOf(multimon.id)}
+            team={<Team multimon={multimon} stage={dojo[multimon.id]?.stage} />}
             effects={effectsLayer}
             onGameEnd={handleGameEnd}
           />

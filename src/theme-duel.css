@@ -1,0 +1,75 @@
+/* ============================================================
+   DUEL ET MULTI : un camp bleu, un camp rose, la question sur sa pancarte
+   ============================================================ */
+.play-title.neon-title{font-size:clamp(20px,3.400dvh,30px) !important; margin:0;}
+.duel-arena{border-radius:26px; border:4px solid var(--ink); background:var(--ink); gap:4px;}
+.duel-panel{background:var(--sea); border:none; color:#fff; --cyan:#fff; --text:#fff;}
+.duel-panel--rotated{background:var(--berry);}
+.duel-player-name, .duel-player-score{font-family:var(--display); font-weight:400; font-size:clamp(17px,2.600dvh,22px); -webkit-text-stroke:4px var(--ink); paint-order:stroke fill; letter-spacing:.3px;}
+.duel-question-strip{gap:4px;}
+.duel-question-bar{border:none;}
+.duel-question-bar .question-display, .paced-question .question-display{font-family:var(--display); font-weight:400; color:var(--ink); text-shadow:none;}
+#app .duel-question-bar .question-display{font-size:clamp(28px,5.200dvh,46px);}
+#app .duel-question-bar:only-of-type .question-display{font-size:clamp(40px,8.500dvh,76px);}
+.paced-question{align-self:center; background:var(--paper); border:4px solid var(--ink); border-radius:20px; padding:2px 26px 6px; min-width:58%;}
+#app .paced-question .question-display{font-size:clamp(28px,5.400dvh,50px);}
+.duel-question-bar .difficulty-tag, .paced-question .difficulty-tag{border:none; background:none; color:#6a5a92; padding:0 !important; margin:0 !important; font-size:14px !important; letter-spacing:0;}
+#app .duel-qcm .qcm-btn{font-size:clamp(24px,4.600dvh,42px); border-radius:20px;}
+#app .duel-qcm .qcm-btn.disabled:not(.correct):not(.wrong){opacity:.72;}
+.duel-panel.duel-winner, .duel-panel.round-won{background:var(--sun); box-shadow:none;}
+.duel-panel.round-lost{background:#8a4a78; box-shadow:none;}
+.round-badge{border:4px solid var(--ink); font-family:var(--display); font-weight:400; box-shadow:0 5px 0 var(--ink);}
+.round-badge--won{background:var(--paper); color:var(--ink);}
+.round-badge--lost{background:var(--red);}
+.paced-pop, .paced-out-label{font-family:var(--display); font-weight:400; -webkit-text-stroke:.2em var(--ink); paint-order:stroke fill; text-shadow:none; letter-spacing:0;}
+.paced-out-label{color:#fff;}
+.paced-pop--hurt{color:#ff8a98;}
+
+/* jauges et piste */
+.gauge-bar, .handicap-bar-track{height:clamp(12px,1.800dvh,16px); border:3px solid var(--ink); background:#fff;}
+.duel-panel .gauge-fill{background:var(--sun);}
+.duel-panel .gauge.danger .gauge-fill{background:#ff5468;}
+.duel-panel .gauge.danger .gauge-value, .duel-panel .gauge.warn .gauge-value{color:#fff;}
+.duel-panel .gauge-value, .handicap-bar{font-size:16px; color:#fff;}
+.gauge--hp .gauge-fill, .duel-panel .gauge--hp .gauge-fill{background:var(--mm-color);}
+.gauge-hp{color:inherit;}
+.duel-panel .gauge-hp{color:#fff;}
+.handicap-bar-fill{background:#ff9f38;}
+.race-track, .arena-rivals{border:4px solid var(--ink); border-radius:20px;}
+.race-lane-name, .arena-rival-name{font-size:15px;}
+.race-lane-road, .race-lane--me .race-lane-road{border-radius:12px; background:repeating-linear-gradient(90deg,#8edc6a 0 28px,#7ace58 28px 56px); border:3px solid var(--ink); overflow:visible;}
+.race-lane-road::after{width:14px; border-radius:0 8px 8px 0; opacity:1; background:repeating-conic-gradient(#fff 0 25%, var(--ink) 0 50%) 0 0 / 14px 14px;}
+.race-runner{--size:calc(var(--lane-h) * 1.25); filter:none;}
+.race-lane-score{right:20px; font-family:var(--display); font-weight:400; font-size:15px; color:var(--ink); opacity:1;}
+.race-finish-label{display:none;}
+.net-ping, .race-ping{opacity:1; font-size:12px !important;}
+.arena-rival.me{background:#dff1fd;}
+
+/* salon */
+.net-code{font-family:var(--display); font-weight:400; color:var(--ink); text-shadow:none;}
+.btn-start--alt{--face:var(--sea); --edge:var(--sea-dark); color:#fff; box-shadow:inset 0 -6px 0 var(--edge), inset 0 3px 0 rgba(255,255,255,.35), 0 4px 0 rgba(35,20,63,.35);}
+.btn-start--alt, .btn-start--alt .icon{-webkit-text-stroke:4px var(--ink); paint-order:stroke fill;}
+.btn-start:disabled{opacity:1 !important; --face:#cfc7ea; --edge:#a79bd0;}
+.net-player-name{font-size:18px;}
+.mm-pick{background:#f1edfb; border:3px solid transparent; border-radius:14px;}
+.mm-pick.selected{background:color-mix(in srgb, var(--mm-color) 45%, #fff); border-color:var(--ink); box-shadow:none;}
+.mm-pick-label{font-size:14px;}
+.mode-card.net-ad{--face:var(--sea); --edge:var(--sea-dark); padding:16px;}
+.net-ad .mode-card-desc{opacity:1; font-size:15px;}
+
+/* fin de duel et de multi */
+#app:has(> .duel-end.active){height:100dvh; padding-bottom:max(16px, env(safe-area-inset-bottom));}
+.duel-end.active{height:100%; display:flex; flex-direction:column;}
+.duel-end .result-header{padding-top:14px; margin-bottom:0;}
+.duel-end .final-score{font-size:clamp(38px,13vw,66px); overflow-wrap:anywhere;}
+.end-hero{flex:1 1 0; min-height:0; display:flex; align-items:flex-end; justify-content:center; padding-top:10px;}
+.end-hero .trainer{height:min(100%,340px); width:auto; margin:0;}
+.duel-end .net-ranking, .duel-end .arena-ranking{flex:0 1 auto; overflow-y:auto; margin-bottom:0;}
+.arena-rank, .arena-rank:first-child{border:3px solid var(--ink); border-radius:18px; box-shadow:none;}
+.arena-rank:first-child{background:var(--sun);}
+.arena-rank-name, .net-ranking-name{font-size:18px;}
+.arena-rank-pos, .net-ranking-rank, .net-ranking-score{font-family:var(--display); font-weight:400; font-size:20px; opacity:1;}
+.arena-rank-pos{color:var(--ink);}
+.arena-rank-detail{color:var(--ink); font-size:16px;}
+/* sur le panneau doré du gagnant, les textes passent à l'encre */
+:is(.duel-winner, .round-won) :is(.gauge-value, .gauge-hp, .gauge){color:var(--ink) !important;}

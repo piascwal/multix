@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { LEVELS, ZONES, companionFor, currentLevel, totalStars, zoneCleared } from '../../game/adventure/levels';
 import { badgeImage } from '../../game/adventure/worldImages';
-import { Party, ZoneBadge } from '../adventure/WorldArt';
+import { ZoneBadge } from '../adventure/WorldArt';
 import { loadAdventure } from '../../game/adventure/progress';
 import { dojoStatus, loadDecaySettings, loadDojo, type DecaySettings } from '../../game/multimon/dojo';
 import { MULTIMONS, multimonById } from '../../game/multimon/roster';
@@ -9,7 +9,7 @@ import { Icon } from '../Icon';
 import { MultimonAvatar } from '../multimon/MultimonAvatar';
 import { DojoSettingsPanel } from './DojoSettingsPanel';
 import { Scene } from '../scene/Scene';
-import { growthScale } from '../../game/multimon/growth';
+import { Team } from '../adventure/Team';
 import './solo.css';
 
 interface SoloHubProps {
@@ -39,10 +39,7 @@ export function SoloHub({ onAdventure, onDojo, onBack }: SoloHubProps) {
       <button type="button" class="mode-card hub-card hub-adventure" onClick={onAdventure}>
         <Scene zone={zone.id} height={270} horizon={0.72} class="hub-scene" />
         <span class="hub-hero" aria-hidden="true">
-          <Party
-            size={buddy ? growthScale(buddy.multimonId, buddy.stage) : undefined}
-            companion={buddy && <MultimonAvatar multimon={multimonById(buddy.multimonId)!} stage={buddy.stage} />}
-          />
+          <Team multimon={multimonById(buddy?.multimonId)} stage={buddy?.stage} />
         </span>
         <span class="mode-card-title">Aventure</span>
         <span class="hub-sub">{done ? 'Aventure terminée !' : level === 0 ? 'Pars à la rencontre des multimon' : `Niveau ${level + 1} · ${zone.name}`}</span>

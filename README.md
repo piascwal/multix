@@ -34,6 +34,18 @@ npm run build     # build de prod dans dist/
   étincelles, confettis, toasts), en manipulation DOM directe assumée.
 - [public/](public) — favicon, icônes PWA, manifest, copiés tels quels.
 
+## Direction artistique
+
+Tout le jeu suit la main des multimon : contour encre (`--ink`), aplats francs en trois tons, lettrage rond
+(Titan One, texte en Baloo 2) et **× doré** (celui que portent les multimon, les badges, l'œuf et le coffre).
+
+- `src/components/scene/` : décors dessinés en SVG, un par zone (`palettes.ts` pour les couleurs, `props.tsx`
+  pour les éléments, `Scene.tsx` pour les paysages, `MapZone.tsx` pour le terrain de la carte). `Backdrop` pose un
+  paysage derrière un écran.
+- `src/theme*.css` : chargés après les feuilles des composants (voir `main.tsx`). Les réglages communs et la carte
+  sont dans `theme.css`, l'écran de partie dans `theme-play.css`, les menus et bilans dans `theme-menus.css`, le duel
+  et le multi dans `theme-duel.css`, les évolutions et scènes de vie dans `theme-reveal.css`.
+
 ## Modes du duel et du multi
 
 En duel sur un téléphone comme en multi Wi-Fi, on choisit un mode et sa longueur (`src/game/arena/`) :
