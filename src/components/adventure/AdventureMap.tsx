@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { LEVELS, ZONES, adventureStage, companionFor, currentLevel, totalStars, zoneCleared } from '../../game/adventure/levels';
+import { LEVELS, ZONES, companionFor, currentLevel, totalStars, zoneCleared } from '../../game/adventure/levels';
 import { multimonById } from '../../game/multimon/roster';
 import type { AnswerMode } from '../../game/types';
 import { Icon } from '../Icon';
@@ -8,7 +8,8 @@ import { MAP_HEIGHT, nodePosition, pathThrough, range, tokenSide, zoneBand } fro
 import { ZoneBanner } from './ZoneBanner';
 import { LifeScene, SCENES, sceneFor } from './LifeScene';
 import { growthScale } from '../../game/multimon/growth';
-import { Party, ZoneBadge } from './WorldArt';
+import { Guardian, Party, ZoneBadge } from './WorldArt';
+import { MapZone, Mist } from '../scene/MapZone';
 import './adventure.css';
 
 /** Retour sur la carte après un niveau gagné : ce qui doit s'animer. */
@@ -92,6 +93,7 @@ export function AdventureMap({ stars, answerMode, celebration, onAnswerModeChang
     };
   }, []);
 
+  const firstClosed = ZONES.findIndex((_, z) => LEVELS.findIndex((l) => l.zone === z) > current);
   const pos = nodePosition(tokenAt);
   const reached = Math.min(current, LEVELS.length - 1);
   const drawnTo = advancing ? celebration!.level : reached;
@@ -119,18 +121,20 @@ export function AdventureMap({ stars, answerMode, celebration, onAnswerModeChang
       <div class="adv-world" ref={worldRef} style={{ height: `${MAP_HEIGHT}px` }}>
         {ZONES.map((zone, z) => {
           const m = multimonById(zone.multimonId)!;
-          const met = adventureStage(stars, zone.multimonId);
           const band = zoneBand(z);
           const open = LEVELS.findIndex((l) => l.zone === z) <= current;
           return (
             <div
               key={zone.id}
               class={`adv-zone zone-${zone.id}${open ? '' : ' closed'}`}
-              style={{ top: `${band.top}px`, height: `${band.height}px`, '--mm-color': m.color, '--mm-accent': m.accent }}
+              style={{ top: `${band.top}px`, height: `${band.height}px`, '--mm-color': m.color, '--mm-accent': m.accent, zIndex: ZONES.length - z }}
             >
-              <div class="adv-zone-deco" aria-hidden="true">
-                <MultimonAvatar multimon={m} stage={Math.max(0, met)} hidden={met < 0} />
-              </div>
+              <MapZone
+                zone={zone.id}
+                width={width}
+                height={band.height}
+                path={LEVELS.filter((l) => l.zone === z).map((l) => ({ x: (nodePosition(l.index).x * width) / 100, y: nodePosition(l.index).y - band.top }))}
+              />
               <div class="adv-zone-name">
                 <small>Zone {z + 1}</small>
                 {open ? zone.name : '???'}
@@ -140,9 +144,17 @@ export function AdventureMap({ stars, answerMode, celebration, onAnswerModeChang
           );
         })}
 
+        {firstClosed > 0 && (
+          <div class="adv-mist" style={{ top: `${zoneBand(firstClosed).top + zoneBand(firstClosed).height - 185}px` }}>
+            <Mist width={width} />
+          </div>
+        )}
+
         <svg class="adv-path" viewBox={`0 0 ${width} ${MAP_HEIGHT}`} aria-hidden="true">
+          <path class="adv-path-edge" d={pathThrough(range(0, LEVELS.length - 1), width)} />
           <path class="adv-path-base" d={pathThrough(range(0, LEVELS.length - 1), width)} />
           <path class="adv-path-done" d={pathThrough(range(0, drawnTo), width)} />
+          <path class="adv-path-steps" d={pathThrough(range(0, LEVELS.length - 1), width)} />
           {advancing && current < LEVELS.length && <path class="adv-path-draw" d={pathThrough([celebration!.level, current], width)} pathLength={1} />}
         </svg>
 
@@ -172,7 +184,7 @@ export function AdventureMap({ stars, answerMode, celebration, onAnswerModeChang
               aria-label={`Niveau ${level.index + 1}${locked ? ', verrouillé' : ''}`}
             >
               <span class="adv-node-disc">
-                {locked ? <Icon name="lock-simple" /> : level.boss ? <Icon name="castle-turret" /> : level.index + 1}
+                {locked ? <Icon name="lock-simple" /> : level.boss ? <Guardian zoneId={ZONES[level.zone]!.id} /> : level.index + 1}
               </span>
               {got > 0 && (
                 <span class={`adv-node-stars${fresh ? ' fresh' : ''}`}>

@@ -34,6 +34,9 @@ export const ZONES: readonly Zone[] = [
   { id: 'cosmos', name: 'La Nébuleuse', multimonId: 'nebulo' },
 ];
 
+/** Zone où vit un multimon : son décor sert aussi au dojo. */
+export const zoneOf = (multimonId: string): string => ZONES.find((z) => z.multimonId === multimonId)?.id ?? 'prairie';
+
 /** Niveaux par zone : un par évolution du multimon de la zone. */
 export const LEVELS_PER_ZONE = 12;
 

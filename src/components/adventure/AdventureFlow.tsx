@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { LEVELS, ZONES, starsFor } from '../../game/adventure/levels';
+import { LEVELS, ZONES, companionFor, starsFor } from '../../game/adventure/levels';
 import { loadAdventure, saveAdventure, winLevel, type AdventureProgress } from '../../game/adventure/progress';
 import { unlockAudio } from '../../game/audio';
 import { recordStage } from '../../game/multimon/collection';
@@ -8,6 +8,8 @@ import { Game, type GameEffects } from '../Game';
 import { AdventureMap, type Celebration } from './AdventureMap';
 import { LevelIntro } from './LevelIntro';
 import { LevelOutcome, bestBefore } from './LevelOutcome';
+import { Team } from './Team';
+import { multimonById } from '../../game/multimon/roster';
 
 interface AdventureFlowProps {
   effects: GameEffects & { launchConfetti: () => void };
@@ -35,6 +37,7 @@ export function AdventureFlow({ effects, onPlay, onExit }: AdventureFlowProps) {
   const [played, setPlayed] = useState<Played | null>(null);
   const [celebration, setCelebration] = useState<Celebration | null>(null);
   const level = picked === null ? null : LEVELS[picked]!;
+  const buddy = level && companionFor(progress.stars, level);
 
   function update(next: AdventureProgress): void {
     setProgress(next);
@@ -76,6 +79,8 @@ export function AdventureFlow({ effects, onPlay, onExit }: AdventureFlowProps) {
         gameMode="timeattack"
         goal={{ correct: level.goal, timeMs: level.timeMs }}
         effects={effects}
+        zoneId={ZONES[level.zone]!.id}
+        team={<Team multimon={multimonById(buddy?.multimonId)} stage={buddy?.stage} />}
         onGameEnd={finish}
       />
     );

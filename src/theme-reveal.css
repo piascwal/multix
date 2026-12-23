@@ -1,0 +1,69 @@
+/* ============================================================
+   MOMENTS FORTS : évolutions, rencontre, régression, scènes de vie, tablette
+   ============================================================ */
+.mm-ov-bg{background:radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--mm-color) 80%, #fff) 0 18%, color-mix(in srgb, var(--mm-color) 82%, var(--ink)) 60%, color-mix(in srgb, var(--mm-color) 45%, var(--ink)));}
+.mm-ov-rays{background:repeating-conic-gradient(from 0deg, rgba(255,255,255,.55) 0deg 8deg, transparent 8deg 22deg); -webkit-mask:none; mask:none; opacity:.35;}
+.mm-ov.ph-charge .mm-ov-rays{opacity:.7;}
+.mm-ov-avatar, .regress-avatar{filter:none;}
+.mm-ov-counter{letter-spacing:0; text-transform:none; font-size:18px; font-weight:800; opacity:1; background:var(--ink); padding:4px 18px; border-radius:20px;}
+.mm-ov-counter b{color:var(--sun); text-shadow:none;}
+.mm-ov-name, .regress-title, .regress-name, .mm-summary-name{font-family:var(--display); font-weight:400; color:#fff; -webkit-text-stroke:.2em var(--ink); paint-order:stroke fill; text-shadow:0 .1em 0 var(--ink);}
+.mm-pip{width:15px; height:15px; border:2.5px solid var(--ink); background:#fff;}
+.mm-ov .mm-pip, .regress-ov .mm-pip{background:rgba(35,20,63,.45);}
+.mm-pip.on, .mm-ov .mm-pip.on, .regress-ov .mm-pip.on{background:var(--sun); box-shadow:none;}
+.mm-pip.new, .mm-ov .mm-pip.new{background:#ff6fae; box-shadow:none;}
+.regress-ov .mm-pip.lost{background:#ff5468;}
+.mm-ov-end p{background:var(--ink); padding:8px 16px; border-radius:16px; font-weight:700;}
+.mm-ov-skip{background:var(--ink); font-weight:800; font-size:16px;}
+.regress-bg{background:radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--mm-color) 45%, #5a4a86), #38236b 70%); filter:none;}
+.regress-lost{border:3px solid var(--ink); -webkit-text-stroke:0; font-family:var(--body); font-weight:800;}
+.mm-summary-avatar{width:116px; height:116px; filter:none;}
+.mm-summary-text{font-size:15px;}
+.mm-summary-name{font-size:24px;}
+.mm-replay{opacity:1; font-size:24px;}
+.mm-new{background:#d92f74; border:none;}
+
+/* la croix de l'œuf reste dorée : le calque de couleur ne touche que la coquille */
+.world-egg-tint{
+  -webkit-mask:var(--egg) center / contain no-repeat, radial-gradient(circle at 49% 55%, transparent 33%, #000 35%);
+  -webkit-mask-composite:source-in;
+  mask:var(--egg) center / contain no-repeat, radial-gradient(circle at 49% 55%, transparent 33%, #000 35%); mask-composite:intersect;
+}
+.level-vs-side.wild .world-egg{height:190px;}
+
+/* entrée dans une zone et compte à rebours */
+.zone-banner-curtain{background:color-mix(in srgb, var(--mm-color) 80%, var(--ink));}
+.zone-banner-text small{font-weight:800; letter-spacing:0; text-transform:none; font-size:22px; opacity:1;}
+.level-count{color:var(--sun);}
+
+/* scènes de vie : la nuit tombe sur le décor */
+.life{background:rgba(35,20,63,.45);}
+.life-panel{border:4px solid var(--ink); box-shadow:0 6px 0 rgba(35,20,63,.5); border-radius:28px;}
+.life-panel > .scene{position:absolute; inset:0;}
+:is(.life-sieste, .life-feu, .life-voeu) .life-panel > .scene{filter:brightness(.5) saturate(.8) hue-rotate(12deg);}
+.life-actor{filter:none;}
+.life-prop{filter:none !important; color:#fff; font-size:54px;}
+.life-prop svg, .life-fx svg{overflow:visible; stroke:var(--ink); stroke-width:22; paint-order:stroke fill;}
+.life-text{border:3px solid var(--ink); color:var(--ink); box-shadow:none; font-size:18px;}
+.fx-pill{border:3px solid var(--ink); background:var(--sun); box-shadow:none; letter-spacing:0; text-transform:none; font-size:17px; color:var(--ink);}
+.toast{font-family:var(--display); font-weight:400; font-size:34px; color:var(--sun); background:none; -webkit-text-stroke:.2em var(--ink); paint-order:stroke fill; text-shadow:0 .1em 0 var(--ink);}
+.spark{box-shadow:none; border:2px solid var(--ink); width:12px; height:12px;}
+
+/* série en feu : la pancarte s'enflamme, sans changer les couleurs du décor */
+#screen-game.hyperspace{background:none; animation:screenShake .35s infinite;}
+#screen-game.hyperspace .question-box{border-color:#e2571c; background:#fff3c4; box-shadow:inset 0 -8px 0 #ffc933, 0 0 0 5px #ff9f38;}
+#screen-game.hyperspace #qcm-panel, #screen-game.hyperspace #keyboard-panel{box-shadow:none;}
+
+/* tablette : le multimon a sa fiche à droite, l'équipe n'est pas répétée */
+.mm-live{border:4px solid var(--ink); background:var(--paper); color:var(--ink); box-shadow:none; border-radius:28px;}
+.mm-live-name{color:var(--ink); font-family:var(--display); font-weight:400;}
+.mm-live-level, .mm-live-next{font-size:15px; opacity:1;}
+.mm-bar{height:14px; border:3px solid var(--ink); background:#fff;}
+.mm-live-banner{color:#d92f74; text-shadow:none;}
+@media (min-width:760px){
+  #screen-game.has-multimon .play-team{display:none;}
+  #screen-game.has-multimon #qcm-panel, #screen-game.has-multimon #keyboard-panel{height:auto;}
+}
+@media (prefers-reduced-motion: reduce){
+  .home-crew > span, .play-team .world-party > *, .adv-mist svg, .adv-node.current .adv-node-disc{animation:none;}
+}

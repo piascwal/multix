@@ -12,6 +12,9 @@ import { Keypad } from './Keypad';
 import { QcmAnswers } from './QcmAnswers';
 import { MultimonLive } from './multimon/MultimonLive';
 import type { MultimonInfo } from '../game/multimon/roster';
+import type { ComponentChildren } from 'preact';
+import { Backdrop } from './scene/Backdrop';
+import { Calcul } from './Calcul';
 
 const ENCOURAGEMENTS = ['Incroyable !', 'En Feu !', 'Génie !', 'Fantastique !', 'Imbattable !', 'Trop fort !', 'Éclair !', 'Machine de guerre !'];
 
@@ -65,7 +68,7 @@ function updateTimerDom(timerEl: HTMLElement | null, fillEl: HTMLElement | null,
   if (fillEl) {
     const ratio = Math.max(0, timeLeftMs / totalMs);
     fillEl.style.width = Math.min(ratio, 1) * 100 + '%';
-    fillEl.style.background = seconds <= 5 ? 'linear-gradient(90deg,#ff3b5c,#ff9d2e)' : 'linear-gradient(90deg,var(--green),var(--cyan))';
+    fillEl.style.background = seconds <= 5 ? 'var(--red)' : 'var(--leaf)';
   }
 }
 
@@ -83,11 +86,15 @@ interface GameProps {
   goal?: { correct: number; timeMs: number } | null;
   /** Texte sous la question à la place de la difficulté de la table (niveau bonus). */
   tag?: string | undefined;
+  /** Décor de la partie : la zone de l'aventure, ou celle du multimon entraîné. */
+  zoneId?: string;
+  /** Le dresseur et son compagnon, posés dans le décor sous la question. */
+  team?: ComponentChildren;
   effects: GameEffects;
   onGameEnd: (result: GameResult) => void;
 }
 
-export function Game({ tables, answerMode, gameMode, multimon = null, baseScore = 0, questions = null, goal = null, tag, effects, onGameEnd }: GameProps) {
+export function Game({ tables, answerMode, gameMode, multimon = null, baseScore = 0, questions = null, goal = null, tag, zoneId = 'prairie', team, effects, onGameEnd }: GameProps) {
   const timerValueRef = useRef<HTMLDivElement>(null);
   const timerBarFillRef = useRef<HTMLDivElement>(null);
 
@@ -360,8 +367,11 @@ export function Game({ tables, answerMode, gameMode, multimon = null, baseScore 
   if (onFire) classes.push('on-fire');
   if (hyperspace) classes.push('hyperspace');
   if (multimon) classes.push('has-multimon');
+  if (team) classes.push('has-team');
 
   return (
+    <>
+      <Backdrop zone={zoneId} horizon={0.36} />
     <section id="screen-game" class={classes.join(' ')}>
       <div class="hud">
         <div class="hud-box">
@@ -403,10 +413,16 @@ export function Game({ tables, answerMode, gameMode, multimon = null, baseScore 
 
       <div class="panel question-box">
         <div key={questionKey} class="question-display pop">
-          {questionText}
+          <Calcul text={questionText} />
         </div>
         <div class={`difficulty-tag ${tag ? 'diff-bonus' : `diff-${difficultyTag.tier}`}`}>{difficultyTag.text}</div>
       </div>
+
+      {team && (
+        <div class="play-team" aria-hidden="true">
+          {team}
+        </div>
+      )}
 
       {answerMode === 'qcm' ? (
         <div class="panel" id="qcm-panel">
@@ -430,5 +446,6 @@ export function Game({ tables, answerMode, gameMode, multimon = null, baseScore 
       )}
       {multimon && <MultimonLive multimon={multimon} score={baseScore + score} />}
     </section>
+    </>
   );
 }

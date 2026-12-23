@@ -1,3 +1,4 @@
+import { Calcul } from '../Calcul';
 import './arena.css';
 import { texteLatence } from '@piascwal/lan-kit';
 import { useEffect, useState } from 'preact/hooks';
@@ -65,7 +66,7 @@ export function NetCombatBoard({ state, latencyMs, onAnswer }: NetCombatBoardPro
         {q ? (
           <div class="duel-question-bar">
             <div key={`q-${q.n}`} class="question-display pop">
-              {q.table} × {q.multiplier}
+              <Calcul text={`${q.table} × ${q.multiplier}`} />
             </div>
             <div class={`difficulty-tag diff-${tableDifficultyInfo(q.table).tier}`}>
               Table {q.table}

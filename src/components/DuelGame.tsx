@@ -1,3 +1,4 @@
+import { Calcul } from './Calcul';
 import './arena/arena.css';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { playCorrectSound, playWrongSound } from '../game/audio';
@@ -211,13 +212,13 @@ export function DuelGame({ tables, player1Name, player2Name, target, effects, on
         <div class="duel-question-strip">
           <div class="duel-question-bar duel-question-bar--rotated">
             <div key={`top-${questionKey}`} class="question-display pop">
-              {questionText}
+              <Calcul text={questionText} />
             </div>
             <div class={`difficulty-tag diff-${difficultyTag.tier}`}>{difficultyTag.text}</div>
           </div>
           <div class="duel-question-bar">
             <div key={`bottom-${questionKey}`} class="question-display pop">
-              {questionText}
+              <Calcul text={questionText} />
             </div>
             <div class={`difficulty-tag diff-${difficultyTag.tier}`}>{difficultyTag.text}</div>
           </div>

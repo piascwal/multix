@@ -1,3 +1,4 @@
+import { Calcul } from '../Calcul';
 import type { ComponentChildren } from 'preact';
 import { tableDifficultyInfo } from '../../game/difficulty';
 import { DuelQcmPanel } from '../DuelQcmPanel';
@@ -44,7 +45,7 @@ export function PacedPanel({ name, status, view, onAnswer, rotated, outLabel, po
         <>
           <div class="paced-question">
             <div key={`q-${q.n}`} class="question-display pop">
-              {q.table} × {q.multiplier}
+              <Calcul text={`${q.table} × ${q.multiplier}`} />
             </div>
             <div class={`difficulty-tag diff-${diff.tier}`}>Table {q.table}</div>
           </div>

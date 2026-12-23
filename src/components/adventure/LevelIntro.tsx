@@ -6,6 +6,7 @@ import { Icon } from '../Icon';
 import { MultimonAvatar } from '../multimon/MultimonAvatar';
 import { growthScale } from '../../game/multimon/growth';
 import { Egg, Guardian, Party, eggImage } from './WorldArt';
+import { Scene } from '../scene/Scene';
 import { ALL_TABLES } from '../../game/tables';
 
 interface LevelIntroProps {
@@ -56,6 +57,7 @@ export function LevelIntro({ level, stars, onPlay, onClose }: LevelIntroProps) {
           </div>
 
           <div class="level-vs">
+            <Scene zone={zone.id} height={250} horizon={0.7} />
             <div class="level-vs-side">
               <Party class="level-hiker" size={companion ? growthScale(companion.multimonId, companion.stage) : undefined} companion={buddy && <MultimonAvatar multimon={buddy} stage={companion!.stage} />} />
             </div>

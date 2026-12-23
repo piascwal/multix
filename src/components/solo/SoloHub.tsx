@@ -1,13 +1,15 @@
 import { useState } from 'preact/hooks';
-import { LEVELS, ZONES, currentLevel, totalStars, zoneCleared } from '../../game/adventure/levels';
+import { LEVELS, ZONES, companionFor, currentLevel, totalStars, zoneCleared } from '../../game/adventure/levels';
 import { badgeImage } from '../../game/adventure/worldImages';
 import { ZoneBadge } from '../adventure/WorldArt';
 import { loadAdventure } from '../../game/adventure/progress';
 import { dojoStatus, loadDecaySettings, loadDojo, type DecaySettings } from '../../game/multimon/dojo';
-import { MULTIMONS } from '../../game/multimon/roster';
+import { MULTIMONS, multimonById } from '../../game/multimon/roster';
 import { Icon } from '../Icon';
 import { MultimonAvatar } from '../multimon/MultimonAvatar';
 import { DojoSettingsPanel } from './DojoSettingsPanel';
+import { Scene } from '../scene/Scene';
+import { Team } from '../adventure/Team';
 import './solo.css';
 
 interface SoloHubProps {
@@ -27,6 +29,7 @@ export function SoloHub({ onAdventure, onDojo, onBack }: SoloHubProps) {
   const { stars } = loadAdventure();
   const level = currentLevel(stars);
   const done = level >= LEVELS.length;
+  const buddy = companionFor(stars, LEVELS[Math.min(level, LEVELS.length - 1)]!);
   const zone = ZONES[LEVELS[Math.min(level, LEVELS.length - 1)]!.zone]!;
 
   return (
@@ -34,8 +37,10 @@ export function SoloHub({ onAdventure, onDojo, onBack }: SoloHubProps) {
       <h1 class="neon-title solo-hub-title">SOLO</h1>
 
       <button type="button" class="mode-card hub-card hub-adventure" onClick={onAdventure}>
-        <span class="hub-adventure-bg" aria-hidden="true" />
-        <Icon name="map-trifold" class="mode-card-icon" />
+        <Scene zone={zone.id} height={270} horizon={0.72} class="hub-scene" />
+        <span class="hub-hero" aria-hidden="true">
+          <Team multimon={multimonById(buddy?.multimonId)} stage={buddy?.stage} />
+        </span>
         <span class="mode-card-title">Aventure</span>
         <span class="hub-sub">{done ? 'Aventure terminée !' : level === 0 ? 'Pars à la rencontre des multimon' : `Niveau ${level + 1} · ${zone.name}`}</span>
         <span class="hub-stars">
@@ -51,7 +56,7 @@ export function SoloHub({ onAdventure, onDojo, onBack }: SoloHubProps) {
       </button>
 
       <button type="button" class="mode-card hub-card hub-dojo" onClick={onDojo}>
-        <Icon name="barbell" class="mode-card-icon" />
+        <span class="hub-floor" aria-hidden="true" />
         <span class="mode-card-title">Dojo</span>
         <span class="hub-team">
           {MULTIMONS.map((m) => {

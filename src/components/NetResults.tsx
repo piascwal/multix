@@ -1,3 +1,4 @@
+import { EndHero } from './EndHero';
 import type { NetGameState } from '../net/useNetDuel';
 import { Icon } from './Icon';
 
@@ -16,7 +17,7 @@ export function NetResults({ state, onMenu, onReplay }: NetResultsProps) {
     .sort((a, b) => (a.i === winner ? -1 : b.i === winner ? 1 : b.score - a.score));
 
   return (
-    <section class="screen active">
+    <section class="screen active duel-end">
       <div class="result-header">
         <h2>
           <Icon name="flag-checkered" /> Partie terminée !
@@ -35,6 +36,8 @@ export function NetResults({ state, onMenu, onReplay }: NetResultsProps) {
           </li>
         ))}
       </ol>
+
+      <EndHero lost={winner !== null && winner !== me} />
 
       <div class="result-actions">
         <button type="button" class="btn-secondary" onClick={onMenu}>

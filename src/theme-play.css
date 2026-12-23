@@ -1,0 +1,44 @@
+/* ============================================================
+   ECRAN DE PARTIE : la question est la vedette, posée dans le décor de la zone
+   ============================================================ */
+#screen-game .hud{gap:8px;}
+#screen-game .hud-box{background:var(--ink); border:none; border-radius:16px; padding:5px 10px 6px;}
+#screen-game .hud-label{font-size:13px; text-transform:none; letter-spacing:0; font-weight:700; opacity:.85; line-height:1.1;}
+#screen-game .hud-value{font-family:var(--display); font-weight:400; color:#fff;}
+#screen-game #timer-value{color:var(--green);}
+#screen-game #timer-value.warn{color:var(--orange);}
+#screen-game #timer-value.danger{color:var(--red);}
+#screen-game .timer-bar-track, .goal-track{height:16px; border:3px solid var(--ink); border-radius:10px; background:#fff;}
+#screen-game .timer-bar-fill{background:var(--leaf); box-shadow:inset 0 -3px 0 var(--leaf-dark);}
+.goal-fill{background:var(--sun); box-shadow:inset 0 -3px 0 var(--sun-dark); border-radius:0;}
+
+/* la pancarte */
+#screen-game .question-box{
+  flex:none; background:var(--paper); border:4px solid var(--ink); border-radius:28px; padding:10px 10px 14px;
+  box-shadow:inset 0 -8px 0 #d9d3ee, 0 5px 0 rgba(35,20,63,.35);
+}
+#screen-game .question-display{font-family:var(--display); font-weight:400; color:var(--ink); text-shadow:none; font-size:clamp(46px, min(21vw, 11.500dvh), 100px); line-height:1;}
+.question-display i{font-style:normal; color:var(--sun); -webkit-text-stroke:.12em var(--ink); paint-order:stroke fill;}
+#screen-game .difficulty-tag{border:none; background:none; padding:0; margin-top:2px; font-size:15px; letter-spacing:0; color:#6a5a92;}
+
+/* le dresseur et son compagnon, entre la question et les réponses */
+.play-team{flex:1 1 0; min-height:0; position:relative; display:flex; justify-content:center; align-items:flex-end;}
+.play-team .world-party{height:min(100%, 230px);}
+.play-team .world-party > *{animation:crewIdle 1.8s ease-in-out infinite; transform-origin:50% 100%;}
+@keyframes crewIdle{50%{transform:scale(1.02,.98);}}
+
+#screen-game #qcm-panel, #screen-game #keyboard-panel{background:none; border:none; box-shadow:none; padding:0;}
+#screen-game.has-team #qcm-panel{flex:0 0 auto; height:clamp(170px, 31dvh, 300px);}
+#app .qcm-btn{
+  --face:var(--paper); --edge:#cfc7ea; color:var(--ink); border-width:4px; border-radius:24px;
+  font-family:var(--display); font-weight:400; font-size:clamp(30px, 5.800dvh, 52px); padding-bottom:6px; box-shadow:inset 0 -9px 0 var(--edge);
+}
+#app .qcm-btn.correct{--face:var(--leaf); --edge:var(--leaf-dark); background:var(--face); color:#fff; border-color:var(--ink); opacity:1;}
+#app .qcm-btn.wrong{--face:var(--red); --edge:#a81f45; background:var(--face); border-color:var(--ink); opacity:1; animation:shakeErr .4s;}
+
+#screen-game.has-team #keyboard-panel{flex:0 1 auto; height:clamp(250px, 43dvh, 400px);}
+#answer-display{background:var(--ink); border:none; font-family:var(--display); font-weight:400; color:#fff;}
+#screen-game .key-btn{--face:var(--paper); --edge:#cfc7ea; color:var(--ink); font-family:var(--display); font-weight:400; border-radius:16px;}
+#screen-game .key-btn.validate{--face:var(--leaf); --edge:var(--leaf-dark); background:var(--face); color:#fff;}
+#screen-game .key-btn.clear{--face:var(--red); --edge:#a81f45; background:var(--face);}
+.combo-tag{border:3px solid var(--ink); box-shadow:none; font-family:var(--display); font-weight:400; font-size:14px;}
