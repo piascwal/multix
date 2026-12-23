@@ -14,6 +14,8 @@
     "sprites": "node scripts/sprites.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/baloo-2": "^5.3.1",
+    "@fontsource/titan-one": "^5.3.1",
     "@piascwal/lan-kit": "github:piascwal/lan-kit#v0.2.1",
     "preact": "^10.24.3"
   },

@@ -12,6 +12,8 @@ import { Keypad } from './Keypad';
 import { QcmAnswers } from './QcmAnswers';
 import { MultimonLive } from './multimon/MultimonLive';
 import type { MultimonInfo } from '../game/multimon/roster';
+import type { ComponentChildren } from 'preact';
+import { Scene } from './scene/Scene';
 
 const ENCOURAGEMENTS = ['Incroyable !', 'En Feu !', 'Génie !', 'Fantastique !', 'Imbattable !', 'Trop fort !', 'Éclair !', 'Machine de guerre !'];
 
@@ -83,11 +85,15 @@ interface GameProps {
   goal?: { correct: number; timeMs: number } | null;
   /** Texte sous la question à la place de la difficulté de la table (niveau bonus). */
   tag?: string | undefined;
+  /** Décor de la partie : la zone de l'aventure, ou celle du multimon entraîné. */
+  zoneId?: string;
+  /** Le dresseur et son compagnon, posés dans le décor sous la question. */
+  team?: ComponentChildren;
   effects: GameEffects;
   onGameEnd: (result: GameResult) => void;
 }
 
-export function Game({ tables, answerMode, gameMode, multimon = null, baseScore = 0, questions = null, goal = null, tag, effects, onGameEnd }: GameProps) {
+export function Game({ tables, answerMode, gameMode, multimon = null, baseScore = 0, questions = null, goal = null, tag, zoneId = 'prairie', team, effects, onGameEnd }: GameProps) {
   const timerValueRef = useRef<HTMLDivElement>(null);
   const timerBarFillRef = useRef<HTMLDivElement>(null);
 
@@ -360,8 +366,13 @@ export function Game({ tables, answerMode, gameMode, multimon = null, baseScore 
   if (onFire) classes.push('on-fire');
   if (hyperspace) classes.push('hyperspace');
   if (multimon) classes.push('has-multimon');
+  if (team) classes.push('has-team');
 
   return (
+    <>
+      <div class="full-scene">
+        <Scene zone={zoneId} height={720} horizon={0.36} />
+      </div>
     <section id="screen-game" class={classes.join(' ')}>
       <div class="hud">
         <div class="hud-box">
@@ -403,10 +414,16 @@ export function Game({ tables, answerMode, gameMode, multimon = null, baseScore 
 
       <div class="panel question-box">
         <div key={questionKey} class="question-display pop">
-          {questionText}
+          {questionText.split('×').map((part, i) => (i ? [<i key="x">×</i>, part] : part))}
         </div>
         <div class={`difficulty-tag ${tag ? 'diff-bonus' : `diff-${difficultyTag.tier}`}`}>{difficultyTag.text}</div>
       </div>
+
+      {team && (
+        <div class="play-team" aria-hidden="true">
+          {team}
+        </div>
+      )}
 
       {answerMode === 'qcm' ? (
         <div class="panel" id="qcm-panel">
@@ -430,5 +447,6 @@ export function Game({ tables, answerMode, gameMode, multimon = null, baseScore 
       )}
       {multimon && <MultimonLive multimon={multimon} score={baseScore + score} />}
     </section>
+    </>
   );
 }
